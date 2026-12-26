@@ -25,6 +25,7 @@ import slimeknights.tconstruct.smeltery.block.entity.component.TankBlockEntity.I
 
 import javax.annotation.Nullable;
 
+import slimeknights.tconstruct.library.utils.TinkerItemData;
 import static slimeknights.tconstruct.smeltery.block.component.SearedTankBlock.LIGHT;
 
 public class SearedLanternBlock extends LanternBlock implements ITankBlock, EntityBlock {
@@ -60,7 +61,7 @@ public class SearedLanternBlock extends LanternBlock implements ITankBlock, Enti
 
   @Override
   public void setPlacedBy(Level world, BlockPos pos, BlockState state, @Nullable LivingEntity placer, ItemStack stack) {
-    CompoundTag nbt = stack.getTag();
+    CompoundTag nbt = TinkerItemData.getTag(stack);
     if (nbt != null && world.getBlockEntity(pos) instanceof TankBlockEntity tank) {
       tank.updateTank(nbt.getCompound(NBTTags.TANK));
     }

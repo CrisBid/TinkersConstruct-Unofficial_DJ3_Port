@@ -15,6 +15,7 @@ import slimeknights.mantle.recipe.helper.FluidOutput;
 import slimeknights.mantle.recipe.helper.ItemOutput;
 import slimeknights.tconstruct.TConstruct;
 
+import slimeknights.tconstruct.library.utils.TinkerItemData;
 /**
  * Fluid transfer info that empties a fluid from an item, copying the fluid's NBT to the stack
  * @deprecated use {@link slimeknights.mantle.fluid.transfer.EmptyPotionTransfer}
@@ -31,7 +32,7 @@ public class EmptyPotionTransfer extends EmptyFluidWithNBTTransfer {
     if (PotionUtils.getPotion(stack) == Potions.WATER) {
       return new FluidStack(Fluids.WATER, fluid.getAmount());
     }
-    return new FluidStack(fluid.get().getFluid(), fluid.getAmount(), stack.getTag());
+    return new FluidStack(fluid.get().getFluid(), fluid.getAmount(), TinkerItemData.getTag(stack));
   }
 
   @Override

@@ -40,6 +40,7 @@ import slimeknights.tconstruct.tools.network.ToolContainerFluidUpdatePacket;
 import javax.annotation.Nonnull;
 import javax.annotation.Nullable;
 
+import slimeknights.tconstruct.library.utils.TinkerItemData;
 /** Container for a tool inventory */
 public class ToolContainerMenu extends AbstractContainerMenu {
   /** Size of a single slot */
@@ -117,7 +118,7 @@ public class ToolContainerMenu extends AbstractContainerMenu {
     }
     // if the stack looks like it could be our tool, fetch the handler from it
     IItemHandler handler;
-    if (stack.hasTag() && stack.is(TinkerTags.Items.MODIFIABLE)) {
+    if (TinkerItemData.hasTag(stack) && stack.is(TinkerTags.Items.MODIFIABLE)) {
       handler = stack.getCapability(Capabilities.ITEM_HANDLER).filter(cap -> cap instanceof IItemHandlerModifiable).orElse(EmptyItemHandler.INSTANCE);
       // wrong number of slots means something went wrong, use a dummy
       if (handler.getSlots() != size) {

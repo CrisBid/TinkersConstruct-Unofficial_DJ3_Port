@@ -22,6 +22,7 @@ import slimeknights.tconstruct.library.recipe.partbuilder.Pattern;
 
 import javax.annotation.Nullable;
 
+import slimeknights.tconstruct.library.utils.TinkerItemData;
 /** Data holder for a button icon, currently supports item stack icons and pattern icons */
 public abstract class LayoutIcon {
   /** JSON serializer for a layout button icon */
@@ -107,7 +108,7 @@ public abstract class LayoutIcon {
     public JsonObject toJson() {
       JsonObject json = new JsonObject();
       json.add("item", Loadables.ITEM.serialize(stack.getItem()));
-      CompoundTag tag = stack.getTag();
+      CompoundTag tag = TinkerItemData.getTag(stack);
       if (tag != null) {
         json.addProperty("nbt", tag.toString());
       }

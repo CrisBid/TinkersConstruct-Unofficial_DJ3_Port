@@ -35,6 +35,7 @@ import java.util.function.Consumer;
 import java.util.function.Function;
 import java.util.stream.Stream;
 
+import slimeknights.tconstruct.library.utils.TinkerItemData;
 /** Common interface for modifier recipes that can show in JEI */
 public interface IDisplayModifierRecipe extends IModifierRecipe, IDisplayTinkerStationRecipe {
   /** Gets the ID of this recipe. If this is a generated display recipe, uses the parent recipe ID */
@@ -215,7 +216,7 @@ public interface IDisplayModifierRecipe extends IModifierRecipe, IDisplayTinkerS
   /* Gets a copy of the stack with the given modifiers */
   static ItemStack withModifiers(ItemStack stack, int maxSize, List<ModifierEntry> modifierList, Consumer<ModDataNBT> persistentDataConsumer) {
     ItemStack output = stack.copyWithCount(Math.min(stack.getMaxStackSize(), maxSize));
-    CompoundTag nbt = output.getOrCreateTag();
+    CompoundTag nbt = TinkerItemData.getOrCreateTag(output);
 
     // build modifiers list
     // go through the builder to ensure they are merged properly

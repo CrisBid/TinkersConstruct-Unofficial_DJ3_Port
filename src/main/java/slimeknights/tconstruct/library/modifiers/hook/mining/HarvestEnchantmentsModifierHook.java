@@ -19,6 +19,7 @@ import javax.annotation.Nullable;
 import java.util.Collection;
 import java.util.Map;
 
+import slimeknights.tconstruct.library.utils.TinkerItemData;
 /**
  * Modifier hook implementing bonus enchantments from a tool, applied directly before block break.
  * Does not run on the main hand as there is a more efficient approach, see {@link EnchantmentModifierHook.SingleHarvestEnchantment} for an example of how to do that.
@@ -103,7 +104,7 @@ public interface HarvestEnchantmentsModifierHook {
    * @param originalTag  Original list of enchantments. If empty, will remove the tag
    */
   static void restoreEnchantments(ItemStack stack, ListTag originalTag) {
-    CompoundTag nbt = stack.getTag();
+    CompoundTag nbt = TinkerItemData.getTag(stack);
     if (nbt != null) {
       if (originalTag.isEmpty()) {
         nbt.remove(TAG_ENCHANTMENTS);

@@ -17,6 +17,7 @@ import slimeknights.mantle.recipe.ingredient.EntityIngredient;
 import slimeknights.tconstruct.library.recipe.modifiers.severing.SeveringRecipe;
 import slimeknights.tconstruct.tools.TinkerModifiers;
 
+import slimeknights.tconstruct.library.utils.TinkerItemData;
 /** Beheading recipe that sets player skin */
 public class PlayerBeheadingRecipe extends SeveringRecipe {
   public static final RecordLoadable<PlayerBeheadingRecipe> LOADER = RecordLoadable.create(ContextKey.ID.requiredField(), BASE_CHANCE_FIELD, LOOTING_BONUS_FIELD, PlayerBeheadingRecipe::new);
@@ -34,7 +35,7 @@ public class PlayerBeheadingRecipe extends SeveringRecipe {
     ItemStack stack = new ItemStack(Items.PLAYER_HEAD);
     if (entity instanceof Player) {
       GameProfile gameprofile = ((Player)entity).getGameProfile();
-      stack.getOrCreateTag().put("SkullOwner", NbtUtils.writeGameProfile(new CompoundTag(), gameprofile));
+      TinkerItemData.getOrCreateTag(stack).put("SkullOwner", NbtUtils.writeGameProfile(new CompoundTag(), gameprofile));
     }
     return stack;
   }

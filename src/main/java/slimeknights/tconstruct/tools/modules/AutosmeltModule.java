@@ -30,6 +30,7 @@ import java.util.ListIterator;
 import java.util.Optional;
 import java.util.concurrent.ExecutionException;
 
+import slimeknights.tconstruct.library.utils.TinkerItemData;
 /** Module implementing autosmelt */
 @RequiredArgsConstructor
 public class AutosmeltModule implements ModifierModule, ProcessLootModifierHook {
@@ -105,7 +106,7 @@ public class AutosmeltModule implements ModifierModule, ProcessLootModifierHook 
   @Nullable
   private AbstractCookingRecipe findCachedRecipe(ItemStack stack, Level world) {
     // don't use the cache if there is a tag, prevent breaking NBT sensitive recipes
-    if (stack.hasTag()) {
+    if (TinkerItemData.hasTag(stack)) {
       return findRecipe(stack, world).orElse(null);
     }
     try {

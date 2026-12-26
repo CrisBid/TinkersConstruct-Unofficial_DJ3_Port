@@ -31,6 +31,7 @@ import java.util.ArrayList;
 import java.util.Collection;
 import java.util.List;
 
+import slimeknights.tconstruct.library.utils.TinkerItemData;
 /**
  * Recipe for casting a fluid onto an item, copying the fluid NBT to the item.
  * TODO 1.21: move to {@link slimeknights.tconstruct.library.recipe.casting.potion}
@@ -105,7 +106,7 @@ public class PotionCastingRecipe implements ICastingRecipe, IMultiRecipe<IDispla
   @Override
   public ItemStack assemble(ICastingContainer inv, RegistryAccess access) {
     ItemStack result = new ItemStack(this.result);
-    result.setTag(inv.getFluidTag());
+    TinkerItemData.setTag(result, inv.getFluidTag());
     return result;
   }
 
@@ -134,7 +135,7 @@ public class PotionCastingRecipe implements ICastingRecipe, IMultiRecipe<IDispla
       for (FluidStack fluid : potionFluids) {
         displayResults.addAll(results);
         for (ItemStack result : results) {
-          displayFluids.add(new FluidStack(fluid.getFluid(), fluid.getAmount(), result.getTag()));
+          displayFluids.add(new FluidStack(fluid.getFluid(), fluid.getAmount(), TinkerItemData.getTag(result)));
         }
       }
       this.displayRecipes = List.of(DisplayCastingRecipe.from(this)

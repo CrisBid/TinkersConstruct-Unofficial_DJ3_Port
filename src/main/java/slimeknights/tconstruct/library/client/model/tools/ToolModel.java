@@ -90,6 +90,7 @@ import java.util.function.Consumer;
 import java.util.function.Function;
 import java.util.function.Supplier;
 
+import slimeknights.tconstruct.library.utils.TinkerItemData;
 /**
  * Model handling all tools, both multipart and non.
  */
@@ -826,7 +827,7 @@ public class ToolModel implements IUnbakedGeometry<ToolModel> {
       if (ammoKey != null && persistentData.contains(ammoKey, Tag.TAG_COMPOUND)) {
         ammo = ItemStack.of(persistentData.getCompound(ammoKey));
         builder.add(ammo.getItem());
-        CompoundTag tag = ammo.getTag();
+        CompoundTag tag = TinkerItemData.getTag(ammo);
         if (tag != null) {
           builder.add(tag);
         }

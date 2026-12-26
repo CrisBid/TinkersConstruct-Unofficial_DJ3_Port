@@ -64,6 +64,7 @@ import java.util.UUID;
 import java.util.function.BiConsumer;
 import java.util.function.Consumer;
 
+import slimeknights.tconstruct.library.utils.TinkerItemData;
 public class ModifiableArmorItem extends ArmorItem implements IModifiableDisplay {
   /** Volatile modifier tag to make piglins neutal when worn */
   public static final ResourceLocation PIGLIN_NEUTRAL = TConstruct.getResource("piglin_neutral");
@@ -325,7 +326,7 @@ public class ModifiableArmorItem extends ArmorItem implements IModifiableDisplay
 
   @Override
   public Multimap<Attribute,AttributeModifier> getAttributeModifiers(EquipmentSlot slot, ItemStack stack) {
-    CompoundTag nbt = stack.getTag();
+    CompoundTag nbt = TinkerItemData.getTag(stack);
     if (slot != getEquipmentSlot() || nbt == null) {
       return ImmutableMultimap.of();
     }

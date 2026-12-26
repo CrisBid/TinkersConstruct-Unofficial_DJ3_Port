@@ -193,4 +193,6 @@ tasks.withType(JavaCompile).configureEach {
     options.encoding = 'UTF-8'
     // show every error, not only the first 100, so we can measure the port
     options.compilerArgs << '-Xmaxerrs' << '100000'
+    // PORT: keep running annotation processors (lombok) even when other errors exist, so lombok members do not cascade
+    options.compilerArgs << '-XDshould-stop.ifError=FLOW'
 }

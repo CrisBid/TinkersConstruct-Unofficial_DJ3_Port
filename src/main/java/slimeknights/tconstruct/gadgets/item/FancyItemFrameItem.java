@@ -19,6 +19,7 @@ import javax.annotation.Nonnull;
 import javax.annotation.Nullable;
 import java.util.List;
 
+import slimeknights.tconstruct.library.utils.TinkerItemData;
 public class FancyItemFrameItem extends Item {
 
   private final TriFunction<? extends HangingEntity, Level, BlockPos, Direction> entityProvider;
@@ -47,7 +48,7 @@ public class FancyItemFrameItem extends Item {
 
     Level world = context.getLevel();
     HangingEntity frame = this.entityProvider.apply(world, placeLocation, facing);
-    CompoundTag tag = stack.getTag();
+    CompoundTag tag = TinkerItemData.getTag(stack);
     if (tag != null) {
       EntityType.updateCustomEntityTag(world, player, frame, tag);
     }

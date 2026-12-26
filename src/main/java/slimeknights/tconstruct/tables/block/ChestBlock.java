@@ -26,6 +26,7 @@ import slimeknights.tconstruct.tables.block.entity.chest.AbstractChestBlockEntit
 
 import javax.annotation.Nullable;
 
+import slimeknights.tconstruct.library.utils.TinkerItemData;
 /**
  * Shared block logic for all chest types
  */
@@ -58,7 +59,7 @@ public class ChestBlock extends TabbedTableBlock {
     super.setPlacedBy(worldIn, pos, state, placer, stack);
     // check if we also have an inventory
 
-    CompoundTag tag = stack.getTag();
+    CompoundTag tag = TinkerItemData.getTag(stack);
     if (tag != null && tag.contains("TinkerData", Tag.TAG_COMPOUND)) {
       CompoundTag tinkerData = tag.getCompound("TinkerData");
       BlockEntity te = worldIn.getBlockEntity(pos);

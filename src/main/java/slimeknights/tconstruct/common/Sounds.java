@@ -1,5 +1,6 @@
 package slimeknights.tconstruct.common;
 
+import net.neoforged.fml.common.EventBusSubscriber;
 import lombok.Getter;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.sounds.SoundEvent;
@@ -17,7 +18,7 @@ import java.util.Locale;
 import java.util.Map;
 
 /** All sounds registered by Tinkers, should be used instead of vanilla events when subtitles need to be distinguished */
-@Mod.EventBusSubscriber(modid = TConstruct.MOD_ID, bus = Mod.EventBusSubscriber.Bus.MOD)
+@EventBusSubscriber(modid = TConstruct.MOD_ID, bus = EventBusSubscriber.Bus.MOD)
 public enum Sounds {
   // blocks
   SAW("little_saw"),

@@ -50,6 +50,7 @@ import java.util.ArrayList;
 import java.util.List;
 import java.util.Objects;
 
+import slimeknights.tconstruct.library.utils.TinkerItemData;
 /**
  * This recipe is used for crafting a set of parts into a tool.
  * TODO 1.21: extend {@link MaterialSwappingRecipe} to automatically provide part swapping here.
@@ -312,7 +313,7 @@ public class ToolBuildingRecipe implements ITinkerStationRecipe {
           } else {
             // not a full list? mark it for display with just the materials on the end
             result = new MaterialIdNBT(list).updateStack(new ItemStack(output, outputCount));
-            result.getOrCreateTag().putBoolean(TooltipUtil.KEY_DISPLAY, true);
+            TinkerItemData.getOrCreateTag(result).putBoolean(TooltipUtil.KEY_DISPLAY, true);
           }
         }
       }

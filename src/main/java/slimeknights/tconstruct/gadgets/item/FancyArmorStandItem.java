@@ -31,6 +31,7 @@ import javax.annotation.Nullable;
 import java.util.List;
 import java.util.function.Consumer;
 
+import slimeknights.tconstruct.library.utils.TinkerItemData;
 /** Item to place {@link FancyArmorStandEntity} */
 public class FancyArmorStandItem extends Item {
   private final StandType type;
@@ -64,7 +65,7 @@ public class FancyArmorStandItem extends Item {
     if (level instanceof ServerLevel server) {
       Player player = context.getPlayer();
       Consumer<FancyArmorStandEntity> consumer = EntityType.createDefaultStackConfig(server, stack, player);
-      FancyArmorStandEntity stand = TinkerGadgets.armorStandEntity.get().create(server, stack.getTag(), consumer, pos, MobSpawnType.SPAWN_EGG, true, true);
+      FancyArmorStandEntity stand = TinkerGadgets.armorStandEntity.get().create(server, TinkerItemData.getTag(stack), consumer, pos, MobSpawnType.SPAWN_EGG, true, true);
       if (stand == null) {
         return InteractionResult.FAIL;
       }

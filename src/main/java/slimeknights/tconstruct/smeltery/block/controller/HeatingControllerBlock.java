@@ -22,6 +22,7 @@ import slimeknights.tconstruct.smeltery.network.StructureErrorPositionPacket;
 import javax.annotation.Nullable;
 import java.util.List;
 
+import slimeknights.tconstruct.library.utils.TinkerItemData;
 /**
  * Multiblock that displays the error from the tile entity on right click
  */
@@ -65,7 +66,7 @@ public abstract class HeatingControllerBlock extends ControllerBlock {
     super.setPlacedBy(world, pos, state, placer, stack);
     if (world.getBlockEntity(pos) instanceof HeatingStructureBlockEntity te) {
       // update controller texture
-      if (stack.hasTag()) {
+      if (TinkerItemData.hasTag(stack)) {
         te.updateTexture(RetexturedHelper.getTextureName(stack));
       }
       // check structure

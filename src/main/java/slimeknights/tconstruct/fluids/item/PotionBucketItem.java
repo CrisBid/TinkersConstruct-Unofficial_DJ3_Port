@@ -29,6 +29,7 @@ import javax.annotation.Nullable;
 import java.util.List;
 import java.util.function.Supplier;
 
+import slimeknights.tconstruct.library.utils.TinkerItemData;
 /** Implements filling a bucket with an NBT fluid */
 public class PotionBucketItem extends PotionItem {
   private final Supplier<? extends Fluid> supplier;
@@ -43,7 +44,7 @@ public class PotionBucketItem extends PotionItem {
 
   @Override
   public String getDescriptionId(ItemStack stack) {
-    String bucketKey = PotionUtils.getPotion(stack.getTag()).getName(getDescriptionId() + ".effect.");
+    String bucketKey = PotionUtils.getPotion(TinkerItemData.getTag(stack)).getName(getDescriptionId() + ".effect.");
     if (Util.canTranslate(bucketKey)) {
       return bucketKey;
     }
@@ -52,7 +53,7 @@ public class PotionBucketItem extends PotionItem {
 
   @Override
   public Component getName(ItemStack stack) {
-    Potion potion = PotionUtils.getPotion(stack.getTag());
+    Potion potion = PotionUtils.getPotion(TinkerItemData.getTag(stack));
     String bucketKey = potion.getName(getDescriptionId() + ".effect.");
     if (Util.canTranslate(bucketKey)) {
       return Component.translatable(bucketKey);
@@ -129,7 +130,7 @@ public class PotionBucketItem extends PotionItem {
     @Override
     public FluidStack getFluid() {
       return new FluidStack(((PotionBucketItem)container.getItem()).getFluid(),
-                            FluidType.BUCKET_VOLUME, container.getTag());
+                            FluidType.BUCKET_VOLUME, TinkerItemData.getTag(container));
     }
   }
 }

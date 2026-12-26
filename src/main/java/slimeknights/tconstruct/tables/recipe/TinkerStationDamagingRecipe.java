@@ -33,6 +33,7 @@ import slimeknights.tconstruct.tables.TinkerTables;
 
 import java.util.List;
 
+import slimeknights.tconstruct.library.utils.TinkerItemData;
 /** Recipe for damaging a tool in the tinker station. */
 public class TinkerStationDamagingRecipe implements ITinkerStationRecipe, IDisplayToolTinkering {
   public static final RecordLoadable<TinkerStationDamagingRecipe> LOADER = RecordLoadable.create(
@@ -153,7 +154,7 @@ public class TinkerStationDamagingRecipe implements ITinkerStationRecipe, IDispl
         .map(item -> {
           if (item instanceof IModifiableDisplay modifiable) {
             ItemStack stack = modifiable.getRenderTool().copy();
-            stack.getOrCreateTag().put(ToolStack.TAG_STATS, stats);
+            TinkerItemData.getOrCreateTag(stack).put(ToolStack.TAG_STATS, stats);
             return stack;
           }
           return ItemStack.EMPTY;
@@ -170,7 +171,7 @@ public class TinkerStationDamagingRecipe implements ITinkerStationRecipe, IDispl
       toolWithModifier = getToolWithoutModifier().stream()
         .map(stack -> {
           stack = stack.copy();
-          stack.getOrCreateTag().putInt(ToolStack.TAG_DAMAGE, damageAmount);
+          TinkerItemData.getOrCreateTag(stack).putInt(ToolStack.TAG_DAMAGE, damageAmount);
           return stack;
         }).toList();
     }

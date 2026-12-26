@@ -20,6 +20,7 @@ import slimeknights.tconstruct.tools.TinkerTools;
 import javax.annotation.Nullable;
 import java.util.function.Consumer;
 
+import slimeknights.tconstruct.library.utils.TinkerItemData;
 /**
  * Handles tool damage and repair, along with a quick broken check
  */
@@ -29,7 +30,7 @@ public class ToolDamageUtil {
    * @param stack  Tool stack
    */
   public static void breakTool(ItemStack stack) {
-    stack.getOrCreateTag().putBoolean(ToolStack.TAG_BROKEN, true);
+    TinkerItemData.getOrCreateTag(stack).putBoolean(ToolStack.TAG_BROKEN, true);
   }
 
   /**
@@ -38,7 +39,7 @@ public class ToolDamageUtil {
    * @return  True if broken
    */
   public static boolean isBroken(ItemStack stack) {
-    CompoundTag nbt = stack.getTag();
+    CompoundTag nbt = TinkerItemData.getTag(stack);
     return nbt != null && nbt.getBoolean(ToolStack.TAG_BROKEN);
   }
 

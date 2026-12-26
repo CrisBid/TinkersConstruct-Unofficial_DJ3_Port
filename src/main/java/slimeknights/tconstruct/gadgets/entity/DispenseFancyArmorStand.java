@@ -15,6 +15,7 @@ import slimeknights.tconstruct.gadgets.entity.FancyArmorStandEntity.StandType;
 
 import java.util.function.Consumer;
 
+import slimeknights.tconstruct.library.utils.TinkerItemData;
 /** Dispenser behavior for fancy armor stand. Based on vanilla armor stand dispenser behavior */
 @RequiredArgsConstructor
 public class DispenseFancyArmorStand extends DefaultDispenseItemBehavior {
@@ -26,7 +27,7 @@ public class DispenseFancyArmorStand extends DefaultDispenseItemBehavior {
     BlockPos blockpos = source.getPos().relative(direction);
     ServerLevel server = source.getLevel();
     Consumer<FancyArmorStandEntity> consumer = EntityType.appendDefaultStackConfig(stand -> stand.setYRot(direction.toYRot()), server, stack, null);
-    FancyArmorStandEntity stand = TinkerGadgets.armorStandEntity.get().spawn(server, stack.getTag(), consumer, blockpos, MobSpawnType.DISPENSER, false, false);
+    FancyArmorStandEntity stand = TinkerGadgets.armorStandEntity.get().spawn(server, TinkerItemData.getTag(stack), consumer, blockpos, MobSpawnType.DISPENSER, false, false);
     if (stand != null) {
       stack.shrink(1);
       type.onPlace(stand);

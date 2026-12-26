@@ -73,6 +73,7 @@ import java.util.List;
 import java.util.Map;
 import java.util.function.Consumer;
 
+import slimeknights.tconstruct.library.utils.TinkerItemData;
 /**
  * A standard modifiable item which implements melee hooks
  * This class handles how all the modifier hooks and display data for items made out of different materials
@@ -283,7 +284,7 @@ public class ModifiableItem extends TieredItem implements IModifiableDisplay {
 
   @Override
   public Multimap<Attribute, AttributeModifier> getAttributeModifiers(EquipmentSlot slot, ItemStack stack) {
-    CompoundTag nbt = stack.getTag();
+    CompoundTag nbt = TinkerItemData.getTag(stack);
     if (nbt == null || slot.getType() != Type.HAND) {
       return ImmutableMultimap.of();
     }

@@ -29,6 +29,7 @@ import javax.annotation.Nullable;
 import java.util.List;
 import java.util.function.Predicate;
 
+import slimeknights.tconstruct.library.utils.TinkerItemData;
 /**
  * Module making the bow fire infinite ammo of the given type.
  * @param ammo                Item stack setting the ammo.
@@ -66,7 +67,7 @@ public record InfinityModule(ItemStack ammo, String variantTag, int durabilityUs
     // our available count is based on how many arrows we can create from the remaining durability, though round up to be nice
     int count = durabilityUsage <= 0 ? 64 : Math.min(64, (tool.getCurrentDurability() + durabilityUsage - 1) / durabilityUsage);
     ItemStack ammo = this.ammo.copyWithCount(count);
-    CompoundTag tag = ammo.getOrCreateTag();
+    CompoundTag tag = TinkerItemData.getOrCreateTag(ammo);
     // mark the arrow as infinity for the projectile launch hook
     tag.putBoolean(INFINITY, true);
     // if a variant is requested, set that on the stack
@@ -84,7 +85,7 @@ public record InfinityModule(ItemStack ammo, String variantTag, int durabilityUs
     // for arrows fired by this module, set them to creative only pickup
     // not an issue if you have multiple types of infinity, they all agree on the goal here
     if (arrow != null && arrow.pickup != Pickup.CREATIVE_ONLY) {
-      CompoundTag tag = ammo.getTag();
+      CompoundTag tag = TinkerItemData.getTag(ammo);
       if (tag != null && tag.getBoolean(INFINITY)) {
         arrow.pickup = Pickup.CREATIVE_ONLY;
       }

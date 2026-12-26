@@ -20,6 +20,7 @@ import slimeknights.tconstruct.library.tools.nbt.ToolStack;
 import java.util.Optional;
 import java.util.function.Function;
 
+import slimeknights.tconstruct.library.utils.TinkerItemData;
 /** Logic to create material texture variants for armor */
 @RequiredArgsConstructor
 public abstract class MaterialArmorTextureSupplier implements ArmorTextureSupplier {
@@ -147,7 +148,7 @@ public abstract class MaterialArmorTextureSupplier implements ArmorTextureSuppli
 
     @Override
     protected String getMaterial(ItemStack stack) {
-      CompoundTag tag = stack.getTag();
+      CompoundTag tag = TinkerItemData.getTag(stack);
       if (tag != null && tag.contains(ToolStack.TAG_MATERIALS, Tag.TAG_LIST)) {
         return tag.getList(ToolStack.TAG_MATERIALS, Tag.TAG_STRING).getString(index);
       }

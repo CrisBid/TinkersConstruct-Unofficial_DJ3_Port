@@ -21,6 +21,7 @@ import slimeknights.tconstruct.tools.TinkerTools;
 import java.util.ArrayList;
 import java.util.List;
 
+import slimeknights.tconstruct.library.utils.TinkerItemData;
 /** Internal item used by crystalshot modifier */
 public class CrystalshotItem extends ArrowItem {
   /** Possible variants for a random crystalshot, so addons can register their own if desired */
@@ -44,7 +45,7 @@ public class CrystalshotItem extends ArrowItem {
   public AbstractArrow createArrow(Level pLevel, ItemStack pStack, LivingEntity pShooter) {
     CrystalshotEntity arrow = new CrystalshotEntity(pLevel, pShooter);
     String variant = "random";
-    CompoundTag tag = pStack.getTag();
+    CompoundTag tag = TinkerItemData.getTag(pStack);
     if (tag != null && tag.contains(TAG_VARIANT, Tag.TAG_STRING)) {
       variant = tag.getString(TAG_VARIANT);
     }
@@ -63,7 +64,7 @@ public class CrystalshotItem extends ArrowItem {
   /** Creates a crystal shot with the given variant */
   public static ItemStack withVariant(String variant, int size) {
     ItemStack stack = new ItemStack(TinkerTools.crystalshotItem, size);
-    stack.getOrCreateTag().putString(TAG_VARIANT, variant);
+    TinkerItemData.getOrCreateTag(stack).putString(TAG_VARIANT, variant);
     return stack;
   }
 

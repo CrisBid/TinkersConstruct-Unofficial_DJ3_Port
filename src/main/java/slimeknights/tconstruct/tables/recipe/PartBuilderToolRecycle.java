@@ -56,6 +56,7 @@ import java.util.List;
 import java.util.stream.IntStream;
 import java.util.stream.Stream;
 
+import slimeknights.tconstruct.library.utils.TinkerItemData;
 /**
  * Recipe to break a tool into tool parts.
  * TODO 1.21: move to {@link slimeknights.tconstruct.library.recipe.partbuilder.recycle}.
@@ -265,7 +266,7 @@ public class PartBuilderToolRecycle implements IPartBuilderRecipe, IMultiRecipe<
             List.of(IModifiableDisplay.getDisplayStack(stack)),
             parts.object2IntEntrySet().stream().map(pi -> {
               ItemStack part = pi.getKey().withMaterialForDisplay(ToolBuildHandler.getRenderMaterial(pi.getIntValue()));
-              part.getOrCreateTag().putBoolean(TooltipUtil.KEY_DISPLAY, true);
+              TinkerItemData.getOrCreateTag(part).putBoolean(TooltipUtil.KEY_DISPLAY, true);
               return part;
             }).toList(),
             partItems.stream().flatMap(part -> MaterialItemCache.getAllMaterials(part).stream()).toList()

@@ -9,6 +9,7 @@ import slimeknights.tconstruct.library.tools.stat.ToolStats;
 
 import java.util.Collection;
 
+import slimeknights.tconstruct.library.utils.TinkerItemData;
 /** Hook for changing the mining speed beyond effectiveness and tier. */
 public interface MiningSpeedToolHook {
   /** Updates the mining speed for the tool against the given state */
@@ -16,7 +17,7 @@ public interface MiningSpeedToolHook {
 
   /** Gets the mining speed for the tool against the given state */
   static float getDestroySpeed(ItemStack tool, BlockState state) {
-    if (!tool.hasTag()) {
+    if (!TinkerItemData.hasTag(tool)) {
       return 1;
     }
     return getDestroySpeed(ToolStack.from(tool), state);

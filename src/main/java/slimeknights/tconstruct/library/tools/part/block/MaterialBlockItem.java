@@ -17,6 +17,7 @@ import slimeknights.tconstruct.library.tools.part.MaterialItem;
 import javax.annotation.Nullable;
 import java.util.List;
 
+import slimeknights.tconstruct.library.utils.TinkerItemData;
 /** Implementation of {@link MaterialItem} on a {@link BlockItem}. */
 public class MaterialBlockItem extends BlockItem implements IMaterialItem {
   public MaterialBlockItem(Block block, Properties properties) {
@@ -25,7 +26,7 @@ public class MaterialBlockItem extends BlockItem implements IMaterialItem {
 
   @Override
   public MaterialVariantId getMaterial(ItemStack stack) {
-    return MaterialItem.getMaterialId(stack.getTag());
+    return MaterialItem.getMaterialId(TinkerItemData.getTag(stack));
   }
 
   @Override

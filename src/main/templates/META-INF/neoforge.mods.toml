@@ -16,6 +16,9 @@ UNOFFICIAL private NeoForge 1.21.1 port for the DJ3 modpack. Do NOT report issue
     '''
     displayURL="https://slimeknights.github.io/projects/#tinkers-construct"
 
+[[mixins]]
+    config="tconstruct.mixins.json"
+
 [[accessTransformers]]
     file="META-INF/accesstransformer.cfg"
 

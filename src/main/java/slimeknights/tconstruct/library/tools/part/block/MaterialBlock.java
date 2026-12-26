@@ -16,6 +16,7 @@ import slimeknights.tconstruct.library.tools.part.IMaterialItem;
 
 import javax.annotation.Nullable;
 
+import slimeknights.tconstruct.library.utils.TinkerItemData;
 /** Block for {@link MaterialBlockItem} or {@link ToolPartBlockItem}. Uses {@link MaterialBlockEntity} */
 public class MaterialBlock extends Block implements EntityBlock {
   /** Block entity constructor. Used since addons cannot add new blocks to our block entity. */
@@ -33,7 +34,7 @@ public class MaterialBlock extends Block implements EntityBlock {
 
   @Override
   public void setPlacedBy(Level level, BlockPos pos, BlockState state, @Nullable LivingEntity placer, ItemStack stack) {
-    if (stack.hasTag()) {
+    if (TinkerItemData.hasTag(stack)) {
       MaterialVariantId material = IMaterialItem.getMaterialFromStack(stack);
       if (material != MaterialId.UNKNOWN && level.getBlockEntity(pos) instanceof MaterialBlockEntity be) {
         be.setMaterial(material);

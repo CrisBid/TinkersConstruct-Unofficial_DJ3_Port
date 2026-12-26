@@ -8,25 +8,35 @@ import java.util.function.BiFunction;
 /**
  * Helper for use with our extensions of resource location for some type safety in IDs.
  * Note we left {@link ResourceLocation#withPath(String)} and alike as returning {@link ResourceLocation} as there is not much use extending an ID.
+ * <p>
+ * PORT (DJ3 unofficial 1.21.1 port): {@link ResourceLocation} is final with a private constructor in 1.21.
+ * The access transformer removes the final modifier and opens the (namespace, path) constructor so Tinkers' typed IDs
+ * keep working as in 1.20. That constructor does not validate, so all public constructors here validate first.
  * @see IdParser
  */
 public abstract class ResourceId extends ResourceLocation {
+  /** Marker type for the unvalidated constructor, replaces the removed {@code ResourceLocation.Dummy} */
+  protected static final class Dummy {
+    private Dummy() {}
+  }
+
+  /** Unvalidated constructor, only call with a namespace and path that were already validated */
   protected ResourceId(String namespace, String path, @Nullable Dummy pDummy) {
-    super(namespace, path, pDummy);
+    super(namespace, path);
   }
 
   public ResourceId(ResourceLocation location) {
     this(location.getNamespace(), location.getPath(), null);
   }
 
-  @SuppressWarnings("removal")
+  /** Validating constructor, throws {@link net.minecraft.ResourceLocationException} if invalid */
   public ResourceId(String namespace, String path) {
-    super(namespace, path);
+    this(ResourceLocation.fromNamespaceAndPath(namespace, path));
   }
 
-  @SuppressWarnings("removal")
+  /** Validating constructor, throws {@link net.minecraft.ResourceLocationException} if invalid */
   public ResourceId(String location) {
-    super(location);
+    this(ResourceLocation.parse(location));
   }
 
 
@@ -39,8 +49,8 @@ public abstract class ResourceId extends ResourceLocation {
    */
   @Nullable
   protected static <T extends ResourceLocation> T tryParse(String string, BiFunction<String,String,T> constructor) {
-    String[] parts = decompose(string, ':');
-    return tryBuild(parts[0], parts[1], constructor);
+    ResourceLocation location = ResourceLocation.tryParse(string);
+    return location == null ? null : constructor.apply(location.getNamespace(), location.getPath());
   }
 
   /**

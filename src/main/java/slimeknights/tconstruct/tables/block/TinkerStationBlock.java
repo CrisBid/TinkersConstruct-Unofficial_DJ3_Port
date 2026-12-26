@@ -20,6 +20,7 @@ import slimeknights.tconstruct.tables.block.entity.table.TinkerStationBlockEntit
 
 import javax.annotation.Nullable;
 
+import slimeknights.tconstruct.library.utils.TinkerItemData;
 public class TinkerStationBlock extends RetexturedTableBlock {
   @Getter
   private final int slotCount;
@@ -41,7 +42,7 @@ public class TinkerStationBlock extends RetexturedTableBlock {
   @Override
   public void setPlacedBy(Level level, BlockPos pos, BlockState state, @Nullable LivingEntity placer, ItemStack stack) {
     super.setPlacedBy(level, pos, state, placer, stack);
-    if (stack.hasTag() && level.getBlockEntity(pos) instanceof TinkerStationBlockEntity be) {
+    if (TinkerItemData.hasTag(stack) && level.getBlockEntity(pos) instanceof TinkerStationBlockEntity be) {
       // try block first
       String block = RetexturedHelper.getTextureName(stack);
       if (!block.isEmpty()) {

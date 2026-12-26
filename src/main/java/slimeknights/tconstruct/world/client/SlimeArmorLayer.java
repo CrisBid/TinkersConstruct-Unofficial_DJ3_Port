@@ -39,6 +39,7 @@ import net.neoforged.neoforge.client.ClientHooks;
 
 import java.util.Map;
 
+import slimeknights.tconstruct.library.utils.TinkerItemData;
 /** Generics do not match to use the vanilla armor layer, so this is a reimplementation of some of {@link HumanoidArmorLayer} */
 public class SlimeArmorLayer<T extends Slime, M extends HierarchicalModel<T>, A extends HumanoidModel<T>> extends RenderLayer<T,M> {
   private final A armorModel;
@@ -94,7 +95,7 @@ public class SlimeArmorLayer<T extends Slime, M extends HierarchicalModel<T>, A 
         if (item instanceof BlockItem block && block.getBlock() instanceof AbstractSkullBlock skullBlock) {
           matrices.scale(1.1875F, -1.1875F, -1.1875F);
           GameProfile gameprofile = null;
-          CompoundTag tag = helmet.getTag();
+          CompoundTag tag = TinkerItemData.getTag(helmet);
           if (tag != null && tag.contains("SkullOwner", Tag.TAG_COMPOUND)) {
             gameprofile = NbtUtils.readGameProfile(tag.getCompound("SkullOwner"));
           }
@@ -140,7 +141,7 @@ public class SlimeArmorLayer<T extends Slime, M extends HierarchicalModel<T>, A 
     path = ClientHooks.getArmorTexture(entity, stack, path, EquipmentSlot.HEAD, type);
     ResourceLocation location = HumanoidArmorLayer.ARMOR_LOCATION_CACHE.get(path);
     if (location == null) {
-      location = new ResourceLocation(path);
+      location = ResourceLocation.parse(path);
       HumanoidArmorLayer.ARMOR_LOCATION_CACHE.put(path, location);
     }
 

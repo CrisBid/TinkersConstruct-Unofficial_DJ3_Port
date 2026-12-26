@@ -19,6 +19,7 @@ import java.util.Map;
 import java.util.Set;
 import java.util.function.Function;
 
+import slimeknights.tconstruct.library.utils.TinkerItemData;
 /** Texture supplier that runs the nested supplier if the material at the given index has the given fallback in its render info. */
 @RequiredArgsConstructor
 public class MaterialHasFallbackTextureSupplier implements ArmorTextureSupplier, Function<String, Boolean> {
@@ -59,7 +60,7 @@ public class MaterialHasFallbackTextureSupplier implements ArmorTextureSupplier,
 
   @Override
   public ArmorTexture getArmorTexture(ItemStack stack, TextureType type, RegistryAccess access) {
-    CompoundTag tag = stack.getTag();
+    CompoundTag tag = TinkerItemData.getTag(stack);
     if (tag != null && tag.contains(ToolStack.TAG_MATERIALS, Tag.TAG_LIST)) {
       String material = tag.getList(ToolStack.TAG_MATERIALS, Tag.TAG_STRING).getString(index);
       if (!material.isEmpty() && cache.computeIfAbsent(material, this)) {

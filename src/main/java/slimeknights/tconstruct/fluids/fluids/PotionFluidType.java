@@ -19,6 +19,7 @@ import slimeknights.tconstruct.fluids.TinkerFluids;
 import java.util.Objects;
 import java.util.function.Consumer;
 
+import slimeknights.tconstruct.library.utils.TinkerItemData;
 public class PotionFluidType extends FluidType {
   public PotionFluidType(Properties properties) {
     super(properties);
@@ -98,7 +99,7 @@ public class PotionFluidType extends FluidType {
   public static ItemStack potionBucket(ResourceKey<Potion> potion) {
     ItemStack stack = new ItemStack(TinkerFluids.potion);
     if (potion != Potions.EMPTY_ID) {
-      stack.setTag(potionTag(potion.location()));
+      TinkerItemData.setTag(stack, potionTag(potion.location()));
     }
     return stack;
   }
@@ -108,7 +109,7 @@ public class PotionFluidType extends FluidType {
   public static ItemStack potionBucket(Potion potion) {
     ItemStack stack = new ItemStack(TinkerFluids.potion);
     if (potion != Potions.EMPTY) {
-      stack.setTag(potionTag(BuiltInRegistries.POTION.getKey(potion)));
+      TinkerItemData.setTag(stack, potionTag(BuiltInRegistries.POTION.getKey(potion)));
     }
     return stack;
   }

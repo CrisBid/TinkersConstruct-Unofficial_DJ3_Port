@@ -30,6 +30,7 @@ import java.util.List;
 import java.util.Optional;
 import java.util.stream.Stream;
 
+import slimeknights.tconstruct.library.utils.TinkerItemData;
 /** Ingredient matching an {@link net.minecraft.world.item.InstrumentItem} with a particular instrument. */
 public class InstrumentIngredient extends AbstractIngredient {
   private static final String TAG_INSTRUMENT = "instrument";
@@ -67,7 +68,7 @@ public class InstrumentIngredient extends AbstractIngredient {
     if (stack == null || !stack.is(item)) {
       return false;
     }
-    CompoundTag tag = stack.getTag();
+    CompoundTag tag = TinkerItemData.getTag(stack);
     if (tag != null) {
       ResourceLocation key = ResourceLocation.tryParse(tag.getString(TAG_INSTRUMENT));
       if (key != null) {
@@ -110,7 +111,7 @@ public class InstrumentIngredient extends AbstractIngredient {
       ItemStack stack = new ItemStack(item);
       // set the instrument on the stack
       if (instrument != null) {
-        stack.getOrCreateTag().putString(TAG_INSTRUMENT, instrument.location().toString());
+        TinkerItemData.getOrCreateTag(stack).putString(TAG_INSTRUMENT, instrument.location().toString());
       }
       return List.of(stack);
     }

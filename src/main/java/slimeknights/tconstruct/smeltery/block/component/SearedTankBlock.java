@@ -35,6 +35,7 @@ import javax.annotation.Nullable;
 import java.util.Locale;
 import java.util.function.ToIntFunction;
 
+import slimeknights.tconstruct.library.utils.TinkerItemData;
 public class SearedTankBlock extends SearedBlock implements ITankBlock, EntityBlock {
   public static final IntegerProperty LIGHT = IntegerProperty.create("light", 0, 15);
   public static final ToIntFunction<BlockState> LIGHT_GETTER = state -> state.getValue(SearedTankBlock.LIGHT);
@@ -103,7 +104,7 @@ public class SearedTankBlock extends SearedBlock implements ITankBlock, EntityBl
 
   @Override
   public void setPlacedBy(Level world, BlockPos pos, BlockState state, @Nullable LivingEntity placer, ItemStack stack) {
-    CompoundTag nbt = stack.getTag();
+    CompoundTag nbt = TinkerItemData.getTag(stack);
     if (nbt != null && world.getBlockEntity(pos) instanceof TankBlockEntity tank) {
       tank.updateTank(nbt.getCompound(NBTTags.TANK));
     }
