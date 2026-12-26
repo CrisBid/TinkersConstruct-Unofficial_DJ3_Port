@@ -84,7 +84,7 @@ public class RayTracer {
    * @return the block reach distance from the server
    */
   private static double getBlockReachDistanceServer(ServerPlayer player) {
-    return player.getAttributeValue(NeoForgeMod.BLOCK_REACH.get());
+    return player.blockInteractionRange();
   }
 
   private static class ClientOnly {
@@ -93,8 +93,9 @@ public class RayTracer {
      * @return the block reach distance from the client
      */
     private static double getBlockReachDistanceClient() {
-      assert Minecraft.getInstance().gameMode != null;
-      return Minecraft.getInstance().gameMode.getPickRange();
+      // PORT (DJ3 1.21.1): getPickRange removido; o alcance vem do atributo do jogador
+      assert Minecraft.getInstance().player != null;
+      return Minecraft.getInstance().player.blockInteractionRange();
     }
   }
 }

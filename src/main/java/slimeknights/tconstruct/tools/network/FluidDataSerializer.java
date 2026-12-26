@@ -1,20 +1,16 @@
 package slimeknights.tconstruct.tools.network;
 
-import slimeknights.tconstruct.library.utils.BufferHelper;
-import net.minecraft.network.FriendlyByteBuf;
+import net.minecraft.network.RegistryFriendlyByteBuf;
+import net.minecraft.network.codec.StreamCodec;
 import net.minecraft.network.syncher.EntityDataSerializer;
 import net.neoforged.neoforge.fluids.FluidStack;
 
 /** Serializer for fluid stack data in entities */
 public class FluidDataSerializer implements EntityDataSerializer<FluidStack> {
+  /** PORT (DJ3 1.21.1): EntityDataSerializer agora usa StreamCodec no lugar de write/read */
   @Override
-  public void write(FriendlyByteBuf buffer, FluidStack stack) {
-    BufferHelper.writeFluid(buffer, stack);
-  }
-
-  @Override
-  public FluidStack read(FriendlyByteBuf buffer) {
-    return BufferHelper.readFluid(buffer);
+  public StreamCodec<? super RegistryFriendlyByteBuf, FluidStack> codec() {
+    return FluidStack.OPTIONAL_STREAM_CODEC;
   }
 
   @Override

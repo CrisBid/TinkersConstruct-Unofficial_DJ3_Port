@@ -65,7 +65,7 @@ public record RecurrentProtectionModule(LevelingValue percent, LevelingInt durat
       int level = SlotInChargeModule.getLevel(context.getTinkerData(), SLOT_KEY, slotType);
       if (level > 0) {
         // step 1: reduce damage based on the current effect level
-        MobEffect effect = TinkerModifiers.momentumEffect.get(ToolType.ARMOR);
+        net.minecraft.core.Holder<MobEffect> effect = net.minecraft.core.registries.BuiltInRegistries.MOB_EFFECT.wrapAsHolder(TinkerModifiers.momentumEffect.get(ToolType.ARMOR));
         LivingEntity entity = context.getEntity();
         amount -= TinkerEffect.getLevel(entity, effect);
 

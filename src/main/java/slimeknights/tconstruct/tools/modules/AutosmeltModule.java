@@ -89,7 +89,7 @@ public class AutosmeltModule implements ModifierModule, ProcessLootModifierHook 
     // try each recipe type to see if we have a recipe for any of them
     Optional<? extends AbstractCookingRecipe> recipe = Optional.empty();
     for (RecipeType<? extends AbstractCookingRecipe> recipeType : recipeTypes) {
-      recipe = world.getRecipeManager().getRecipeFor(recipeType, INVENTORY, world).map(RecipeHolder::value);
+      recipe = world.getRecipeManager().getRecipeFor(recipeType, new net.minecraft.world.item.crafting.SingleRecipeInput(INVENTORY.getStack()), world).map(RecipeHolder::value);
       if (recipe.isPresent()) {
         break;
       }
@@ -132,7 +132,7 @@ public class AutosmeltModule implements ModifierModule, ProcessLootModifierHook 
     if (recipe != null) {
       // fetch recipe result, may be input sensitive
       INVENTORY.setStack(stack);
-      ItemStack output = recipe.assemble(INVENTORY, world.registryAccess());
+      ItemStack output = recipe.assemble(new net.minecraft.world.item.crafting.SingleRecipeInput(INVENTORY.getStack()), world.registryAccess());
       INVENTORY.setStack(ItemStack.EMPTY);
       // scale the stack size based on the input size
       if (stack.getCount() > 1) {

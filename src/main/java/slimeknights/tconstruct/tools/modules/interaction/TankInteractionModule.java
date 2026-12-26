@@ -62,7 +62,7 @@ public record TankInteractionModule(@Nullable InteractionSource source) implemen
       return InteractionResult.PASS;
     }
     Direction face = context.getClickedFace();
-    IFluidHandler cap = te.getCapability(Capabilities.FLUID_HANDLER, face).orElse(null);
+    IFluidHandler cap = slimeknights.tconstruct.library.utils.CapabilityHelper.fluidHandler(te, face);
     if (cap == null) {
       return InteractionResult.PASS;
     }

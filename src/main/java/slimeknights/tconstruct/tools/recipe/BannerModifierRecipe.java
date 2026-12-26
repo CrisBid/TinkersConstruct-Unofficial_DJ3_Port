@@ -1,5 +1,9 @@
 package slimeknights.tconstruct.tools.recipe;
 
+import net.minecraft.core.component.DataComponents;
+import net.minecraft.core.registries.Registries;
+import net.minecraft.core.Holder;
+import net.minecraft.world.level.block.entity.BannerPatternLayers;
 import net.minecraft.core.HolderLookup;
 import slimeknights.mantle.data.loadable.Loadables;
 import slimeknights.tconstruct.library.recipe.TinkerRecipeId;
@@ -106,16 +110,9 @@ public class BannerModifierRecipe implements ITinkerStationRecipe, IMultiRecipe<
   }
 
   /** Gets the list of patterns from the banner stack */
-  private static ListTag getBannerPatterns(ItemStack banner) {
-    // get the banner data
-    CompoundTag bannerData = BlockItem.getBlockEntityData(banner);
-    ListTag patterns;
-    if (bannerData != null) {
-      patterns = bannerData.getList("Patterns", Tag.TAG_COMPOUND);
-    } else {
-      patterns = new ListTag();
-    }
-    return patterns;
+  private static BannerPatternLayers getBannerPatterns(ItemStack banner) {
+    // PORT (DJ3 1.21.1): padroes agora ficam no data component BANNER_PATTERNS
+    return banner.getOrDefault(DataComponents.BANNER_PATTERNS, BannerPatternLayers.EMPTY);
   }
 
   @Override
@@ -152,9 +149,9 @@ public class BannerModifierRecipe implements ITinkerStationRecipe, IMultiRecipe<
     }
 
     // get the banner data
-    ListTag patterns = getBannerPatterns(banner);
+    BannerPatternLayers patterns = getBannerPatterns(banner);
     // disallow no patterns when going clear
-    if (dye == null && patterns.isEmpty()) {
+    if (dye == null && patterns.layers().isEmpty()) {
       return NO_PATTERNS;
     }
 
@@ -180,20 +177,9 @@ public class BannerModifierRecipe implements ITinkerStationRecipe, IMultiRecipe<
   private List<IDisplayModifierRecipe> displayRecipes;
 
   /** Creates the tag for a single pattern with the given color */
-  private static CompoundTag createDisplayPatternTag(BannerPattern pattern, DyeColor color) {
-    ListTag singlePattern = new ListTag();
-    CompoundTag patternTag = new CompoundTag();
-    patternTag.putString("Pattern", pattern.getHashname());
-    patternTag.putInt("Color", color.getId());
-    singlePattern.add(patternTag);
-
-    // create NBT for the banner stacks
-    CompoundTag blockEntityData = new CompoundTag();
-    blockEntityData.put("Patterns", singlePattern);
-    BlockEntity.addEntityType(blockEntityData, BlockEntityType.BANNER);
-    CompoundTag stackTag = new CompoundTag();
-    stackTag.put("BlockEntityTag", blockEntityData);
-    return stackTag;
+  private static BannerPatternLayers createDisplayPatternTag(Holder<BannerPattern> pattern, DyeColor color) {
+    // PORT (DJ3 1.21.1): componente BANNER_PATTERNS em vez de BlockEntityTag
+    return new BannerPatternLayers.Builder().add(pattern, color).build();
   }
 
   @Override
@@ -226,8 +212,8 @@ public class BannerModifierRecipe implements ITinkerStationRecipe, IMultiRecipe<
         if (clearInput != Ingredient.EMPTY) {
           // we want a pattern on it to make it more clear what it does
           // but put a white pattern on the black banner for visibility
-          CompoundTag stackTag, stackTagBlack;
-          BannerPattern cross = BuiltInRegistries.BANNER_PATTERN.get(BannerPatterns.CROSS);
+          BannerPatternLayers stackTag, stackTagBlack;
+          Holder<BannerPattern> cross = access.registryOrThrow(Registries.BANNER_PATTERN).getHolder(BannerPatterns.CROSS).orElse(null);
           if (cross != null) {
             stackTag = createDisplayPatternTag(cross, DyeColor.BLACK);
             stackTagBlack = createDisplayPatternTag(cross, DyeColor.WHITE);
@@ -238,7 +224,10 @@ public class BannerModifierRecipe implements ITinkerStationRecipe, IMultiRecipe<
           // add the recipe to the end of the stream
           List<ItemStack> bannersWithPattern = banners.stream().map(stack -> {
             stack = stack.copy();
-            TinkerItemData.setTag(stack, stack.getItem() == Items.BLACK_BANNER ? stackTagBlack : stackTag);
+            BannerPatternLayers layers = stack.getItem() == Items.BLACK_BANNER ? stackTagBlack : stackTag;
+            if (layers != null) {
+              stack.set(DataComponents.BANNER_PATTERNS, layers);
+            }
             return stack;
           }).toList();
           recipes.add(new DisplayRecipe(id, toolInputs, bannersWithPattern, List.of(clearInput.getItems())));
@@ -279,7 +268,7 @@ public class BannerModifierRecipe implements ITinkerStationRecipe, IMultiRecipe<
       ModifierId key = RESULT.getId();
       // apply a default pattern to the result tools for the sake of offbrand JEI. You will never see it in real JEI
       DyeColor defaultColor = clearInput.isEmpty() ? DyeColor.WHITE : null;
-      ListTag defaultPatterns = getBannerPatterns(banners.get(0));
+      BannerPatternLayers defaultPatterns = getBannerPatterns(banners.get(0));
       toolWithModifier = tools.stream().map(stack -> IDisplayModifierRecipe.withModifiers(stack, DEFAULT_TOOL_STACK_SIZE, results, data -> BannerModule.copyPatterns(data, key, defaultColor, defaultPatterns))).toList();
     }
 
@@ -309,7 +298,7 @@ public class BannerModifierRecipe implements ITinkerStationRecipe, IMultiRecipe<
       // if focus input is a banner with patterns, use that
       if (slot == 0 && !focusOutput && !focus.isEmpty() && focus.getItem() instanceof BannerItem
           // skip using it if the example pattern lacks patterns, as that won't give a useful result
-          && (clearInput.isEmpty() || !getBannerPatterns(focus).isEmpty())) {
+          && (clearInput.isEmpty() || !getBannerPatterns(focus).layers().isEmpty())) {
         return List.of(focus.copyWithCount(1));
       }
       return getDisplayItems(slot);
@@ -355,7 +344,7 @@ public class BannerModifierRecipe implements ITinkerStationRecipe, IMultiRecipe<
       // apply banner to display tool
       ItemStack toolStack = toolSlot.get();
       if (!toolStack.isEmpty() && bannerStack.getItem() instanceof BannerItem banner) {
-        ListTag patterns = getBannerPatterns(bannerStack);
+        BannerPatternLayers patterns = getBannerPatterns(bannerStack);
         // if clear, skip the color. Still better that we have a BannerItem though
         DyeColor dye = clearInput.isEmpty() ? banner.getColor() : null;
         ToolStack tool = ToolStack.copyFrom(toolStack);

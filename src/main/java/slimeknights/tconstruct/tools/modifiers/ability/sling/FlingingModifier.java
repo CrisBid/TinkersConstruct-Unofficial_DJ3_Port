@@ -13,7 +13,7 @@ import slimeknights.tconstruct.tools.modules.interaction.sling.SlingLeapModule;
 @SuppressWarnings("removal")
 @Deprecated(forRemoval = true)
 public class FlingingModifier extends SlingModifier {
-  private static final SlingLeapModule FLINGING = new SlingLeapModule(LevelingValue.flat(4), false, 1.5f, 3, false, LivingEntityPredicate.and(LivingEntityPredicate.ON_GROUND, TinkerPredicate.TARGETING_BLOCK), ModifierCondition.ANY_TOOL);
+  private static final SlingLeapModule FLINGING = new SlingLeapModule(LevelingValue.flat(4), false, 1.5f, 3, false, LivingEntityPredicate.and(slimeknights.tconstruct.library.json.predicate.TinkerLivingPredicates.ON_GROUND, TinkerPredicate.TARGETING_BLOCK), ModifierCondition.ANY_TOOL);
 
   @Override
   public void beforeReleaseUsing(IToolStackView tool, ModifierEntry modifier, LivingEntity entity, int useDuration, int timeLeft, ModifierEntry activeModifier) {

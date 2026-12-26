@@ -33,8 +33,7 @@ public class RevengeModifier extends NoLevelsModifier implements EquipmentChange
     LivingEntity living = context.getEntity();
     if (trueSource != null && trueSource != living) { // no making yourself mad with slurping or self-destruct or alike
       MobEffectInstance effect = new MobEffectInstance(MobEffects.DAMAGE_BOOST, 300);
-      effect.getCurativeItems().clear();
-      effect.getCurativeItems().add(new ItemStack(living.getItemBySlot(slotType).getItem()));
+      slimeknights.tconstruct.library.utils.EffectCureHelper.setCurativeItems(effect, java.util.List.of(living.getItemBySlot(slotType).getItem())); // PORT (DJ3 1.21.1)
       living.addEffect(effect);
     }
   }

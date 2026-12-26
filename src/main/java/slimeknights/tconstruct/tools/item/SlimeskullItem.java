@@ -38,8 +38,9 @@ public class SlimeskullItem extends ModifiableArmorItem {
 
   @Nullable
   @Override
-  public String getArmorTexture(ItemStack stack, Entity entity, EquipmentSlot slot, String type) {
-    return ArmorUtil.getDummyArmorTexture(slot);
+  public ResourceLocation getArmorTexture(ItemStack stack, Entity entity, EquipmentSlot slot, net.minecraft.world.item.ArmorMaterial.Layer layer, boolean innerModel) {
+    // PORT (DJ3 1.21.1): a NeoForge 1.21 passa a camada do material e espera um ResourceLocation
+    return ResourceLocation.parse(ArmorUtil.getDummyArmorTexture(slot));
   }
 
   @Override

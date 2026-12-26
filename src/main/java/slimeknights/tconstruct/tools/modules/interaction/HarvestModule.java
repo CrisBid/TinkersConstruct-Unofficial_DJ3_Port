@@ -71,8 +71,12 @@ public enum HarvestModule implements ModifierModule, BlockInteractionModifierHoo
    */
   private static boolean harvestInteract(UseOnContext context, ServerLevel world, BlockState state, BlockPos pos, Player player) {
     BlockHitResult trace = new BlockHitResult(context.getClickLocation(), context.getClickedFace(), pos, false);
-    InteractionResult result = state.use(world, player, context.getHand(), trace);
-    return result.consumesAction();
+    // PORT (DJ3 1.21.1): BlockState.use virou useItemOn + useWithoutItem
+    net.minecraft.world.ItemInteractionResult itemResult = state.useItemOn(player.getItemInHand(context.getHand()), world, player, context.getHand(), trace);
+    if (itemResult.consumesAction()) {
+      return true;
+    }
+    return itemResult == net.minecraft.world.ItemInteractionResult.PASS_TO_DEFAULT_BLOCK_INTERACTION && state.useWithoutItem(world, player, trace).consumesAction();
   }
 
   /**

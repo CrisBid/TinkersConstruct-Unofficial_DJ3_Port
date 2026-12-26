@@ -50,15 +50,25 @@ public class ModifiableArrow extends AbstractArrow implements ToolProjectile, Re
   }
 
   public ModifiableArrow(Level level, double pX, double pY, double pZ) {
-    super(TinkerTools.materialArrow.get(), pX, pY, pZ, level);
+    super(TinkerTools.materialArrow.get(), level);
+    this.setPos(pX, pY, pZ);
   }
 
   public ModifiableArrow(Level level, LivingEntity shooter) {
-    super(TinkerTools.materialArrow.get(), shooter, level);
+    super(TinkerTools.materialArrow.get(), level);
+    // PORT (DJ3 1.21.1): o construtor com shooter exige o stack; replica posição e dono
+    this.setPos(shooter.getX(), shooter.getEyeY() - 0.1, shooter.getZ());
+    this.setOwner(shooter);
   }
 
 
   /* Stack */
+
+  /** PORT (DJ3 1.21.1): o AbstractArrow salva este stack e não aceita vazio; o item real fica em {@link #stack} (ver {@link #getPickupItem()}). */
+  @Override
+  protected ItemStack getDefaultPickupItem() {
+    return new ItemStack(net.minecraft.world.item.Items.ARROW);
+  }
 
   @Override
   public ItemStack getPickupItem() {
@@ -139,15 +149,8 @@ public class ModifiableArrow extends AbstractArrow implements ToolProjectile, Re
 
   // need to replace some setters with adders so vanilla bows work with our logic
 
-  @Override
-  public void setKnockback(int knockback) {
-    super.setKnockback(getKnockback() + knockback);
-  }
-
-  @Override
-  public void setPierceLevel(byte pierceLevel) {
-    super.setPierceLevel((byte) (getPierceLevel() + pierceLevel));
-  }
+  // PORT (DJ3 1.21.1): setKnockback não existe mais (ver ArrowKnockbackHelper) e setPierceLevel é privado (aberto via AT);
+  // os arcos vanilla da 1.21 não chamam mais esses setters, então não precisam virar "adders" aqui.
 
 
   /* Despawn */
@@ -206,10 +209,10 @@ public class ModifiableArrow extends AbstractArrow implements ToolProjectile, Re
   /* Client */
 
   @Override
-  protected void defineSynchedData() {
-    super.defineSynchedData();
-    this.entityData.define(STACK, ItemStack.EMPTY);
-    this.entityData.define(WATER_INERTIA, 0.6f);
+  protected void defineSynchedData(SynchedEntityData.Builder builder) {
+    super.defineSynchedData(builder);
+    builder.define(STACK, ItemStack.EMPTY);
+    builder.define(WATER_INERTIA, 0.6f);
   }
 
   @Override
@@ -232,7 +235,9 @@ public class ModifiableArrow extends AbstractArrow implements ToolProjectile, Re
   @Override
   public void addAdditionalSaveData(CompoundTag tag) {
     super.addAdditionalSaveData(tag);
-    tag.put(KEY_STACK, this.stack.save(new CompoundTag()));
+    if (!this.stack.isEmpty()) {
+      tag.put(KEY_STACK, this.stack.save(this.registryAccess()));
+    }
     tag.putFloat(KEY_WATER_INERTIA, this.entityData.get(WATER_INERTIA));
     tag.putBoolean(KEY_DEALT_DAMAGE, dealtDamage);
     if (!this.tasks.isEmpty()) {

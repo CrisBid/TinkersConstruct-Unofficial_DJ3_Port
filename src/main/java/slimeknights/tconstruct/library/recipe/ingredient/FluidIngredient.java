@@ -5,6 +5,7 @@ import com.google.gson.JsonElement;
 import com.google.gson.JsonObject;
 import com.google.gson.JsonSyntaxException;
 import net.minecraft.core.registries.BuiltInRegistries;
+import net.minecraft.resources.ResourceLocation;
 import net.minecraft.network.RegistryFriendlyByteBuf;
 import net.minecraft.tags.TagKey;
 import net.minecraft.world.level.material.Fluid;
@@ -207,6 +208,48 @@ public abstract class FluidIngredient {
     protected JsonElement serializeJson() {
       JsonObject json = new JsonObject();
       json.addProperty("fluid", BuiltInRegistries.FLUID.getKey(fluid).toString());
+      json.addProperty("amount", amount);
+      return json;
+    }
+  }
+
+  /**
+   * PORT (DJ3 1.21.1): substitui o FluidNameIngredient do Mantle 1.20 (removido).
+   * So para datagen: referencia um fluido de outro mod pelo ID sem precisar dele registrado.
+   */
+  public static FluidIngredient ofName(ResourceLocation fluid, int amount) {
+    return new NameMatch(fluid, amount);
+  }
+
+  /** Datagen only ingredient matching a fluid by name */
+  private static class NameMatch extends FluidIngredient {
+    private final ResourceLocation name;
+    private final int amount;
+
+    private NameMatch(ResourceLocation name, int amount) {
+      this.name = name;
+      this.amount = amount;
+    }
+
+    @Override
+    public boolean test(Fluid fluid) {
+      return name.equals(BuiltInRegistries.FLUID.getKey(fluid));
+    }
+
+    @Override
+    public int getAmount(Fluid fluid) {
+      return amount;
+    }
+
+    @Override
+    public List<FluidStack> getAllFluids() {
+      return BuiltInRegistries.FLUID.getOptional(name).map(fluid -> List.of(new FluidStack(fluid, amount))).orElse(List.of());
+    }
+
+    @Override
+    protected JsonElement serializeJson() {
+      JsonObject json = new JsonObject();
+      json.addProperty("fluid", name.toString());
       json.addProperty("amount", amount);
       return json;
     }

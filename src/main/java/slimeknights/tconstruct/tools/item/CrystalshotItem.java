@@ -42,7 +42,7 @@ public class CrystalshotItem extends ArrowItem {
   }
 
   @Override
-  public AbstractArrow createArrow(Level pLevel, ItemStack pStack, LivingEntity pShooter) {
+  public AbstractArrow createArrow(Level pLevel, ItemStack pStack, LivingEntity pShooter, @javax.annotation.Nullable ItemStack weapon) {
     CrystalshotEntity arrow = new CrystalshotEntity(pLevel, pShooter);
     String variant = "random";
     CompoundTag tag = TinkerItemData.getTag(pStack);
@@ -57,8 +57,12 @@ public class CrystalshotItem extends ArrowItem {
   }
 
   @Override
-  public boolean isInfinite(ItemStack stack, ItemStack bow, Player player) {
-    return bow.getEnchantmentLevel(Enchantments.INFINITY_ARROWS) > 0;
+  public boolean isInfinite(ItemStack stack, ItemStack bow, LivingEntity living) {
+    // PORT (DJ3 1.21.1): encantamentos são de datapack; busca o holder do Infinity no registro do mundo
+    return living.level().registryAccess().lookup(net.minecraft.core.registries.Registries.ENCHANTMENT)
+      .flatMap(lookup -> lookup.get(Enchantments.INFINITY))
+      .map(holder -> bow.getEnchantmentLevel(holder) > 0)
+      .orElse(false);
   }
 
   /** Creates a crystal shot with the given variant */
@@ -77,8 +81,17 @@ public class CrystalshotItem extends ArrowItem {
     }
 
     public CrystalshotEntity(Level level, LivingEntity shooter) {
-      super(TinkerTools.crystalshotEntity.get(), shooter, level);
+      super(TinkerTools.crystalshotEntity.get(), level);
+      // PORT (DJ3 1.21.1): o construtor com shooter exige o stack; replica posição e dono
+      this.setPos(shooter.getX(), shooter.getEyeY() - 0.1, shooter.getZ());
+      this.setOwner(shooter);
       soundEvent = Sounds.CRYSTALSHOT.getSound();
+    }
+
+    /** PORT (DJ3 1.21.1): o AbstractArrow salva este stack e não aceita vazio */
+    @Override
+    protected ItemStack getDefaultPickupItem() {
+      return new ItemStack(TinkerTools.crystalshotItem.asItem());
     }
 
     @Override
@@ -89,9 +102,9 @@ public class CrystalshotItem extends ArrowItem {
     }
 
     @Override
-    protected void defineSynchedData() {
-      super.defineSynchedData();
-      this.entityData.define(SYNC_VARIANT, "");
+    protected void defineSynchedData(SynchedEntityData.Builder builder) {
+      super.defineSynchedData(builder);
+      builder.define(SYNC_VARIANT, "");
     }
 
     /** Gets the texture variant of this shot */

@@ -27,7 +27,7 @@ public class PlagueModifier extends NoLevelsModifier implements DamageDealtModif
       // copy all negative effects to target
       LivingEntity attacker = context.getEntity();
       for (MobEffectInstance effect : context.getEntity().getActiveEffects()) {
-        if (!effect.getEffect().isBeneficial() && EffectCureHelper.isCurable(effect)) {
+        if (!effect.getEffect().value().isBeneficial() && EffectCureHelper.isCurable(effect)) {
           target.addEffect(new MobEffectInstance(effect), attacker);
         }
       }

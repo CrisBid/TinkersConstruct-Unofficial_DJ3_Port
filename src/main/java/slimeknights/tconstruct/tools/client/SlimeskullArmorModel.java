@@ -106,10 +106,15 @@ public class SlimeskullArmorModel extends MultilayerArmorModel {
   }
 
   @Override
-  public void renderToBuffer(PoseStack matrixStackIn, VertexConsumer vertexBuilder, int packedLightIn, int packedOverlayIn, float red, float green, float blue, float alpha) {
+  public void renderToBuffer(PoseStack matrixStackIn, VertexConsumer vertexBuilder, int packedLightIn, int packedOverlayIn, int packedColor) {
+    // PORT (DJ3 1.21.1): cor agora vem empacotada em ARGB
+    float alpha = net.minecraft.util.FastColor.ARGB32.alpha(packedColor) / 255f;
+    float red = net.minecraft.util.FastColor.ARGB32.red(packedColor) / 255f;
+    float green = net.minecraft.util.FastColor.ARGB32.green(packedColor) / 255f;
+    float blue = net.minecraft.util.FastColor.ARGB32.blue(packedColor) / 255f;
     if (base != null && buffer != null) {
       if (headModel != null && headTexture != null) {
-        VertexConsumer heaadBuffer = ItemRenderer.getArmorFoilBuffer(buffer, RenderType.entityCutoutNoCullZOffset(headTexture), false, hasGlint);
+        VertexConsumer heaadBuffer = ItemRenderer.getArmorFoilBuffer(buffer, RenderType.entityCutoutNoCullZOffset(headTexture), hasGlint);
         matrixStackIn.pushPose();
         if (base.crouching) {
           matrixStackIn.translate(0, base.head.y / 16.0F, 0);
@@ -133,7 +138,7 @@ public class SlimeskullArmorModel extends MultilayerArmorModel {
         // offset and resize helmet to be around head
         matrixStackIn.translate(0.0D, base.young ? -0.09D : -0.025D, 0.0D);
         matrixStackIn.scale(1.1f, 1.1f, 1.1f);
-        super.renderToBuffer(matrixStackIn, vertexBuilder, packedLightIn, packedOverlayIn, red, green, blue, alpha);
+        super.renderToBuffer(matrixStackIn, vertexBuilder, packedLightIn, packedOverlayIn, packedColor);
         matrixStackIn.popPose();
       }
     }

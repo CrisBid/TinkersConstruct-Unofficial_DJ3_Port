@@ -8,7 +8,10 @@ import lombok.experimental.Accessors;
 import net.minecraft.network.chat.Component;
 import net.minecraft.world.entity.EquipmentSlot;
 import net.minecraft.world.entity.LivingEntity;
+import net.minecraft.core.Holder;
+import net.minecraft.resources.ResourceLocation;
 import net.minecraft.world.entity.ai.attributes.Attribute;
+import slimeknights.tconstruct.library.modifiers.modules.behavior.AttributeModule;
 import net.minecraft.world.entity.ai.attributes.AttributeInstance;
 import net.minecraft.world.entity.ai.attributes.AttributeModifier;
 import net.minecraft.world.entity.ai.attributes.AttributeModifier.Operation;
@@ -49,7 +52,7 @@ import java.util.function.Supplier;
 /**
  * Module that applies an attribute conditioned on the amount of gold the player is wearing.
  * Used for {@link slimeknights.tconstruct.tools.data.ModifierIds#goldGuard} and {@link slimeknights.tconstruct.tools.data.ModifierIds#chrysophilite} */
-public record GoldenAttributeModule(String unique, TinkerDataKey<TotalGold> dataKey, Attribute attribute, UUID uuid, Operation operation, LevelingValue amount, ModifierCondition<IToolStackView> condition) implements ModifierModule, EquipmentChangeModifierHook, TooltipModifierHook, ConditionalModule<IToolStackView> {
+public record GoldenAttributeModule(String unique, TinkerDataKey<TotalGold> dataKey, Holder<Attribute> attribute, ResourceLocation uuid, Operation operation, LevelingValue amount, ModifierCondition<IToolStackView> condition) implements ModifierModule, EquipmentChangeModifierHook, TooltipModifierHook, ConditionalModule<IToolStackView> {
   private static final List<ModuleHook<?>> DEFAULT_HOOKS = HookProvider.<GoldenAttributeModule>defaultHooks(ModifierHooks.EQUIPMENT_CHANGE, ModifierHooks.TOOLTIP);
   public static final RecordLoadable<GoldenAttributeModule> LOADER = RecordLoadable.create(
     new AttributeUniqueField<>(GoldenAttributeModule::unique),
@@ -60,12 +63,12 @@ public record GoldenAttributeModule(String unique, TinkerDataKey<TotalGold> data
     ModifierCondition.TOOL_FIELD,
     GoldenAttributeModule::new);
 
-  /** @apiNote Internal constructor, use {@link #builder(Attribute, Operation)} */
+  /** @apiNote Internal constructor, use {@link #builder(Holder, Operation)} */
   @Internal
   public GoldenAttributeModule {}
 
-  private GoldenAttributeModule(String unique, TinkerDataKey<TotalGold> dataKey, Attribute attribute, Operation operation, LevelingValue amount, ModifierCondition<IToolStackView> condition) {
-    this(unique, dataKey, attribute, UUID.nameUUIDFromBytes(unique.getBytes()), operation, amount, condition);
+  private GoldenAttributeModule(String unique, TinkerDataKey<TotalGold> dataKey, Holder<Attribute> attribute, Operation operation, LevelingValue amount, ModifierCondition<IToolStackView> condition) {
+    this(unique, dataKey, attribute, AttributeModule.attributeId(unique) /* PORT (DJ3 1.21.1): UUID -> id */, operation, amount, condition);
   }
 
   @Override
@@ -80,7 +83,7 @@ public record GoldenAttributeModule(String unique, TinkerDataKey<TotalGold> data
 
   /** Checks that health is not over max */
   private void checkHealth(LivingEntity living, AttributeInstance instance) {
-    if (attribute == Attributes.MAX_HEALTH) {
+    if (attribute.value() == Attributes.MAX_HEALTH.value()) {
       float newMax = (float) instance.getValue();
       if (living.getHealth() > newMax) {
         living.setHealth(newMax);
@@ -96,7 +99,7 @@ public record GoldenAttributeModule(String unique, TinkerDataKey<TotalGold> data
       if (instance.getModifier(uuid) != null) {
         instance.removeModifier(uuid);
       }
-      instance.addTransientModifier(new AttributeModifier(uuid, unique, amount.compute(totalGold), operation));
+      instance.addTransientModifier(new AttributeModifier(uuid, amount.compute(totalGold), operation));
       checkHealth(living, instance);
     }
   }
@@ -169,7 +172,7 @@ public record GoldenAttributeModule(String unique, TinkerDataKey<TotalGold> data
       }
     }
     if (amount != 0) {
-      TooltipModifierHook.addFlatBoost(entry.getModifier(), Component.translatable(attribute.getDescriptionId()), amount, tooltip);
+      TooltipModifierHook.addFlatBoost(entry.getModifier(), Component.translatable(attribute.value().getDescriptionId()), amount, tooltip);
     }
   }
 
@@ -233,19 +236,15 @@ public record GoldenAttributeModule(String unique, TinkerDataKey<TotalGold> data
   /* Builder */
 
   /** Creates a new builder instance */
-  public static Builder builder(Attribute attribute, Operation operation) {
+  public static Builder builder(Holder<Attribute> attribute, Operation operation) {
     return new Builder(attribute, operation);
-  }
-
-  public static Builder builder(Supplier<Attribute> attribute, Operation operation) {
-    return new Builder(attribute.get(), operation);
   }
 
   @Setter
   @Accessors(fluent = true)
   @RequiredArgsConstructor(access = AccessLevel.PROTECTED)
   public static class Builder extends ModuleBuilder.Stack<Builder>  implements LevelingValue.Builder<GoldenAttributeModule> {
-    protected final Attribute attribute;
+    protected final Holder<Attribute> attribute;
     protected final Operation operation;
     protected String unique = "";
 

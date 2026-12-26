@@ -156,20 +156,8 @@ public class ThrownShuriken extends Projectile implements ToolProjectile, Projec
     super.tick();
 
     HitResult hit = ProjectileUtil.getHitResultOnMoveVector(this, this::canHitEntity);
+    // PORT (DJ3 1.21.1): portais (nether e end gateway) agora são tratados pelos próprios blocos via checkInsideBlocks, como no ThrowableProjectile vanilla
     boolean teleported = false;
-    if (hit.getType() == HitResult.Type.BLOCK) {
-      BlockPos pos = ((BlockHitResult)hit).getBlockPos();
-      BlockState state = this.level().getBlockState(pos);
-      if (state.is(Blocks.NETHER_PORTAL)) {
-        this.handleInsidePortal(pos);
-        teleported = true;
-      } else if (state.is(Blocks.END_GATEWAY)) {
-        if (this.level().getBlockEntity(pos) instanceof TheEndGatewayBlockEntity gateway && TheEndGatewayBlockEntity.canEntityTeleport(this)) {
-          TheEndGatewayBlockEntity.teleportEntity(this.level(), pos, state, this, gateway);
-        }
-        teleported = true;
-      }
-    }
 
     HitResult.Type type = hit.getType();
     if (type != HitResult.Type.MISS && !teleported) {
@@ -275,9 +263,9 @@ public class ThrownShuriken extends Projectile implements ToolProjectile, Projec
   /* Client */
 
   @Override
-  protected void defineSynchedData() {
-    this.entityData.define(STACK, ItemStack.EMPTY);
-    this.entityData.define(WATER_INERTIA, 0.8f);
+  protected void defineSynchedData(SynchedEntityData.Builder builder) {
+    builder.define(STACK, ItemStack.EMPTY);
+    builder.define(WATER_INERTIA, 0.8f);
   }
 
   @Override
@@ -310,7 +298,9 @@ public class ThrownShuriken extends Projectile implements ToolProjectile, Projec
   @Override
   public void addAdditionalSaveData(CompoundTag tag) {
     super.addAdditionalSaveData(tag);
-    tag.put(KEY_STACK, this.stack.save(new CompoundTag()));
+    if (!this.stack.isEmpty()) {
+      tag.put(KEY_STACK, this.stack.save(this.registryAccess()));
+    }
     tag.putFloat(KEY_WATER_INERTIA, this.entityData.get(WATER_INERTIA));
     if (!this.tasks.isEmpty()) {
       tag.put(KEY_TASKS, this.tasks.serialize());

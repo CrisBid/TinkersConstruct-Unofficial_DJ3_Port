@@ -49,6 +49,14 @@ public class FakeRegistryEntry {
     return value;
   }
 
+  /**
+   * PORT (DJ3 1.21.1): holder avulso para registros de datapack (ex.: encantamentos), que não existem no datagen sem registry access.
+   * Só serve para serializar: os loadables do Mantle leem apenas a chave do holder.
+   */
+  public static <T> net.minecraft.core.Holder<T> holder(net.minecraft.resources.ResourceKey<T> key) {
+    return net.minecraft.core.Holder.Reference.createStandAlone(new net.minecraft.core.HolderOwner<>() {}, key);
+  }
+
   /** Gets or creates a fake block with the given ID */
   public static Block block(ResourceLocation id) {
     return getOrCreate(BuiltInRegistries.BLOCK, id, () -> new Block(BlockBehaviour.Properties.of()));
@@ -60,8 +68,9 @@ public class FakeRegistryEntry {
   }
 
   /** Gets or creates a fake mob effect with the given ID */
-  public static MobEffect effect(ResourceLocation id) {
-    return getOrCreate(BuiltInRegistries.MOB_EFFECT, id, () -> new TinkerEffect(MobEffectCategory.NEUTRAL, false));
+  public static net.minecraft.core.Holder<MobEffect> effect(ResourceLocation id) {
+    // PORT (DJ3 1.21.1): efeitos sao usados como Holder; um holder solto basta para serializar o ID no datagen
+    return holder(net.minecraft.resources.ResourceKey.create(net.minecraft.core.registries.Registries.MOB_EFFECT, id));
   }
 
   /** Gets or creates a fake entity with the given ID */

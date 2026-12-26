@@ -48,7 +48,7 @@ public record ReduceEffectOnUnequipModule(MobEffectCategory category, LevelingVa
       if (percent != 0) {
         // iterate all matching effects, updating the duration
         for (MobEffectInstance instance : entity.getActiveEffects()) {
-          if (!instance.isInfiniteDuration() && instance.getEffect().getCategory() == this.category && EffectCureHelper.isCurable(instance)) {
+          if (!instance.isInfiniteDuration() && instance.getEffect().value().getCategory() == this.category && EffectCureHelper.isCurable(instance)) {
             instance.duration = Math.max(1, (int) (instance.duration * (1 - percent)));
           }
         }

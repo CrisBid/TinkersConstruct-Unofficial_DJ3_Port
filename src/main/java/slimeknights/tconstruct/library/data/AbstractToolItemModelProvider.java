@@ -60,6 +60,49 @@ public abstract class AbstractToolItemModelProvider extends GenericDataProvider 
 
   /* Model types */
 
+  /* PORT (DJ3 1.21.1): as ferramentas agora são DeferredItem, não ItemObject; estas sobrecargas convertem para IdAwareObject */
+
+  /** Wraps a deferred holder as an ID aware object */
+  protected static IdAwareObject idAware(net.neoforged.neoforge.registries.DeferredHolder<?,?> holder) {
+    return holder::getId;
+  }
+
+  protected void tool(net.neoforged.neoforge.registries.DeferredHolder<?,?> tool, @Nullable JsonObject blocking, String... brokenParts) throws IOException {
+    tool(idAware(tool), blocking, brokenParts);
+  }
+
+  protected void bow(net.neoforged.neoforge.registries.DeferredHolder<?,?> bow, JsonObject properties, boolean crossbow, String... pullingParts) throws IOException {
+    bow(idAware(bow), properties, crossbow, pullingParts);
+  }
+
+  protected void bow(net.neoforged.neoforge.registries.DeferredHolder<?,?> bow, JsonObject properties, AmmoHandler ammo, String... pullingParts) throws IOException {
+    bow(idAware(bow), properties, ammo, pullingParts);
+  }
+
+  protected void pulling(net.neoforged.neoforge.registries.DeferredHolder<?,?> bow, JsonObject blocking, AmmoHandler ammo, String brokenPart, int pullingCount, String... pullingParts) throws IOException {
+    pulling(idAware(bow), blocking, ammo, brokenPart, pullingCount, pullingParts);
+  }
+
+  protected void charged(net.neoforged.neoforge.registries.DeferredHolder<?,?> bow, JsonObject properties, String... brokenParts) throws IOException {
+    charged(idAware(bow), properties, brokenParts);
+  }
+
+  protected void staff(net.neoforged.neoforge.registries.DeferredHolder<?,?> staff, JsonObject properties) throws IOException {
+    staff(idAware(staff), properties);
+  }
+
+  protected void shield(String setName, net.neoforged.neoforge.registries.DeferredHolder<?,?> shield, JsonObject properties, String... parts) throws IOException {
+    shield(setName, idAware(shield), properties, parts);
+  }
+
+  protected void armor(String overrideName, net.neoforged.neoforge.registries.DeferredHolder<?,?> item, String... textures) throws IOException {
+    armor(overrideName, item.getId(), textures);
+  }
+
+  protected void fishingRod(net.neoforged.neoforge.registries.DeferredHolder<?,?> tool, @Nullable JsonObject blocking, String[] castParts, String[] brokenParts) throws IOException {
+    fishingRod(idAware(tool), blocking, castParts, brokenParts);
+  }
+
   /** Creates models for blocking and broken for the given tool */
   protected void tool(IdAwareObject tool, @Nullable JsonObject blocking, String... brokenParts) throws IOException {
     ResourceLocation id = tool.id();

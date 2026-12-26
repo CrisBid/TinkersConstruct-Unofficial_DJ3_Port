@@ -42,7 +42,7 @@ public record PunchModule(LevelingValue amount, ModifierCondition<IToolStackView
       float amount = this.amount.compute(modifier.getEffectiveLevel());
       if (amount > 0) {
         if (arrow != null) {
-          arrow.setKnockback((int) amount);
+          slimeknights.tconstruct.library.tools.helper.ArrowKnockbackHelper.addKnockback(arrow, amount); // PORT (DJ3 1.21.1)
         } else if (projectile instanceof ProjectileWithKnockback withKnockback) {
           withKnockback.addKnockback(amount);
         }

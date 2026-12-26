@@ -145,6 +145,16 @@ public abstract class AbstractModifierModelMapProvider extends GenericDataProvid
     return tool(tool.id(), variant);
   }
 
+  /** PORT (DJ3 1.21.1): as ferramentas agora são DeferredItem, não ItemObject */
+  protected Builder tool(net.neoforged.neoforge.registries.DeferredHolder<?,?> tool) {
+    return tool(tool.getId());
+  }
+
+  /** PORT (DJ3 1.21.1): as ferramentas agora são DeferredItem, não ItemObject */
+  protected Builder tool(net.neoforged.neoforge.registries.DeferredHolder<?,?> tool, String variant) {
+    return tool(tool.getId(), variant);
+  }
+
   /** Adds the given model to the tool */
   protected Builder tool(Item tool) {
     return tool(Loadables.ITEM.getKey(tool));

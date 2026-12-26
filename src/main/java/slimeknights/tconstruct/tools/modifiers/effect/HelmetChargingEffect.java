@@ -29,10 +29,9 @@ public class HelmetChargingEffect extends MobEffect {
     super(MobEffectCategory.NEUTRAL, -1);
   }
 
+  /** PORT (DJ3 1.21.1): getCurativeItems virou fillEffectCures; não adiciona nenhuma cura (leite não remove) */
   @Override
-  public List<ItemStack> getCurativeItems() {
-    return new ArrayList<>();
-  }
+  public void fillEffectCures(java.util.Set<net.neoforged.neoforge.common.EffectCure> cures, net.minecraft.world.effect.MobEffectInstance effectInstance) {}
 
   @Override
   public void initializeClient(Consumer<IClientMobEffectExtensions> consumer) {
@@ -85,7 +84,7 @@ public class HelmetChargingEffect extends MobEffect {
   /** Starts using the helmet with the charge time rendering */
   public static int startUsingHelmet(IToolStackView tool, LivingEntity living, float speedFactor) {
     int time = GeneralInteractionModifierHook.startDrawing(tool, living, speedFactor);
-    living.addEffect(new MobEffectInstance(TinkerModifiers.helmetCharging.get(), time + 20, 0, true, false, true));
+    living.addEffect(new MobEffectInstance(TinkerModifiers.helmetCharging, time + 20, 0, true, false, true));
     return time;
   }
 }

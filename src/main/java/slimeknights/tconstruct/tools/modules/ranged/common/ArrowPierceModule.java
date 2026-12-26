@@ -40,7 +40,7 @@ public record ArrowPierceModule(LevelingInt amount, ModifierCondition<IToolStack
     if (condition.matches(tool, modifier) && arrow != null) {
       int amount = this.amount.compute(modifier.getEffectiveLevel());
       if (amount > 0) {
-        arrow.setPierceLevel((byte) amount);
+        arrow.setPierceLevel((byte) (arrow.getPierceLevel() + amount)); // PORT (DJ3 1.21.1): soma ao pierce dos encantamentos
       }
     }
   }

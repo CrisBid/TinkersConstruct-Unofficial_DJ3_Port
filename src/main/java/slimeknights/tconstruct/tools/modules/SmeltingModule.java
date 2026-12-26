@@ -130,11 +130,11 @@ public record SmeltingModule(RecipeType<? extends AbstractCookingRecipe> recipeT
     CONTAINER.setStack(stack);
     try {
       // first, try the cached recipe
-      if (lastRecipe != null && lastRecipe.matches(CONTAINER, level)) {
+      if (lastRecipe != null && lastRecipe.matches(new net.minecraft.world.item.crafting.SingleRecipeInput(CONTAINER.getStack()), level)) {
         return lastRecipe;
       }
       // if that failed, do a recipe lookup
-      AbstractCookingRecipe recipe = level.getRecipeManager().getRecipeFor(recipeType, CONTAINER, level).map(RecipeHolder::value).orElse(null);
+      AbstractCookingRecipe recipe = level.getRecipeManager().getRecipeFor(recipeType, new net.minecraft.world.item.crafting.SingleRecipeInput(CONTAINER.getStack()), level).map(RecipeHolder::value).orElse(null);
       if (recipe != null) {
         lastRecipe = recipe;
       }
@@ -215,7 +215,7 @@ public record SmeltingModule(RecipeType<? extends AbstractCookingRecipe> recipeT
               // attempt to assemble the recipe, use a try/catch in case their assemble logic is bad
               CONTAINER.setStack(stack);
               try {
-                ItemStack result = recipe.assemble(CONTAINER, level.registryAccess());
+                ItemStack result = recipe.assemble(new net.minecraft.world.item.crafting.SingleRecipeInput(CONTAINER.getStack()), level.registryAccess());
 
                 // check again if we have space for the result now that we know its size
                 if (!result.isEmpty()) {
@@ -268,7 +268,7 @@ public record SmeltingModule(RecipeType<? extends AbstractCookingRecipe> recipeT
                   }
                 }
               } catch (Exception e) {
-                TConstruct.LOG.error("Error getting result of recipe {} on modifier {}, this usually indicates a broken recipe", recipe.getId(), modifier, e);
+                TConstruct.LOG.error("Error getting result of recipe {} on modifier {}, this usually indicates a broken recipe", recipe, modifier, e); // PORT (DJ3 1.21.1): receitas não guardam mais o id
               }
               CONTAINER.setStack(ItemStack.EMPTY);
             } else {

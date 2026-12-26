@@ -57,7 +57,7 @@ public class ArmorModelProvider extends AbstractArmorModelProvider {
       new MaterialArmorTextureSupplier.Material(slime, "/", 1),
       TrimArmorTextureSupplier.INSTANCE
     );
-    addModel(TinkerTools.slimeWings,
+    addModel(TinkerTools.slimeWings.getId(),
       new FirstArmorTextureSupplier(
         new DyedArmorTextureSupplier(slime.withSuffix("/dyed_"), "", dyed, null, 0),
         new MaterialArmorTextureSupplier.Material(slime, "/", 0)

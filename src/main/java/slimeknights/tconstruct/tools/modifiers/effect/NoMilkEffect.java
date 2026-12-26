@@ -16,8 +16,7 @@ public class NoMilkEffect extends TinkerEffect {
     super(typeIn, color, show);
   }
 
+  /** PORT (DJ3 1.21.1): getCurativeItems virou fillEffectCures; não adiciona nenhuma cura (leite não remove) */
   @Override
-  public List<ItemStack> getCurativeItems() {
-    return new ArrayList<>();
-  }
+  public void fillEffectCures(java.util.Set<net.neoforged.neoforge.common.EffectCure> cures, net.minecraft.world.effect.MobEffectInstance effectInstance) {}
 }

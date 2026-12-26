@@ -95,10 +95,11 @@ public class ArmorDyeingRecipe implements ITinkerStationRecipe, IMultiRecipe<IDi
       if (!stack.isEmpty()) {
         DyeColor dye = DyeColor.getColor(stack);
         if (dye != null) {
-          float[] color = dye.getTextureDiffuseColors();
-          int r = (int)(color[0] * 255);
-          int g = (int)(color[1] * 255);
-          int b = (int)(color[2] * 255);
+          // PORT (DJ3 1.21.1): cor do corante agora e um int ARGB
+          int color = dye.getTextureDiffuseColor();
+          int r = (color >> 16) & 0xFF;
+          int g = (color >> 8) & 0xFF;
+          int b = color & 0xFF;
           brightness += Math.max(r, Math.max(g, b));
           nr += r;
           ng += g;
