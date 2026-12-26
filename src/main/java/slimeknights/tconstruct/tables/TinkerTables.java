@@ -1,5 +1,10 @@
 package slimeknights.tconstruct.tables;
 
+import slimeknights.tconstruct.tables.block.entity.chest.AbstractChestBlockEntity;
+import net.neoforged.neoforge.capabilities.RegisterCapabilitiesEvent;
+import net.neoforged.neoforge.capabilities.Capabilities;
+import slimeknights.tconstruct.library.recipe.TinkerRecipeId;
+import slimeknights.mantle.data.loadable.record.RecordLoadable;
 import net.neoforged.neoforge.registries.DeferredBlock;
 import net.neoforged.neoforge.registries.DeferredItem;
 
@@ -23,7 +28,6 @@ import net.neoforged.bus.api.SubscribeEvent;
 import net.neoforged.fml.event.lifecycle.FMLCommonSetupEvent;
 import net.neoforged.neoforge.registries.DeferredHolder;
 import slimeknights.mantle.recipe.helper.LoadableRecipeSerializer;
-import slimeknights.mantle.recipe.helper.SimpleRecipeSerializer;
 import slimeknights.mantle.util.RetexturedHelper;
 import slimeknights.tconstruct.TConstruct;
 import slimeknights.tconstruct.common.TinkerModule;
@@ -166,8 +170,22 @@ public final class TinkerTables extends TinkerModule {
   public static final DeferredHolder<RecipeSerializer<?>, RecipeSerializer<PartBuilderToolRecycle>> partBuilderToolRecycling = RECIPE_SERIALIZERS.register("part_builder_tool_recycling", () -> LoadableRecipeSerializer.of(PartBuilderToolRecycle.LOADER));
   public static final DeferredHolder<RecipeSerializer<?>, RecipeSerializer<PartBuilderRecycle>> partBuilderDamageableRecycling = RECIPE_SERIALIZERS.register("part_builder_recycling", () -> LoadableRecipeSerializer.of(PartBuilderRecycle.LOADER));
   // repair - standard
-  public static final DeferredHolder<RecipeSerializer<?>, SimpleRecipeSerializer<TinkerStationRepairRecipe>> tinkerStationRepairSerializer = RECIPE_SERIALIZERS.register("tinker_station_repair", () -> new SimpleRecipeSerializer<>(TinkerStationRepairRecipe::new));
-  public static final DeferredHolder<RecipeSerializer<?>, SimpleRecipeSerializer<CraftingTableRepairKitRecipe>> craftingTableRepairSerializer = RECIPE_SERIALIZERS.register("crafting_table_repair", () -> new SimpleRecipeSerializer<>(CraftingTableRepairKitRecipe::new));
+  public static final DeferredHolder<RecipeSerializer<?>, RecipeSerializer<TinkerStationRepairRecipe>> tinkerStationRepairSerializer = RECIPE_SERIALIZERS.register("tinker_station_repair", () -> LoadableRecipeSerializer.of(RecordLoadable.create(TinkerRecipeId.FIELD, TinkerStationRepairRecipe::new)) /* PORT (DJ3 1.21.1): SimpleRecipeSerializer removed */);
+  public static final DeferredHolder<RecipeSerializer<?>, RecipeSerializer<CraftingTableRepairKitRecipe>> craftingTableRepairSerializer = RECIPE_SERIALIZERS.register("crafting_table_repair", () -> LoadableRecipeSerializer.of(RecordLoadable.create(TinkerRecipeId.FIELD, CraftingTableRepairKitRecipe::new)) /* PORT (DJ3 1.21.1): SimpleRecipeSerializer removed */);
+
+  /** PORT (DJ3 1.21.1): capabilities are no longer attached through getCapability, register them all here */
+  @SubscribeEvent
+  void registerCapabilities(RegisterCapabilitiesEvent event) {
+    // tables expose their full inventory on all sides, as Mantle's InventoryBlockEntity did in 1.20
+    event.registerBlockEntity(Capabilities.ItemHandler.BLOCK, craftingStationTile.get(), (be, side) -> be.getItemHandler());
+    event.registerBlockEntity(Capabilities.ItemHandler.BLOCK, tinkerStationTile.get(), (be, side) -> be.getItemHandler());
+    event.registerBlockEntity(Capabilities.ItemHandler.BLOCK, partBuilderTile.get(), (be, side) -> be.getItemHandler());
+    event.registerBlockEntity(Capabilities.ItemHandler.BLOCK, modifierWorktableTile.get(), (be, side) -> be.getItemHandler());
+    // chests
+    event.registerBlockEntity(Capabilities.ItemHandler.BLOCK, tinkersChestTile.get(), AbstractChestBlockEntity::getItemHandler);
+    event.registerBlockEntity(Capabilities.ItemHandler.BLOCK, partChestTile.get(), AbstractChestBlockEntity::getItemHandler);
+    event.registerBlockEntity(Capabilities.ItemHandler.BLOCK, castChestTile.get(), AbstractChestBlockEntity::getItemHandler);
+  }
 
   @SubscribeEvent
   void commonSetup(final FMLCommonSetupEvent event) {

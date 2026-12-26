@@ -1,5 +1,7 @@
 package slimeknights.tconstruct.tables.menu;
 
+import net.neoforged.neoforge.items.IItemHandler;
+import slimeknights.tconstruct.library.utils.CapabilityHelper;
 import com.google.common.collect.Lists;
 import com.google.common.collect.Sets;
 import net.minecraft.client.Minecraft;
@@ -146,7 +148,8 @@ public class TabbedContainerMenu<TILE extends BlockEntity> extends TriggeringMul
 
       // if we found something, add the side inventory
       if (inventoryTE != null) {
-        int invSlots = inventoryTE.getCapability(Capabilities.ITEM_HANDLER, accessDir).orElse(EmptyItemHandler.INSTANCE).getSlots();
+        IItemHandler sideHandler = CapabilityHelper.itemHandler(inventoryTE, accessDir);
+        int invSlots = sideHandler == null ? 0 : sideHandler.getSlots();
         int columns = Mth.clamp((invSlots - 1) / 9 + 1, 3, 6);
         this.addSubContainer(new SideInventoryContainer<>(TinkerTables.craftingStationContainer.get(), containerId, inv, inventoryTE, accessDir, -6 - 18 * 6, 8, columns), false);
       }
@@ -173,7 +176,7 @@ public class TabbedContainerMenu<TILE extends BlockEntity> extends TriggeringMul
    * @return True if compatible.
    */
   private static boolean hasItemHandler(BlockEntity tileEntity, @Nullable Direction direction) {
-    return tileEntity.getCapability(Capabilities.ITEM_HANDLER, direction).filter(cap -> cap instanceof IItemHandlerModifiable).isPresent();
+    return CapabilityHelper.itemHandler(tileEntity, direction) instanceof IItemHandlerModifiable;
   }
 
 

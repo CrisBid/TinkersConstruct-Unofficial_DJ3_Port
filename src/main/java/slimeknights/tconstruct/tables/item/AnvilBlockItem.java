@@ -76,7 +76,7 @@ public class AnvilBlockItem extends MaterialBlockItem implements IDynamicRarity 
     // PORT: 1.21 passes a tooltip context instead of the level
     Level level = tooltipContext.level();
     // ditch the super call advanced tooltip material ID, we will handle it ourselves later
-    this.getBlock().appendHoverText(stack, level, tooltip, flag);
+    this.getBlock().appendHoverText(stack, tooltipContext, tooltip, flag);
     MaterialVariantId material = getMaterial(stack);
     if (!MaterialId.UNKNOWN.equals(material)) {
       // put tool material in tooltip. Its technically below texture but the two should never coexist.

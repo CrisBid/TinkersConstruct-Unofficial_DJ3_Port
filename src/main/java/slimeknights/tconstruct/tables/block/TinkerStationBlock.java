@@ -1,5 +1,6 @@
 package slimeknights.tconstruct.tables.block;
 
+import net.minecraft.world.level.LevelReader;
 import lombok.Getter;
 import net.minecraft.core.BlockPos;
 import net.minecraft.world.entity.LivingEntity;
@@ -44,8 +45,8 @@ public class TinkerStationBlock extends RetexturedTableBlock {
     super.setPlacedBy(level, pos, state, placer, stack);
     if (TinkerItemData.hasTag(stack) && level.getBlockEntity(pos) instanceof TinkerStationBlockEntity be) {
       // try block first
-      String block = RetexturedHelper.getTextureName(stack);
-      if (!block.isEmpty()) {
+      Block block = RetexturedHelper.getTexture(stack);
+      if (block != Blocks.AIR) {
         be.updateTexture(block);
       } else {
         // if no block, try material
@@ -58,7 +59,7 @@ public class TinkerStationBlock extends RetexturedTableBlock {
   }
 
   @Override
-  public ItemStack getCloneItemStack(BlockState state, HitResult target, BlockGetter level, BlockPos pos, Player player) {
+  public ItemStack getCloneItemStack(BlockState state, HitResult target, LevelReader level, BlockPos pos, Player player) {
     ItemStack stack = new ItemStack(state.getBlock());
     if (level.getBlockEntity(pos) instanceof TinkerStationBlockEntity be) {
       Block block = be.getTexture();

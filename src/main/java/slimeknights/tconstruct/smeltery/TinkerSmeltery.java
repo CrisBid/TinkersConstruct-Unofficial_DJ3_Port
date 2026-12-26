@@ -492,6 +492,10 @@ public final class TinkerSmeltery extends TinkerModule {
     event.registerBlockEntity(Capabilities.ItemHandler.BLOCK, foundry.get(), HeatingStructureBlockEntity::getItemHandler);
     event.registerBlockEntity(Capabilities.ItemHandler.BLOCK, chute.get(), ChuteBlockEntity::getHandler);
     event.registerBlockEntity(Capabilities.ItemHandler.BLOCK, duct.get(), DuctBlockEntity::getItemHandler);
+    // casting blocks use a sided wrapper set up in their constructor (output from the bottom)
+    event.registerBlockEntity(Capabilities.ItemHandler.BLOCK, basin.get(), (be, side) -> be.getItemHandler());
+    event.registerBlockEntity(Capabilities.ItemHandler.BLOCK, table.get(), (be, side) -> be.getItemHandler());
+    event.registerBlockEntity(Capabilities.ItemHandler.BLOCK, castingTank.get(), (be, side) -> be.getItemHandler());
     // items
     for (Item item : BuiltInRegistries.ITEM) {
       if (item instanceof TankItem tankItem) {

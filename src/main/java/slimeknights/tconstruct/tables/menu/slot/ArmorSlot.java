@@ -1,5 +1,6 @@
 package slimeknights.tconstruct.tables.menu.slot;
 
+import net.minecraft.world.item.enchantment.EnchantmentEffectComponents;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.world.entity.EquipmentSlot;
 import net.minecraft.world.entity.player.Inventory;
@@ -41,6 +42,6 @@ public class ArmorSlot extends Slot {
   @Override
   public boolean mayPickup(Player player) {
     ItemStack stack = this.getItem();
-    return stack.isEmpty() || player.isCreative() || !EnchantmentHelper.hasBindingCurse(stack);
+    return stack.isEmpty() || player.isCreative() || !EnchantmentHelper.has(stack, EnchantmentEffectComponents.PREVENT_ARMOR_CHANGE);
   }
 }

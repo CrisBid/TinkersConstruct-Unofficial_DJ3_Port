@@ -1,5 +1,6 @@
 package slimeknights.tconstruct.tables.block.entity.table;
 
+import net.minecraft.core.component.DataComponentMap;
 import net.minecraft.core.HolderLookup;
 import lombok.Getter;
 import net.minecraft.core.BlockPos;
@@ -26,9 +27,9 @@ public abstract class RetexturedTableBlockEntity extends TableBlockEntity implem
   public RetexturedTableBlockEntity(BlockEntityType<?> type, BlockPos pos, BlockState state, Component name, int size) {
     super(type, pos, state, name, size);
   }
-  @Override
+  /** PORT (DJ3 1.21.1): called from the table renderer, items render above the block */
   public AABB getRenderBoundingBox() {
-    return new AABB(worldPosition, worldPosition.offset(1, 2, 1));
+    return new AABB(worldPosition.getX(), worldPosition.getY(), worldPosition.getZ(), worldPosition.getX() + 1, worldPosition.getY() + 2, worldPosition.getZ() + 1);
   }
 
 
@@ -58,14 +59,28 @@ public abstract class RetexturedTableBlockEntity extends TableBlockEntity implem
     }
   }
 
+  /** PORT (DJ3 1.21.1): Mantle's IRetexturedBlockEntity now updates by block */
   @Override
-  public void updateTexture(String name) {
+  public void updateTexture(Block newTexture) {
     Block oldTexture = texture;
-    texture = RetexturedHelper.getBlock(name);
+    texture = newTexture;
     if (oldTexture != texture) {
       setChangedFast();
       textureUpdated();
     }
+  }
+
+  /** PORT (DJ3 1.21.1): texture is stored on items as a data component */
+  @Override
+  protected void applyImplicitComponents(DataComponentInput input) {
+    super.applyImplicitComponents(input);
+    IRetexturedBlockEntity.applyImplicitComponents(this, input);
+  }
+
+  @Override
+  protected void collectImplicitComponents(DataComponentMap.Builder builder) {
+    super.collectImplicitComponents(builder);
+    IRetexturedBlockEntity.collectImplicitComponents(this, builder);
   }
 
   @Override

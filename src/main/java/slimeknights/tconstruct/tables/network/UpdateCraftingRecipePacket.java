@@ -6,9 +6,10 @@ import net.minecraft.network.FriendlyByteBuf;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.world.item.crafting.CraftingRecipe;
 import net.minecraft.world.level.Level;
-import slimeknights.tconstruct.common.network.IThreadsafePacket.Context;
+import net.neoforged.neoforge.network.handling.IPayloadContext;
+import slimeknights.tconstruct.common.network.TinkerNetwork;
+import net.minecraft.world.item.crafting.RecipeHolder;
 import slimeknights.mantle.network.BlockEntityPacket;
-import slimeknights.tconstruct.library.recipe.RecipeHelper;
 import slimeknights.tconstruct.TConstruct;
 import slimeknights.tconstruct.tables.block.entity.table.CraftingStationBlockEntity;
 
@@ -16,12 +17,12 @@ import slimeknights.tconstruct.tables.block.entity.table.CraftingStationBlockEnt
  * Packet to send the current crafting recipe to a player who opens the crafting station.
  * TODO 1.21: make record.
  */
-public class UpdateCraftingRecipePacket implements BlockEntityPacket<CraftingStationBlockEntity> {
+public class UpdateCraftingRecipePacket implements BlockEntityPacket<CraftingStationBlockEntity>, TinkerNetwork.IEncodablePacket {
   private final BlockPos pos;
   private final ResourceLocation recipe;
-  public UpdateCraftingRecipePacket(BlockPos pos, CraftingRecipe recipe) {
+  public UpdateCraftingRecipePacket(BlockPos pos, RecipeHolder<CraftingRecipe> recipe) {
     this.pos = pos;
-    this.recipe = recipe.getId();
+    this.recipe = recipe.id();
   }
 
   public UpdateCraftingRecipePacket(RegistryFriendlyByteBuf buffer) {
@@ -41,17 +42,18 @@ public class UpdateCraftingRecipePacket implements BlockEntityPacket<CraftingSta
   }
 
   @Override
-  public Class<CraftingStationBlockEntity> type() {
+  public Class<CraftingStationBlockEntity> blockEntityType() {
     return CraftingStationBlockEntity.class;
   }
 
   @Override
-  public void handleBlockEntity(Context context, CraftingStationBlockEntity be) {
+  public void handleBlockEntity(IPayloadContext context, CraftingStationBlockEntity be) {
     Level level = be.getLevel();
     assert level != null;
-    CraftingRecipe recipe = RecipeHelper.getRecipe(level.getRecipeManager(), this.recipe, CraftingRecipe.class).orElse(null);
-    if (recipe != null) {
-      be.updateRecipe(recipe);
+    RecipeHolder<?> holder = level.getRecipeManager().byKey(this.recipe).orElse(null);
+    if (holder != null && holder.value() instanceof CraftingRecipe) {
+      //noinspection unchecked
+      be.updateRecipe((RecipeHolder<CraftingRecipe>) holder);
     } else {
       TConstruct.LOG.error("Failed to update Crafting Station Recipe at {}: unknown recipe {}", pos, this.recipe);
     }

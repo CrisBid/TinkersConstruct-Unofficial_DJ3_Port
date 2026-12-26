@@ -1,5 +1,6 @@
 package slimeknights.tconstruct.tables.data;
 
+import slimeknights.mantle.recipe.helper.ItemOutput;
 import net.minecraft.data.recipes.RecipeOutput;
 import net.minecraft.data.PackOutput;
 import net.minecraft.data.recipes.RecipeCategory;
@@ -20,8 +21,9 @@ import net.neoforged.neoforge.common.conditions.ModLoadedCondition;
 import slimeknights.mantle.Mantle;
 import slimeknights.mantle.recipe.crafting.retextured.ShapedRetexturedRecipeBuilder;
 import slimeknights.tconstruct.library.recipe.ingredient.ItemNameIngredient;
-import slimeknights.mantle.recipe.data.ItemNameOutput;
-import slimeknights.mantle.recipe.helper.SimpleFinishedRecipe;
+import slimeknights.tconstruct.common.data.FakeRegistryEntry;
+import slimeknights.tconstruct.tables.recipe.TinkerStationRepairRecipe;
+import slimeknights.tconstruct.tables.recipe.CraftingTableRepairKitRecipe;
 import slimeknights.tconstruct.TConstruct;
 import slimeknights.tconstruct.common.TinkerTags;
 import slimeknights.tconstruct.common.data.BaseRecipeProvider;
@@ -279,8 +281,9 @@ public class TableRecipeProvider extends BaseRecipeProvider {
       .save(consumer, location(folder + "throwing_axe_part_swapping"));
 
     // tool repair recipe
-    consumer.accept(new SimpleFinishedRecipe(location(folder + "tinker_station_repair"), TinkerTables.tinkerStationRepairSerializer.get()));
-    consumer.accept(new SimpleFinishedRecipe(location(folder + "crafting_table_repair"), TinkerTables.craftingTableRepairSerializer.get()));
+    // PORT (DJ3 1.21.1): SimpleFinishedRecipe removed, recipes are written directly
+    consumer.accept(location(folder + "tinker_station_repair"), new TinkerStationRepairRecipe(location(folder + "tinker_station_repair")), null);
+    consumer.accept(location(folder + "crafting_table_repair"), new CraftingTableRepairKitRecipe(location(folder + "crafting_table_repair")), null);
   }
 
   private void damageRecipes(RecipeOutput consumer) {
@@ -367,7 +370,7 @@ public class TableRecipeProvider extends BaseRecipeProvider {
     // turtle shell
     Pattern scale = new Pattern(TConstruct.MOD_ID, "scale");
     PartBuilderRecycleBuilder.tool(Items.TURTLE_HELMET)
-      .result(scale, Items.SCUTE, 5)
+      .result(scale, Items.TURTLE_SCUTE, 5)
       .save(consumer, location(folder + "turtle_helmet"));
 
     // twilight forest
@@ -377,10 +380,10 @@ public class TableRecipeProvider extends BaseRecipeProvider {
     // naga scale armor
     ResourceLocation nagaScale = tf.apply("naga_scale");
     PartBuilderRecycleBuilder.tool(ItemNameIngredient.from(tf.apply("naga_chestplate")))
-      .result(scale, ItemNameOutput.fromName(nagaScale, 8))
+      .result(scale, ItemOutput.fromItem(FakeRegistryEntry.item(nagaScale), 8))
       .save(tfConsumer, location(folder + "twilightforest/naga_chestplate"));
     PartBuilderRecycleBuilder.tool(ItemNameIngredient.from(tf.apply("naga_leggings")))
-      .result(scale, ItemNameOutput.fromName(nagaScale, 7))
+      .result(scale, ItemOutput.fromItem(FakeRegistryEntry.item(nagaScale), 7))
       .save(tfConsumer, location(folder + "twilightforest/naga_leggings"));
     // ironwood armor and tools
     TagKey<Item> ironwoodIngot = ItemTags.create(Mantle.commonResource("ingots/ironwood"));
@@ -408,30 +411,30 @@ public class TableRecipeProvider extends BaseRecipeProvider {
     // arctic
     ResourceLocation arcticFur = tf.apply("arctic_fur");
     PartBuilderRecycleBuilder.tool(ItemNameIngredient.from(tf.apply("arctic_helmet")))
-      .result(leather, ItemNameOutput.fromName(arcticFur, 5))
+      .result(leather, ItemOutput.fromItem(FakeRegistryEntry.item(arcticFur), 5))
       .save(tfConsumer, location(folder + "twilightforest/arctic_helmet"));
     PartBuilderRecycleBuilder.tool(ItemNameIngredient.from(tf.apply("arctic_chestplate")))
-      .result(leather, ItemNameOutput.fromName(arcticFur, 8))
+      .result(leather, ItemOutput.fromItem(FakeRegistryEntry.item(arcticFur), 8))
       .save(tfConsumer, location(folder + "twilightforest/arctic_chestplate"));
     PartBuilderRecycleBuilder.tool(ItemNameIngredient.from(tf.apply("arctic_leggings")))
-      .result(leather, ItemNameOutput.fromName(arcticFur, 7))
+      .result(leather, ItemOutput.fromItem(FakeRegistryEntry.item(arcticFur), 7))
       .save(tfConsumer, location(folder + "twilightforest/arctic_leggings"));
     PartBuilderRecycleBuilder.tool(ItemNameIngredient.from(tf.apply("arctic_boots")))
-      .result(leather, ItemNameOutput.fromName(arcticFur, 4))
+      .result(leather, ItemOutput.fromItem(FakeRegistryEntry.item(arcticFur), 4))
       .save(tfConsumer, location(folder + "twilightforest/arctic_boots"));
     // arctic
     ResourceLocation alphaYetiFur = tf.apply("alpha_yeti_fur");
     PartBuilderRecycleBuilder.tool(ItemNameIngredient.from(tf.apply("yeti_helmet")))
-      .result(leather, ItemNameOutput.fromName(alphaYetiFur, 5))
+      .result(leather, ItemOutput.fromItem(FakeRegistryEntry.item(alphaYetiFur), 5))
       .save(tfConsumer, location(folder + "twilightforest/yeti_helmet"));
     PartBuilderRecycleBuilder.tool(ItemNameIngredient.from(tf.apply("yeti_chestplate")))
-      .result(leather, ItemNameOutput.fromName(alphaYetiFur, 8))
+      .result(leather, ItemOutput.fromItem(FakeRegistryEntry.item(alphaYetiFur), 8))
       .save(tfConsumer, location(folder + "twilightforest/yeti_chestplate"));
     PartBuilderRecycleBuilder.tool(ItemNameIngredient.from(tf.apply("yeti_leggings")))
-      .result(leather, ItemNameOutput.fromName(alphaYetiFur, 7))
+      .result(leather, ItemOutput.fromItem(FakeRegistryEntry.item(alphaYetiFur), 7))
       .save(tfConsumer, location(folder + "twilightforest/yeti_leggings"));
     PartBuilderRecycleBuilder.tool(ItemNameIngredient.from(tf.apply("yeti_boots")))
-      .result(leather, ItemNameOutput.fromName(alphaYetiFur, 4))
+      .result(leather, ItemOutput.fromItem(FakeRegistryEntry.item(alphaYetiFur), 4))
       .save(tfConsumer, location(folder + "twilightforest/yeti_boots"));
   }
 }

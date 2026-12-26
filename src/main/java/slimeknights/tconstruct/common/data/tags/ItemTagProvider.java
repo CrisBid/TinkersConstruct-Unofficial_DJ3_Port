@@ -535,6 +535,8 @@ public class ItemTagProvider extends ItemTagsProvider {
 
     // part builder
     this.tag(TinkerTags.Items.DEFAULT_PATTERNS).add(TinkerTables.pattern.get());
+    // PORT (DJ3 1.21.1): dyeing uses the minecraft:dyeable tag instead of DyeableLeatherItem
+    this.tag(ItemTags.DYEABLE).add(TinkerTables.tinkersChest.asItem());
     this.tag(TinkerTags.Items.REUSABLE_PATTERNS).addTag(TinkerTags.Items.GOLD_CASTS).add(Items.ELYTRA);
     this.tag(TinkerTags.Items.PATTERNS)
         .addTags(TinkerTags.Items.DEFAULT_PATTERNS, TinkerTags.Items.REUSABLE_PATTERNS, TinkerTags.Items.SAND_CASTS, TinkerTags.Items.RED_SAND_CASTS)

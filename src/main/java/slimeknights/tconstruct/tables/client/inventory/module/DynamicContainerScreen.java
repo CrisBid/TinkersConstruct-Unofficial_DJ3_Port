@@ -9,7 +9,7 @@ import slimeknights.tconstruct.library.client.screen.ElementScreen;
 import slimeknights.mantle.client.screen.ModuleScreen;
 import slimeknights.mantle.client.screen.MultiModuleScreen;
 import slimeknights.tconstruct.library.client.screen.ScalableElementScreen;
-import slimeknights.mantle.client.screen.widget.SliderWidget;
+import slimeknights.tconstruct.library.client.screen.widget.SliderWidget;
 
 public class DynamicContainerScreen<P extends MultiModuleScreen<?>, C extends AbstractContainerMenu> extends ModuleScreen<P,C> {
 
@@ -118,7 +118,7 @@ public class DynamicContainerScreen<P extends MultiModuleScreen<?>, C extends Ab
   }
 
   @Override
-  public boolean handleMouseScrolled(double mouseX, double mouseY, double scrollData) {
+  public boolean handleMouseScrolled(double mouseX, double mouseY, double scrollX, double scrollData) {
     if (!this.sliderActive) {
       return false;
     }

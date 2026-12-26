@@ -11,7 +11,6 @@ import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.state.BlockState;
 import slimeknights.tconstruct.common.network.IThreadsafePacket.Context;
-import net.minecraftforge.network.NetworkHooks;
 import slimeknights.tconstruct.common.network.IThreadsafePacket;
 import slimeknights.tconstruct.common.network.TinkerNetwork;
 import slimeknights.tconstruct.tables.block.ITabbedBlock;
@@ -45,11 +44,11 @@ public class StationTabPacket implements IThreadsafePacket {
       }
       BlockState state = world.getBlockState(pos);
       if (state.getBlock() instanceof ITabbedBlock) {
-        ((ITabbedBlock) state.getBlock()).openGui(sender, sender.getCommandSenderWorld(), pos);
+        ((ITabbedBlock) state.getBlock()).openGui(state, sender.getCommandSenderWorld(), pos, sender);
       } else {
         MenuProvider provider = state.getMenuProvider(sender.getCommandSenderWorld(), pos);
         if (provider != null) {
-          NetworkHooks.openScreen(sender, provider, pos);
+          sender.openMenu(provider, pos); // PORT (DJ3 1.21.1): NetworkHooks removed
         }
       }
 
