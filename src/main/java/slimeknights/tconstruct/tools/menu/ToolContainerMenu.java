@@ -1,5 +1,6 @@
 package slimeknights.tconstruct.tools.menu;
 
+import slimeknights.tconstruct.library.utils.BufferHelper;
 import lombok.Getter;
 import net.minecraft.network.FriendlyByteBuf;
 import net.minecraft.world.Container;
@@ -97,7 +98,7 @@ public class ToolContainerMenu extends AbstractContainerMenu {
     // when syncing the full stack, overwrite the spot in the inventory
     ItemStack stack;
     if (syncType == ToolSyncType.FULL_STACK) {
-      stack = buffer.readItem();
+      stack = BufferHelper.readItem(buffer);
       inventory.setItem(slotIndex, stack);
     } else {
       stack = inventory.getItem(slotIndex);

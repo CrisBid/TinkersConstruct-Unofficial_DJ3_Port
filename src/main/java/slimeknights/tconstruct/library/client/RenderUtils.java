@@ -78,7 +78,7 @@ public final class RenderUtils {
       // clear bits in color and or in the new alpha
       color = (color & 0xFFFFFF) | (alpha << 24);
     }
-    FluidRenderer.renderCuboid(matrices, buffer.getBuffer(MantleRenderTypes.FLUID), cube, still, flowing, cube.getFromScaled(), cube.getToScaled(), color, light);
+    FluidRenderer.renderCuboid(matrices, buffer.getBuffer(FluidRenderer.getRenderType(fluid.getFluid())), cube, still, flowing, cube.getFromScaled(), cube.getToScaled(), color, light);
   }
 
 
@@ -107,7 +107,7 @@ public final class RenderUtils {
       }
 
       // fetch fluid information from the model
-      FluidRenderer.renderScaledModel(matrices, buffer, model, liquid, offset, capacity, light, flipGas);
+      FluidRenderer.renderScaledModel(matrices, buffer, true, model, liquid, offset, capacity, light, flipGas);
     } else {
       // clear render offet if no liquid
       tank.setRenderOffset(0);

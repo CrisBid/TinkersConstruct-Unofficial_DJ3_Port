@@ -1,5 +1,7 @@
 package slimeknights.tconstruct.common.network;
 
+import net.minecraft.network.RegistryFriendlyByteBuf;
+import slimeknights.tconstruct.library.utils.BufferHelper;
 import net.minecraft.client.Minecraft;
 import net.minecraft.core.BlockPos;
 import net.minecraft.network.FriendlyByteBuf;
@@ -8,8 +10,7 @@ import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.entity.BlockEntity;
 import net.neoforged.neoforge.capabilities.Capabilities;
 import net.neoforged.neoforge.items.IItemHandlerModifiable;
-import net.minecraftforge.network.NetworkEvent.Context;
-import slimeknights.mantle.network.packet.IThreadsafePacket;
+import slimeknights.tconstruct.common.network.IThreadsafePacket.Context;
 
 public class InventorySlotSyncPacket implements IThreadsafePacket {
 
@@ -23,15 +24,15 @@ public class InventorySlotSyncPacket implements IThreadsafePacket {
     this.pos = pos;
   }
 
-  public InventorySlotSyncPacket(FriendlyByteBuf buffer) {
-    this.itemStack = buffer.readItem();
+  public InventorySlotSyncPacket(RegistryFriendlyByteBuf buffer) {
+    this.itemStack = BufferHelper.readItem(buffer);
     this.slot = buffer.readShort();
     this.pos = buffer.readBlockPos();
   }
 
   @Override
-  public void encode(FriendlyByteBuf packetBuffer) {
-    packetBuffer.writeItem(this.itemStack);
+  public void encode(RegistryFriendlyByteBuf packetBuffer) {
+    BufferHelper.writeItem(packetBuffer, this.itemStack);
     packetBuffer.writeShort(this.slot);
     packetBuffer.writeBlockPos(this.pos);
   }

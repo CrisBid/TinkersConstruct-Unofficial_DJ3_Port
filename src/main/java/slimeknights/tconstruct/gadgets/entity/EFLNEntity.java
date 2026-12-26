@@ -1,5 +1,6 @@
 package slimeknights.tconstruct.gadgets.entity;
 
+import slimeknights.tconstruct.library.utils.BufferHelper;
 import net.minecraft.network.FriendlyByteBuf;
 import net.minecraft.network.protocol.Packet;
 import net.minecraft.network.protocol.game.ClientGamePacketListener;
@@ -47,12 +48,12 @@ public class EFLNEntity extends ThrowableItemProjectile implements IEntityAdditi
 
   @Override
   public void writeSpawnData(FriendlyByteBuf buffer) {
-    buffer.writeItem(this.getItemRaw());
+    BufferHelper.writeItem(buffer, this.getItemRaw());
   }
 
   @Override
   public void readSpawnData(FriendlyByteBuf additionalData) {
-    this.setItem(additionalData.readItem());
+    this.setItem(BufferHelper.readItem(additionalData));
   }
 
   @Nonnull

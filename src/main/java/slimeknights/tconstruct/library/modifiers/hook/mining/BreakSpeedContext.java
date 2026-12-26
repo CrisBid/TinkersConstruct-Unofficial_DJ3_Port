@@ -1,5 +1,6 @@
 package slimeknights.tconstruct.library.modifiers.hook.mining;
 
+import net.minecraft.world.entity.ai.attributes.Attributes;
 import lombok.Getter;
 import lombok.RequiredArgsConstructor;
 import lombok.experimental.Accessors;
@@ -74,8 +75,9 @@ public sealed interface BreakSpeedContext {
       }
     }
     // water
-    if (entity.isEyeInFluid(FluidTags.WATER) && !EnchantmentHelper.hasAquaAffinity(entity)) {
-      modifier /= 5.0F;
+    // PORT: aqua affinity became the submerged mining speed attribute in 1.21
+    if (entity.isEyeInFluid(FluidTags.WATER)) {
+      modifier *= (float) entity.getAttributeValue(Attributes.SUBMERGED_MINING_SPEED);
     }
     if (!entity.onGround()) {
       modifier /= 5.0F;

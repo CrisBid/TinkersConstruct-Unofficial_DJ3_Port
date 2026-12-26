@@ -1,5 +1,13 @@
 package slimeknights.tconstruct.library.tools.item;
 
+import slimeknights.tconstruct.library.utils.IBlockStartBreakItem;
+import slimeknights.tconstruct.library.utils.IDynamicRarity;
+import net.minecraft.core.component.DataComponents;
+import net.minecraft.world.item.component.ItemAttributeModifiers;
+import net.minecraft.world.item.enchantment.ItemEnchantments;
+import net.minecraft.tags.EnchantmentTags;
+import net.minecraft.core.HolderLookup;
+import net.minecraft.core.Holder;
 import com.google.common.collect.ImmutableMultimap;
 import com.google.common.collect.Multimap;
 import lombok.Getter;
@@ -34,7 +42,6 @@ import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.phys.BlockHitResult;
 import net.neoforged.neoforge.client.extensions.common.IClientItemExtensions;
 import net.neoforged.neoforge.common.ItemAbility;
-import net.neoforged.neoforge.capabilities.ICapabilityProvider;
 import slimeknights.mantle.client.SafeClientAccess;
 import slimeknights.tconstruct.common.TinkerTags;
 import slimeknights.tconstruct.library.client.item.ModifiableItemClientExtension;
@@ -51,7 +58,6 @@ import slimeknights.tconstruct.library.modifiers.hook.interaction.SlotStackModif
 import slimeknights.tconstruct.library.modifiers.hook.interaction.UsingToolModifierHook;
 import slimeknights.tconstruct.library.modifiers.modules.build.RarityModule;
 import slimeknights.tconstruct.library.tools.IndestructibleItemEntity;
-import slimeknights.tconstruct.library.tools.capability.ToolCapabilityProvider;
 import slimeknights.tconstruct.library.tools.capability.inventory.ToolInventoryCapability;
 import slimeknights.tconstruct.library.tools.definition.ToolDefinition;
 import slimeknights.tconstruct.library.tools.definition.module.display.ToolNameHook;
@@ -78,7 +84,7 @@ import slimeknights.tconstruct.library.utils.TinkerItemData;
  * A standard modifiable item which implements melee hooks
  * This class handles how all the modifier hooks and display data for items made out of different materials
  */
-public class ModifiableItem extends TieredItem implements IModifiableDisplay {
+public class ModifiableItem extends TieredItem implements IDynamicRarity, IBlockStartBreakItem, IModifiableDisplay {
   /** Tool definition for the given tool */
   @Getter
   private final ToolDefinition toolDefinition;
@@ -94,9 +100,18 @@ public class ModifiableItem extends TieredItem implements IModifiableDisplay {
   }
 
   public ModifiableItem(Properties properties, ToolDefinition toolDefinition, int maxStackSize) {
-    super(TinkerTier.INSTANCE, properties);
+    super(TinkerTier.INSTANCE, damageable(properties));
     this.toolDefinition = toolDefinition;
     this.maxStackSize = maxStackSize;
+  }
+
+  /**
+   * PORT (DJ3 1.21.1): vanilla only damages stacks that have the {@code MAX_DAMAGE} and {@code DAMAGE} components ({@link ItemStack#isDamageableItem()}),
+   * so damageable tools need them on the prototype. The values are never read, damage and max damage come from {@link #getDamage(ItemStack)} and
+   * {@link #getMaxDamage(ItemStack)}. The max stack size component must be 1 for stack validation, the real size comes from {@link #getMaxStackSize(ItemStack)}.
+   */
+  public static Properties damageable(Properties properties) {
+    return properties.component(DataComponents.MAX_DAMAGE, 1).component(DataComponents.DAMAGE, 0).component(DataComponents.MAX_STACK_SIZE, 1);
   }
 
   @Override
@@ -138,32 +153,32 @@ public class ModifiableItem extends TieredItem implements IModifiableDisplay {
   }
 
   @Override
-  public boolean canApplyAtEnchantingTable(ItemStack stack, Enchantment enchantment) {
-    return enchantment.isCurse() && super.canApplyAtEnchantingTable(stack, enchantment);
+  public boolean supportsEnchantment(ItemStack stack, Holder<Enchantment> enchantment) {
+    return enchantment.is(EnchantmentTags.CURSE) && super.supportsEnchantment(stack, enchantment);
   }
 
   @Override
-  public int getEnchantmentLevel(ItemStack stack, Enchantment enchantment) {
+  public int getEnchantmentLevel(ItemStack stack, Holder<Enchantment> enchantment) {
     return EnchantmentModifierHook.getEnchantmentLevel(stack, enchantment);
   }
 
   @Override
-  public Map<Enchantment,Integer> getAllEnchantments(ItemStack stack) {
-    return EnchantmentModifierHook.getAllEnchantments(stack);
+  public ItemEnchantments getAllEnchantments(ItemStack stack, HolderLookup.RegistryLookup<Enchantment> lookup) {
+    return EnchantmentModifierHook.getAllEnchantments(stack, lookup);
   }
 
 
   /* Loading */
 
-  @Nullable
-  @Override
-  public ICapabilityProvider initCapabilities(ItemStack stack, @Nullable CompoundTag nbt) {
-    return new ToolCapabilityProvider(stack);
-  }
+  // PORT: initCapabilities is gone, tool capabilities are registered in TinkerTools#registerCapabilities
 
   @Override
-  public void verifyTagAfterLoad(CompoundTag nbt) {
-    ToolStack.verifyTag(this, nbt, getToolDefinition());
+  public void verifyComponentsAfterLoad(ItemStack stack) {
+    // PORT: verifyTagAfterLoad(CompoundTag) became verifyComponentsAfterLoad(ItemStack)
+    CompoundTag nbt = TinkerItemData.getTag(stack);
+    if (nbt != null) {
+      ToolStack.verifyTag(this, nbt, getToolDefinition());
+    }
   }
 
   @Override
@@ -183,6 +198,7 @@ public class ModifiableItem extends TieredItem implements IModifiableDisplay {
 
   @Override
   public Rarity getRarity(ItemStack stack) {
+    // PORT: applied through IDynamicRarity, Item#getRarity(ItemStack) was removed in 1.21
     return RarityModule.getRarity(stack);
   }
 
@@ -221,7 +237,8 @@ public class ModifiableItem extends TieredItem implements IModifiableDisplay {
   }
 
   @Override
-  public boolean canBeDepleted() {
+  public boolean isDamageable(ItemStack stack) {
+    // PORT: replaces canBeDepleted(), vanilla checks the MAX_DAMAGE component by default which tools do not have
     return true;
   }
 
@@ -232,7 +249,7 @@ public class ModifiableItem extends TieredItem implements IModifiableDisplay {
 
   @Override
   public int getDamage(ItemStack stack) {
-    if (!canBeDepleted()) {
+    if (!isDamageable(stack)) {
       return 0;
     }
     return ToolStack.from(stack).getDamage();
@@ -240,13 +257,13 @@ public class ModifiableItem extends TieredItem implements IModifiableDisplay {
 
   @Override
   public void setDamage(ItemStack stack, int damage) {
-    if (canBeDepleted()) {
+    if (isDamageable(stack)) {
       ToolStack.from(stack).setDamage(damage);
     }
   }
 
   @Override
-  public <T extends LivingEntity> int damageItem(ItemStack stack, int amount, T damager, Consumer<T> onBroken) {
+  public <T extends LivingEntity> int damageItem(ItemStack stack, int amount, @Nullable T damager, Consumer<Item> onBroken) {
     ToolDamageUtil.handleDamageItem(stack, amount, damager, onBroken);
     return 0;
   }
@@ -278,17 +295,18 @@ public class ModifiableItem extends TieredItem implements IModifiableDisplay {
   }
 
   @Override
-  public Multimap<Attribute,AttributeModifier> getAttributeModifiers(IToolStackView tool, EquipmentSlot slot) {
+  public Multimap<Holder<Attribute>,AttributeModifier> getAttributeModifiers(IToolStackView tool, EquipmentSlot slot) {
     return AttributesModifierHook.getHeldAttributeModifiers(tool, slot);
   }
 
   @Override
-  public Multimap<Attribute, AttributeModifier> getAttributeModifiers(EquipmentSlot slot, ItemStack stack) {
+  public ItemAttributeModifiers getDefaultAttributeModifiers(ItemStack stack) {
+    // PORT: attributes are one component grouped by slot in 1.21, replacing getAttributeModifiers(EquipmentSlot, ItemStack)
     CompoundTag nbt = TinkerItemData.getTag(stack);
-    if (nbt == null || slot.getType() != Type.HAND) {
-      return ImmutableMultimap.of();
+    if (nbt == null) {
+      return ItemAttributeModifiers.EMPTY;
     }
-    return getAttributeModifiers(ToolStack.from(stack), slot);
+    return AttributesModifierHook.getHeldAttributes(ToolStack.from(stack), TooltipUtil.showVanillaAttributes(getToolDefinition()));
   }
 
   @Override
@@ -479,7 +497,7 @@ public class ModifiableItem extends TieredItem implements IModifiableDisplay {
   }
 
   @Override
-  public int getUseDuration(ItemStack stack) {
+  public int getUseDuration(ItemStack stack, LivingEntity entity) {
     ToolStack tool = ToolStack.from(stack);
     ModifierEntry activeModifier = GeneralInteractionModifierHook.getActiveModifier(tool);
     if (activeModifier != ModifierEntry.EMPTY) {
@@ -512,14 +530,11 @@ public class ModifiableItem extends TieredItem implements IModifiableDisplay {
   }
 
   @Override
-  public void appendHoverText(ItemStack stack, @Nullable Level level, List<Component> tooltip, TooltipFlag flag) {
-    TooltipUtil.addInformation(this, stack, level, tooltip, SafeClientAccess.getTooltipKey(), flag);
+  public void appendHoverText(ItemStack stack, TooltipContext context, List<Component> tooltip, TooltipFlag flag) {
+    TooltipUtil.addInformation(this, stack, context.level(), tooltip, SafeClientAccess.getTooltipKey(), flag);
   }
 
-  @Override
-  public int getDefaultTooltipHideFlags(ItemStack stack) {
-    return TooltipUtil.getModifierHideFlags(getToolDefinition());
-  }
+  // PORT: tooltip hide flags are gone, attributes are hidden through ItemAttributeModifiers#showInTooltip in getDefaultAttributeModifiers
   
 
   /* Display */
@@ -569,22 +584,9 @@ public class ModifiableItem extends TieredItem implements IModifiableDisplay {
     }
 
     // if the attributes changed, reequip
-    Multimap<Attribute,AttributeModifier> attributesNew = newStack.getAttributeModifiers(EquipmentSlot.MAINHAND);
-    Multimap<Attribute, AttributeModifier> attributesOld = oldStack.getAttributeModifiers(EquipmentSlot.MAINHAND);
-    if (attributesNew.size() != attributesOld.size()) {
+    // PORT: attributes are a record component in 1.21, so equality covers attribute, modifier and slot group
+    if (!newStack.getAttributeModifiers().equals(oldStack.getAttributeModifiers())) {
       return true;
-    }
-    for (Attribute attribute : attributesOld.keySet()) {
-      if (!attributesNew.containsKey(attribute)) {
-        return true;
-      }
-      Iterator<AttributeModifier> iter1 = attributesNew.get(attribute).iterator();
-      Iterator<AttributeModifier> iter2 = attributesOld.get(attribute).iterator();
-      while (iter1.hasNext() && iter2.hasNext()) {
-        if (!iter1.next().equals(iter2.next())) {
-          return true;
-        }
-      }
     }
     // no changes, no reequip
     return false;

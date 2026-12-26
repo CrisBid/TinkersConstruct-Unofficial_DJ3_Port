@@ -1,5 +1,6 @@
 package slimeknights.tconstruct.library.data.tinkering;
 
+import slimeknights.tconstruct.library.json.ConditionHelper;
 import com.google.gson.JsonObject;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.data.CachedOutput;
@@ -44,7 +45,7 @@ public abstract class AbstractStationSlotLayoutProvider extends GenericDataProvi
   private final Map<ResourceLocation,SerializeLayout> allLayouts = new HashMap<>();
 
   public AbstractStationSlotLayoutProvider(PackOutput packOutput) {
-    super(packOutput, Target.DATA_PACK, StationSlotLayoutLoader.FOLDER, StationSlotLayoutLoader.GSON);
+    super(packOutput, Target.DATA_PACK, StationSlotLayoutLoader.FOLDER);
   }
 
   /**
@@ -102,7 +103,7 @@ public abstract class AbstractStationSlotLayoutProvider extends GenericDataProvi
     public JsonObject serialize() {
       JsonObject json = StationSlotLayoutLoader.GSON.toJsonTree(builder.build()).getAsJsonObject();
       if (!conditions.isEmpty()) {
-        json.add("conditions", CraftingHelper.serialize(conditions.toArray(ICondition[]::new)));
+        json.add("conditions", ConditionHelper.serialize(conditions.toArray(ICondition[]::new)));
       }
       return json;
     }

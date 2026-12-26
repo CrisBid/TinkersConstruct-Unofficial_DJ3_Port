@@ -1,5 +1,6 @@
 package slimeknights.tconstruct.library.tools.part;
 
+import slimeknights.tconstruct.library.utils.IDynamicRarity;
 import net.minecraft.ChatFormatting;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.nbt.CompoundTag;
@@ -29,7 +30,7 @@ import slimeknights.tconstruct.library.utils.TinkerItemData;
  * Represents an item that has a Material associated with it. The NBT of the itemstack identifies which material the
  * itemstack of this item has.
  */
-public class MaterialItem extends Item implements IMaterialItem {
+public class MaterialItem extends Item implements IDynamicRarity, IMaterialItem {
   private static final String ADDED_BY = TConstruct.makeTranslationKey("tooltip", "part.added_by");
 
   public MaterialItem(Properties properties) {
@@ -126,7 +127,9 @@ public class MaterialItem extends Item implements IMaterialItem {
   }
 
   @Override
-  public void appendHoverText(ItemStack stack, @Nullable Level worldIn, List<Component> tooltip, TooltipFlag flag) {
+  public void appendHoverText(ItemStack stack, Item.TooltipContext tooltipContext, List<Component> tooltip, TooltipFlag flag) {
+    // PORT: 1.21 passes a tooltip context instead of the level
+    Level worldIn = tooltipContext.level();
     appendHoverText(this, stack, tooltip, flag);
   }
 
@@ -177,7 +180,11 @@ public class MaterialItem extends Item implements IMaterialItem {
   }
 
   @Override
-  public void verifyTagAfterLoad(CompoundTag nbt) {
-    verifyTag(nbt);
+  public void verifyComponentsAfterLoad(ItemStack stack) {
+    // PORT: verifyTagAfterLoad(CompoundTag) became verifyComponentsAfterLoad(ItemStack)
+    CompoundTag nbt = TinkerItemData.getTag(stack);
+    if (nbt != null) {
+      verifyTag(nbt);
+    }
   }
 }

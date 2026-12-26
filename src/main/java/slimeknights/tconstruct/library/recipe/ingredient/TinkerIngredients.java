@@ -27,6 +27,7 @@ public final class TinkerIngredients {
   public static final DeferredHolder<IngredientType<?>,IngredientType<MaterialIngredient>> MATERIAL = INGREDIENT_TYPES.register("material", () -> IngredientHelper.itemType(MaterialIngredient.LOADER));
   public static final DeferredHolder<IngredientType<?>,IngredientType<MaterialValueIngredient>> MATERIAL_VALUE = INGREDIENT_TYPES.register("material_value", () -> IngredientHelper.itemType(MaterialValueIngredient.LOADER));
   public static final DeferredHolder<IngredientType<?>,IngredientType<ToolHookIngredient>> TOOL_HOOK = INGREDIENT_TYPES.register("tool_hook", () -> IngredientHelper.itemType(ToolHookIngredient.LOADER));
+  public static final DeferredHolder<IngredientType<?>,IngredientType<ItemNameIngredient>> ITEM_NAME = INGREDIENT_TYPES.register("item_name", () -> IngredientHelper.itemType(ItemNameIngredient.LOADER));
 
   /** Registers the ingredient types */
   public static void register(IEventBus bus) {

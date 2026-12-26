@@ -1,9 +1,10 @@
 package slimeknights.tconstruct.library.json;
 
+import com.google.gson.JsonSyntaxException;
+import com.mojang.serialization.JsonOps;
 import com.google.gson.JsonObject;
 import lombok.Data;
 import net.minecraft.resources.ResourceLocation;
-import net.neoforged.neoforge.common.crafting.CraftingHelper;
 import net.neoforged.neoforge.common.conditions.ICondition;
 import slimeknights.mantle.util.JsonHelper;
 
@@ -22,7 +23,7 @@ public class JsonRedirect {
     JsonObject json = new JsonObject();
     json.addProperty("id", id.toString());
     if (condition != null) {
-      json.add("condition", CraftingHelper.serialize(condition));
+      json.add("condition", ICondition.CODEC.encodeStart(JsonOps.INSTANCE, condition).getOrThrow(JsonSyntaxException::new));
     }
     return json;
   }
@@ -32,7 +33,8 @@ public class JsonRedirect {
     ResourceLocation id = JsonHelper.getResourceLocation(json, "id");
     ICondition condition = null;
     if (json.has("condition")) {
-      condition = CraftingHelper.getCondition(json);
+      // PORT: CraftingHelper is gone, conditions are codec based
+      condition = JsonHelper.parse(ICondition.CODEC, json.get("condition"));
     }
     return new JsonRedirect(id, condition);
   }

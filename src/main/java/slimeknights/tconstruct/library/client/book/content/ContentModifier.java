@@ -10,7 +10,7 @@ import net.minecraft.tags.TagKey;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.Level;
-import net.minecraftforge.common.ForgeI18n;
+import slimeknights.tconstruct.library.utils.Translations;
 import slimeknights.mantle.client.book.HTMLUtils;
 import slimeknights.mantle.client.book.data.BookData;
 import slimeknights.mantle.client.book.data.content.PageContent;
@@ -91,7 +91,7 @@ public class ContentModifier extends PageContent {
   public ContentModifier(Modifier modifier) {
     this.modifier = modifier;
     this.modifierID = modifier.getId().toString();
-    this.text = new TextData[] {new TextData(ForgeI18n.getPattern(modifier.getTranslationKey() + ".description"))};
+    this.text = new TextData[] {new TextData(Translations.getPattern(modifier.getTranslationKey() + ".description"))};
     this.effects = new String[0];
     this.more_text_space = true;
   }
@@ -215,13 +215,13 @@ public class ContentModifier extends PageContent {
 
       // table texture, apparently unused?
       ImageElement table = new ImageElement(imgX + (img.width - IMG_TABLE.width) / 2, imgY - 24, -1, -1, IMG_TABLE);
-      table.parent = parent;
+      table.setParent(parent);
       this.parts.add(table);
       list.add(table); // TODO ADD TABLE TO TEXTURE?
 
       // item slot background
       ImageElement slot = new ImageElement(imgX, imgY, -1, -1, img, book.appearance.slotColor);
-      slot.parent = parent;
+      slot.setParent(parent);
 
       this.parts.add(slot);
       list.add(slot);
@@ -236,7 +236,7 @@ public class ContentModifier extends PageContent {
       // tool stacks
       if (!demo.isEmpty()) {
         TinkerItemElement demoTools = new TinkerItemElement(imgX + (img.width - 16) / 2, imgY - 24, 1f, getDemoTools(demo));
-        demoTools.parent = parent;
+        demoTools.setParent(parent);
 
         this.parts.add(demoTools);
         list.add(demoTools);
@@ -244,14 +244,14 @@ public class ContentModifier extends PageContent {
 
       // tool background
       ImageElement image = new ImageElement(imgX + (img.width - 22) / 2, imgY - 27, -1, -1, IMG_SLOT_1, 0xffffff);
-      image.parent = parent;
+      image.setParent(parent);
 
       this.parts.add(image);
       list.add(image);
 
       for (int i = 0; i < Math.min(inputs, 5); i++) {
         TinkerItemElement part = new TinkerItemElement(imgX + slotsX[i], imgY + slotsY[i], 1f, recipe.getDisplayItems(i));
-        if (parent != null) part.parent = parent;
+        if (parent != null) part.setParent(parent);
         this.parts.add(part);
         list.add(part);
       }
@@ -290,7 +290,7 @@ public class ContentModifier extends PageContent {
         this.currentRecipe = 0;
       }
 
-      BookScreen parent = this.parts.get(0).parent;
+      BookScreen parent = this.parts.get(0).getParent();
 
       for (BookElement element : this.parts) {
         list.remove(element);

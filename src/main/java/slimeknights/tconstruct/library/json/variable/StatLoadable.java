@@ -1,5 +1,6 @@
 package slimeknights.tconstruct.library.json.variable;
 
+import net.minecraft.network.RegistryFriendlyByteBuf;
 import com.google.gson.JsonArray;
 import com.google.gson.JsonElement;
 import com.google.gson.JsonPrimitive;
@@ -19,7 +20,6 @@ import net.minecraft.util.GsonHelper;
 import net.minecraft.world.effect.MobEffect;
 import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.item.Item;
-import net.minecraft.world.item.enchantment.Enchantment;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.material.Fluid;
 import slimeknights.mantle.data.loadable.Loadable;
@@ -67,7 +67,7 @@ public enum StatLoadable implements Loadable<Stat<?>> {
   }
 
   @Override
-  public JsonElement serialize(Stat<?> stat) {
+  public JsonElement serialize(Stat<?> stat, TypedMap context) {
     // serialize custom stats to just a single key
     if (stat.getType() == Stats.CUSTOM) {
       return new JsonPrimitive(stat.getValue().toString());
@@ -106,7 +106,7 @@ public enum StatLoadable implements Loadable<Stat<?>> {
 
   @SuppressWarnings("deprecation")
   @Override
-  public Stat<?> decode(FriendlyByteBuf buffer, TypedMap context) {
+  public Stat<?> decode(RegistryFriendlyByteBuf buffer, TypedMap context) {
     return decodeValue(buffer, decodeRegistry(buffer, BuiltInRegistries.STAT_TYPE));
   }
 
@@ -116,7 +116,7 @@ public enum StatLoadable implements Loadable<Stat<?>> {
   }
 
   @Override
-  public void encode(FriendlyByteBuf buffer, Stat<?> value) {
+  public void encode(RegistryFriendlyByteBuf buffer, Stat<?> value, TypedMap context) {
     encodeGeneric(buffer, value);
   }
 
@@ -124,8 +124,9 @@ public enum StatLoadable implements Loadable<Stat<?>> {
   @SuppressWarnings("deprecation")
   private <T> void encodeGeneric(FriendlyByteBuf buffer, Stat<T> value) {
     StatType<T> type = value.getType();
-    buffer.writeId(BuiltInRegistries.STAT_TYPE, type);
-    buffer.writeId(type.getRegistry(), value.getValue());
+    // PORT: writeId was removed, write the raw registry IDs matching decodeRegistry
+    buffer.writeVarInt(BuiltInRegistries.STAT_TYPE.getId(type));
+    buffer.writeVarInt(type.getRegistry().getId(value.getValue()));
   }
 
 
@@ -168,9 +169,8 @@ public enum StatLoadable implements Loadable<Stat<?>> {
     } else if (registry == BuiltInRegistries.FLUID) {
       name = ((Fluid) value).getFluidType().getDescription();
     } else if (registry == BuiltInRegistries.MOB_EFFECT) {
-      name = ((MobEffect) value).getDisplayName();
-    } else if (registry == BuiltInRegistries.ENCHANTMENT) {
-      name = Component.translatable(((Enchantment) value).getDescriptionId());
+      name = Component.translatable(((MobEffect) value).getDescriptionId());
+    // PORT: enchantments are a datapack registry in 1.21, so they cannot be a builtin stat registry
     } else {
       // if it's not one of the above types we do not know how to translate it, so use the raw key
       name = Component.literal(getKey(stat));

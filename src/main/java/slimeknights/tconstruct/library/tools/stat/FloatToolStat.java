@@ -1,5 +1,6 @@
 package slimeknights.tconstruct.library.tools.stat;
 
+import slimeknights.mantle.util.typed.TypedMap;
 import com.google.gson.JsonElement;
 import com.google.gson.JsonPrimitive;
 import lombok.Getter;

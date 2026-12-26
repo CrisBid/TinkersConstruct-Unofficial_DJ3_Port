@@ -19,7 +19,9 @@ public class DummyMaterialItem extends Item {
   }
 
   @Override
-  public void appendHoverText(ItemStack pStack, @Nullable Level pLevel, List<Component> tooltip, TooltipFlag pIsAdvanced) {
+  public void appendHoverText(ItemStack pStack, Item.TooltipContext tooltipContext, List<Component> tooltip, TooltipFlag pIsAdvanced) {
+    // PORT: 1.21 passes a tooltip context instead of the level
+    Level pLevel = tooltipContext.level();
     tooltip.add(DUMMY_TOOL_PART);
   }
 }

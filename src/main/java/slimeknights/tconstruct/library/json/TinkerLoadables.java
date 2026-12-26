@@ -16,7 +16,7 @@ import net.minecraft.world.item.Tier;
 import net.minecraft.world.item.crafting.RecipeType;
 import net.minecraft.world.level.LightLayer;
 import net.minecraft.world.level.storage.loot.entries.LootPoolEntryContainer;
-import net.minecraftforge.common.TierSortingRegistry;
+import slimeknights.tconstruct.library.utils.TierSortingRegistry;
 import net.neoforged.neoforge.common.loot.LootModifierManager;
 import slimeknights.mantle.client.TooltipKey;
 import slimeknights.mantle.data.loadable.Loadable;
@@ -88,9 +88,7 @@ public class TinkerLoadables {
   });
 
   /* Loot tables */
-  /** @deprecated use {@link Loadables#LOOT_ENTRY} */
-  @Deprecated(forRemoval = true)
-  public static final Loadable<LootPoolEntryContainer> LOOT_ENTRY = new GsonLoadable<>(LootModifierManager.GSON_INSTANCE, LootPoolEntryContainer.class);
+  // PORT (DJ3 1.21.1): the deprecated LOOT_ENTRY loadable was removed, use Mantle Loadables#LOOT_ENTRY
 
   /** Loadble requiring the argument to be an instance of the passed class */
   @SuppressWarnings("unchecked")  // The type works when deserializing, so it works when serializing

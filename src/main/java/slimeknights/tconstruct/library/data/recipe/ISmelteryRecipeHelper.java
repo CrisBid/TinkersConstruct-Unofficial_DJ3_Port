@@ -35,7 +35,7 @@ public interface ISmelteryRecipeHelper extends ICastCreationHelper {
 
   /** Creates a smeltery builder for a molten fluid */
   default SmelteryRecipeBuilder molten(RecipeOutput consumer, FluidObject<?> fluid) {
-    return fluid(consumer, fluid.getId().getPath().substring("molten_".length()), fluid);
+    return fluid(consumer, fluid.id().getPath().substring("molten_".length()), fluid);
   }
 
 
@@ -52,7 +52,7 @@ public interface ISmelteryRecipeHelper extends ICastCreationHelper {
    * @param isOptional  If true, recipe is optional
    */
   default void tagMelting(RecipeOutput consumer, FluidOutput fluid, int temperature, String tagName, float factor, String recipePath, boolean isOptional) {
-    RecipeOutput wrapped = isOptional ? withCondition(consumer, tagCondition(tagName)) : consumer;
+    RecipeOutput wrapped = isOptional ? consumer.withConditions(tagCondition(tagName)) : consumer;
     MeltingRecipeBuilder.melting(Ingredient.of(getItemTag(COMMON, tagName)), fluid, temperature, factor)
                         .save(wrapped, location(recipePath));
   }
@@ -195,7 +195,7 @@ public interface ISmelteryRecipeHelper extends ICastCreationHelper {
    */
   default void tagCasting(RecipeOutput consumer, FluidObject<?> fluid, int amount, CastItemObject cast, String tagName, String recipeName, boolean optional) {
     if (optional) {
-      consumer = withCondition(consumer, tagCondition(tagName));
+      consumer = consumer.withConditions(tagCondition(tagName));
     }
     castingWithCast(consumer, fluid, amount, cast, ItemOutput.fromTag(getItemTag(COMMON, tagName)), recipeName);
   }
@@ -286,7 +286,7 @@ public interface ISmelteryRecipeHelper extends ICastCreationHelper {
     tagCasting(consumer, fluid, FluidValues.INGOT / 2, TinkerSmeltery.rodCast, "rods/" + name, folder + name + "/rod", true);
     tagCasting(consumer, fluid, FluidValues.INGOT / 2, TinkerSmeltery.wireCast, "wires/" + name, folder + name + "/wire", true);
     // block
-    RecipeOutput wrapped = forceStandard ? consumer : withCondition(consumer, tagCondition("storage_blocks/" + name));
+    RecipeOutput wrapped = forceStandard ? consumer : consumer.withConditions(tagCondition("storage_blocks/" + name));
     ItemCastingRecipeBuilder.basinRecipe(getItemTag(COMMON, "storage_blocks/" + name))
                             .setFluidAndTime(fluid, FluidValues.METAL_BLOCK)
                             .save(wrapped, location(folder + name + "/block"));

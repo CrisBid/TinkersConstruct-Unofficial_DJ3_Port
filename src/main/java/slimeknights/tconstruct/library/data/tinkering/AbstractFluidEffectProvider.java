@@ -1,5 +1,6 @@
 package slimeknights.tconstruct.library.data.tinkering;
 
+import slimeknights.tconstruct.library.json.ConditionHelper;
 import com.google.errorprone.annotations.CanIgnoreReturnValue;
 import com.google.errorprone.annotations.CheckReturnValue;
 import com.google.gson.JsonObject;
@@ -20,10 +21,10 @@ import net.minecraft.world.level.material.Fluid;
 import net.neoforged.neoforge.common.crafting.CraftingHelper;
 import net.neoforged.neoforge.common.conditions.ICondition;
 import net.neoforged.neoforge.common.conditions.ModLoadedCondition;
-import net.minecraftforge.common.crafting.conditions.OrCondition;
 import net.neoforged.neoforge.fluids.FluidStack;
 import slimeknights.mantle.data.GenericDataProvider;
 import slimeknights.mantle.data.predicate.IJsonPredicate;
+import slimeknights.mantle.data.predicate.entity.EntityPredicate;
 import slimeknights.mantle.data.predicate.entity.LivingEntityPredicate;
 import slimeknights.mantle.recipe.condition.TagFilledCondition;
 import slimeknights.tconstruct.library.recipe.ingredient.FluidIngredient;
@@ -113,7 +114,7 @@ public abstract class AbstractFluidEffectProvider extends GenericDataProvider {
 
   /** Creates a builder for a fluid object */
   protected Builder addFluid(FluidObject<?> fluid, int amount) {
-    return addFluid(fluid.getId().getPath(), FluidIngredient.of(fluid, amount));
+    return addFluid(fluid.id().getPath(), FluidIngredient.of(fluid, amount));
   }
 
 
@@ -153,7 +154,7 @@ public abstract class AbstractFluidEffectProvider extends GenericDataProvider {
   protected Builder compatMetal(FluidObject<?> fluid, String... extraIngots) {
     Builder builder = addMetal(fluid);
     // automatically add ourself
-    String ourself = fluid.getId().getPath().substring("molten_".length());
+    String ourself = fluid.id().getPath().substring("molten_".length());
     if (extraIngots.length == 0) {
       builder.metalCondition(ourself);
     } else {
@@ -226,7 +227,7 @@ public abstract class AbstractFluidEffectProvider extends GenericDataProvider {
       for (int i = 0; i < names.length; i++) {
         conditions[i+1] = new TagFilledCondition<>(ItemTags.create(commonResource("ingots/" + names[i])));
       }
-      return addCondition(new OrCondition(conditions));
+      return addCondition(ConditionHelper.or(conditions));
     }
 
     /** Adds an effect to the given fluid */
@@ -313,12 +314,12 @@ public abstract class AbstractFluidEffectProvider extends GenericDataProvider {
 
     /** Adds fire damage to the builder */
     public Builder fireDamage(float amount) {
-      return addDamage(LivingEntityPredicate.FIRE_IMMUNE.inverted(), amount, TinkerDamageTypes.FLUID_FIRE);
+      return addDamage(LivingEntityPredicate.LOADER.fallback(EntityPredicate.FIRE_IMMUNE).inverted(), amount, TinkerDamageTypes.FLUID_FIRE);
     }
 
     /** Adds fire damage to the builder */
     public Builder coldDamage(float amount) {
-      return addDamage(LivingEntityPredicate.CAN_FREEZE, amount, TinkerDamageTypes.FLUID_COLD);
+      return addDamage(LivingEntityPredicate.LOADER.fallback(EntityPredicate.CAN_FREEZE), amount, TinkerDamageTypes.FLUID_COLD);
     }
 
     /** Adds fire damage to the builder */
@@ -336,14 +337,14 @@ public abstract class AbstractFluidEffectProvider extends GenericDataProvider {
     private JsonObject build(ResourceLocation id) {
       JsonObject json = new JsonObject();
       if (!conditions.isEmpty()) {
-        json.add("conditions", CraftingHelper.serialize(conditions.toArray(new ICondition[0])));
+        json.add("conditions", ConditionHelper.serialize(conditions.toArray(new ICondition[0])));
       }
       if (blockEffects.isEmpty() && entityEffects.isEmpty()) {
         throw new IllegalStateException("Must have at least 1 effect");
       }
       FluidEffects effects = new FluidEffects(ingredient, blockEffects, entityEffects, hidden);
       try {
-        FluidEffects.LOADABLE.serialize(effects, json);
+        FluidEffects.LOADABLE.serializeInto(effects, json);
       } catch (Exception e) {
         throw new RuntimeException("Error serializing fluid effect ID " + id + " with value " + effects, e);
       }

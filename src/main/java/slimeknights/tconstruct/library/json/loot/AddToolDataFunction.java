@@ -1,5 +1,9 @@
 package slimeknights.tconstruct.library.json.loot;
 
+import slimeknights.mantle.data.codec.LoadableCodec;
+import com.mojang.serialization.codecs.RecordCodecBuilder;
+import com.mojang.serialization.MapCodec;
+import com.mojang.serialization.Codec;
 import com.google.common.collect.ImmutableList;
 import com.google.gson.JsonDeserializationContext;
 import com.google.gson.JsonObject;
@@ -30,14 +34,18 @@ import java.util.List;
 /** Loot function to add data to a tool. */
 public class AddToolDataFunction extends LootItemConditionalFunction {
   public static final ResourceLocation ID = TConstruct.getResource("add_tool_data");
-  public static final Serializer SERIALIZER = new Serializer();
+  /** PORT (DJ3 1.21.1): loot functions are codec based in 1.21, replacing the JSON serializer */
+  public static final MapCodec<AddToolDataFunction> CODEC = RecordCodecBuilder.mapCodec(inst -> commonFields(inst).and(inst.group(
+    Codec.floatRange(0, 1).optionalFieldOf("damage_percent", 0f).forGetter(f -> f.damage),
+    new LoadableCodec<>(RandomMaterial.LOADER.list(0)).optionalFieldOf("materials", List.of()).forGetter(f -> f.materials)
+  )).apply(inst, AddToolDataFunction::new));
 
   /** Percentage of damage on the tool, if 0 the tool is undamaged */
   private final float damage;
   /** Fixed materials on the tool, any nulls in the list will randomize */
   private final List<RandomMaterial> materials;
 
-  protected AddToolDataFunction(LootItemCondition[] conditionsIn, float damage, List<RandomMaterial> materials) {
+  protected AddToolDataFunction(List<LootItemCondition> conditionsIn, float damage, List<RandomMaterial> materials) {
     super(conditionsIn);
     this.damage = damage;
     this.materials = materials;
@@ -49,7 +57,7 @@ public class AddToolDataFunction extends LootItemConditionalFunction {
   }
 
   @Override
-  public LootItemFunctionType getType() {
+  public LootItemFunctionType<AddToolDataFunction> getType() {
     return TinkerTools.lootAddToolData.get();
   }
 
@@ -70,31 +78,6 @@ public class AddToolDataFunction extends LootItemConditionalFunction {
       }
     }
     return stack;
-  }
-
-  /** Serializer logic for the function */
-  private static class Serializer extends LootItemConditionalFunction.Serializer<AddToolDataFunction> {
-    private static final LoadableField<List<RandomMaterial>,AddToolDataFunction> MATERIAL_LIST = RandomMaterial.LOADER.list(0).defaultField("materials", List.of(), d -> d.materials);
-
-    @Override
-    public void serialize(JsonObject json, AddToolDataFunction loot, JsonSerializationContext context) {
-      super.serialize(json, loot, context);
-      // initial damage
-      if (loot.damage > 0) {
-        json.addProperty("damage_percent", loot.damage);
-      }
-      MATERIAL_LIST.serialize(loot, json);
-    }
-
-    @Override
-    public AddToolDataFunction deserialize(JsonObject object, JsonDeserializationContext context, LootItemCondition[] conditions) {
-      float damage = GsonHelper.getAsFloat(object, "damage_percent", 0f);
-      if (damage < 0 || damage > 1) {
-        throw new JsonSyntaxException("damage_percent must be between 0 and 1, given " + damage);
-      }
-      List<RandomMaterial> materials = MATERIAL_LIST.get(object);
-      return new AddToolDataFunction(conditions, damage, materials);
-    }
   }
 
   /** Builder to create a new add tool data function */

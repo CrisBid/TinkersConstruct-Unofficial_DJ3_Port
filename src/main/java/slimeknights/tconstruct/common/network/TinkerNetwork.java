@@ -1,15 +1,24 @@
 package slimeknights.tconstruct.common.network;
 
 import net.minecraft.core.BlockPos;
+import net.minecraft.network.FriendlyByteBuf;
+import net.minecraft.network.RegistryFriendlyByteBuf;
+import net.minecraft.network.codec.StreamCodec;
 import net.minecraft.network.protocol.Packet;
+import net.minecraft.network.protocol.common.custom.CustomPacketPayload;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.server.players.PlayerList;
 import net.minecraft.world.entity.Entity;
+import net.minecraft.world.entity.player.Player;
+import net.minecraft.world.level.ChunkPos;
 import net.minecraft.world.level.LevelAccessor;
-import net.minecraftforge.network.NetworkDirection;
+import net.neoforged.bus.api.IEventBus;
 import net.neoforged.neoforge.network.PacketDistributor;
-import slimeknights.mantle.network.NetworkWrapper;
+import net.neoforged.neoforge.network.event.RegisterPayloadHandlersEvent;
+import net.neoforged.neoforge.network.registration.PayloadRegistrar;
+import slimeknights.mantle.network.ISimplePacket;
+import slimeknights.mantle.network.PacketHelper;
 import slimeknights.tconstruct.TConstruct;
 import slimeknights.tconstruct.library.materials.definition.UpdateMaterialsPacket;
 import slimeknights.tconstruct.library.materials.stats.UpdateMaterialStatsPacket;
@@ -40,13 +49,22 @@ import slimeknights.tconstruct.tools.network.TinkerControlPacket;
 import slimeknights.tconstruct.tools.network.ToolContainerFluidUpdatePacket;
 
 import javax.annotation.Nullable;
+import java.util.ArrayList;
+import java.util.IdentityHashMap;
+import java.util.List;
+import java.util.Locale;
+import java.util.Map;
+import java.util.function.Function;
 
 /**
  * Base network class for all tinkers logic
  * <p>
  * In general, if you need to send packets you should use your own network class
+ * <p>
+ * PORT (DJ3 1.21.1): Mantle's {@code NetworkWrapper} is gone, NeoForge 1.21 uses typed payloads registered in {@link RegisterPayloadHandlersEvent}.
+ * This class keeps the old registration and send API: each packet class gets a payload type named after the class, and its constructor/encode pair becomes the stream codec.
  */
-public class TinkerNetwork extends NetworkWrapper {
+public class TinkerNetwork {
   private static TinkerNetwork instance = null;
 
   /*
@@ -57,8 +75,65 @@ public class TinkerNetwork extends NetworkWrapper {
    * 4: 3.12.0 - many internal changes with slimesuit and alike
    * 5: 3.12.1 - new recipe formats
    */
-  private TinkerNetwork() {
-    super(TConstruct.getResource("network"), "5");
+  private static final String VERSION = "dj3-21.0";
+
+  /** Packet that can encode itself to a buffer, type is looked up from the class */
+  public interface IEncodablePacket extends ISimplePacket {
+    /** Writes this packet to the buffer */
+    void encode(RegistryFriendlyByteBuf buffer);
+
+    @Override
+    default Type<? extends CustomPacketPayload> type() {
+      return getType(getClass());
+    }
+  }
+
+  /** Packet sending direction */
+  public enum NetworkDirection { PLAY_TO_CLIENT, PLAY_TO_SERVER }
+
+  /** Registered packet entry */
+  private record Registration<T extends IEncodablePacket>(Type<T> type, StreamCodec<RegistryFriendlyByteBuf, T> codec, NetworkDirection direction) {
+    private void register(PayloadRegistrar registrar) {
+      if (direction == NetworkDirection.PLAY_TO_CLIENT) {
+        registrar.playToClient(type, codec, ISimplePacket.handle());
+      } else {
+        registrar.playToServer(type, codec, ISimplePacket.handle());
+      }
+    }
+  }
+
+  private final List<Registration<?>> registrations = new ArrayList<>();
+  private static final Map<Class<?>, Type<?>> TYPES = new IdentityHashMap<>();
+
+  private TinkerNetwork() {}
+
+  /** Gets the payload type for the given packet class */
+  @SuppressWarnings("unchecked")
+  public static <T extends CustomPacketPayload> Type<T> getType(Class<?> clazz) {
+    Type<?> type = TYPES.get(clazz);
+    if (type == null) {
+      throw new IllegalStateException("Packet class " + clazz + " is not registered with the Tinkers network");
+    }
+    return (Type<T>) type;
+  }
+
+  /** Registers a packet using its decoder and own encode method */
+  public <T extends IEncodablePacket> void registerPacket(Class<T> clazz, Function<? super RegistryFriendlyByteBuf, T> decoder, NetworkDirection direction) {
+    // snake case of the class name, e.g. UpdateNeighborsPacket -> update_neighbors_packet
+    String name = clazz.getSimpleName().replaceAll("([a-z0-9])([A-Z])", "$1_$2").toLowerCase(Locale.ROOT);
+    Type<T> type = new Type<>(TConstruct.getResource(name));
+    if (TYPES.putIfAbsent(clazz, type) != null) {
+      throw new IllegalArgumentException("Duplicate packet registration for " + clazz);
+    }
+    registrations.add(new Registration<>(type, StreamCodec.of((buf, packet) -> packet.encode(buf), decoder::apply), direction));
+  }
+
+  /** Registers all packets with NeoForge */
+  private void registerPayloads(RegisterPayloadHandlersEvent event) {
+    PayloadRegistrar registrar = event.registrar(VERSION);
+    for (Registration<?> registration : registrations) {
+      registration.register(registrar);
+    }
   }
 
   /** Gets the instance of the network */
@@ -72,11 +147,12 @@ public class TinkerNetwork extends NetworkWrapper {
   /**
    * Called during mod construction to setup the network
    */
-  public static void setup() {
+  public static void setup(IEventBus bus) {
     if (instance != null) {
       return;
     }
     instance = new TinkerNetwork();
+    bus.addListener(RegisterPayloadHandlersEvent.class, instance::registerPayloads);
 
     // shared
     instance.registerPacket(InventorySlotSyncPacket.class, InventorySlotSyncPacket::new, NetworkDirection.PLAY_TO_CLIENT);
@@ -127,31 +203,43 @@ public class TinkerNetwork extends NetworkWrapper {
    * @param packet  Packet
    */
   public void sendVanillaPacket(Entity player, Packet<?> packet) {
-    if (player instanceof ServerPlayer serverPlayer) {
-      serverPlayer.connection.send(packet);
-    }
+    PacketHelper.sendVanillaPacket(player, packet);
+  }
+
+  /** Sends a packet to the given player */
+  public void sendTo(CustomPacketPayload msg, Player player) {
+    PacketHelper.sendToPlayer(player, msg);
+  }
+
+  /** Sends a packet to the server */
+  public void sendToServer(CustomPacketPayload msg) {
+    PacketDistributor.sendToServer(msg);
+  }
+
+  /** Sends a packet to all players tracking the chunk at the given position */
+  public void sendToClientsAround(CustomPacketPayload msg, ServerLevel world, BlockPos position) {
+    PacketDistributor.sendToPlayersTrackingChunk(world, new ChunkPos(position), msg);
   }
 
   /**
-   * Same as {@link #sendToClientsAround(Object, ServerLevel, BlockPos)}, but checks that the world is a serverworld
+   * Same as {@link #sendToClientsAround(CustomPacketPayload, ServerLevel, BlockPos)}, but checks that the world is a serverworld
    * @param msg       Packet to send
    * @param world     World instance
    * @param position  Target position
    */
-  public void sendToClientsAround(Object msg, @Nullable LevelAccessor world, BlockPos position) {
+  public void sendToClientsAround(CustomPacketPayload msg, @Nullable LevelAccessor world, BlockPos position) {
     if (world instanceof ServerLevel server) {
       sendToClientsAround(msg, server, position);
     }
   }
 
   /**
-   * Sends a packet to all entities tracking the given entity
+   * Sends a packet to all entities tracking the given entity, and the entity itself
    * @param msg     Packet
    * @param entity  Entity to check
    */
-  @Override
-  public void sendToTrackingAndSelf(Object msg, Entity entity) {
-    this.network.send(PacketDistributor.TRACKING_ENTITY_AND_SELF.with(() -> entity), msg);
+  public void sendToTrackingAndSelf(CustomPacketPayload msg, Entity entity) {
+    PacketDistributor.sendToPlayersTrackingEntityAndSelf(entity, msg);
   }
 
   /**
@@ -159,9 +247,8 @@ public class TinkerNetwork extends NetworkWrapper {
    * @param msg     Packet
    * @param entity  Entity to check
    */
-  @Override
-  public void sendToTracking(Object msg, Entity entity) {
-    this.network.send(PacketDistributor.TRACKING_ENTITY.with(() -> entity), msg);
+  public void sendToTracking(CustomPacketPayload msg, Entity entity) {
+    PacketDistributor.sendToPlayersTrackingEntity(entity, msg);
   }
 
   /**
@@ -170,13 +257,11 @@ public class TinkerNetwork extends NetworkWrapper {
    * @param playerList      Player list to use if main player is null
    * @param msg             Message to send
    */
-  public void sendToPlayerList(@Nullable ServerPlayer targetedPlayer, PlayerList playerList, Object msg) {
+  public void sendToPlayerList(@Nullable ServerPlayer targetedPlayer, PlayerList playerList, CustomPacketPayload msg) {
     if (targetedPlayer != null) {
-      sendTo(msg, targetedPlayer);
+      PacketDistributor.sendToPlayer(targetedPlayer, msg);
     } else {
-      for (ServerPlayer player : playerList.getPlayers()) {
-        sendTo(msg, player);
-      }
+      PacketDistributor.sendToAllPlayers(msg);
     }
   }
 }

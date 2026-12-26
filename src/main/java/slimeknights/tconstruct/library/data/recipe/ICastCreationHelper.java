@@ -46,7 +46,7 @@ public interface ICastCreationHelper extends IRecipeHelper {
    * @param name      Cast name
    */
   default void castCreation(RecipeOutput consumer, Ingredient input, CastItemObject cast, String folder, String name) {
-    ItemCastingRecipeBuilder.tableRecipe(cast)
+    ItemCastingRecipeBuilder.tableRecipe(ItemOutput.fromItem(cast))
       .setFluidAndTime(TinkerFluids.moltenGold, FluidValues.INGOT)
       .setCast(input, true)
       .setSwitchSlots()
@@ -72,11 +72,11 @@ public interface ICastCreationHelper extends IRecipeHelper {
       .save(consumer, location(folder + "red_sand/builder_cast/" + name));
     ItemPartRecipeBuilder.item(pattern, ItemOutput.fromItem(cast.getSand(), 4))
       .setTitleKey(SAND_CAST_KEY)
-      .setPatternItem(Ingredient.of(Tags.Items.SAND_COLORLESS))
+      .setPatternItem(Ingredient.of(Tags.Items.SANDS_COLORLESS))
       .save(consumer, location(folder + "sand/builder_block/" + name));
     ItemPartRecipeBuilder.item(pattern, ItemOutput.fromItem(cast.getRedSand(), 4))
       .setTitleKey(SAND_CAST_KEY)
-      .setPatternItem(Ingredient.of(Tags.Items.SAND_RED))
+      .setPatternItem(Ingredient.of(Tags.Items.SANDS_RED))
       .save(consumer, location(folder + "red_sand/builder_block/" + name));
   }
 }

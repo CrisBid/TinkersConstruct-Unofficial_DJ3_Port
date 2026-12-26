@@ -30,14 +30,14 @@ public class DoubleJumpHandler {
   static void onJump(LivingJumpEvent event) {
     LivingEntity living = event.getEntity();
     if (living.onGround() || (living.verticalCollision && !living.verticalCollisionBelow && living.getAttributeValue(NeoForgeMod.ENTITY_GRAVITY.get()) < 0)) {
-      living.getCapability(PersistentDataCapability.CAPABILITY).ifPresent(data -> data.remove(JUMPS));
+      PersistentDataCapability.get(living).ifPresent(data -> data.remove(JUMPS));
     }
   }
 
   /** Event handler to reset the number of times we have jumped in mid air */
   @SubscribeEvent
   static void onLand(LivingFallEvent event) {
-    event.getEntity().getCapability(PersistentDataCapability.CAPABILITY).ifPresent(data -> data.remove(JUMPS));
+    PersistentDataCapability.get(event.getEntity()).ifPresent(data -> data.remove(JUMPS));
   }
 
   /**
@@ -49,7 +49,7 @@ public class DoubleJumpHandler {
     // validate preconditions, no using when swimming, elytra, or on the ground
     if (!entity.onGround() && !entity.onClimbable() && !entity.isInWaterOrBubble()) {
       // determine max jumps
-      int extraJumps = Mth.floor(entity.getAttributeValue(TinkerAttributes.JUMP_COUNT.get())) - 1;
+      int extraJumps = Mth.floor(entity.getAttributeValue(TinkerAttributes.JUMP_COUNT)) - 1;
       if (extraJumps > 0) {
         // check that we can take more jumps
         ModDataNBT data = PersistentDataCapability.getOrWarn(entity);

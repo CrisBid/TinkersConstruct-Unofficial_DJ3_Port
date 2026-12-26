@@ -16,7 +16,13 @@ public class JsonUtils {
 
   /** Called when the player logs in to send packets */
   public static void syncPackets(OnDatapackSyncEvent event, ISimplePacket... packets) {
-    JsonHelper.syncPackets(event, TinkerNetwork.getInstance(), packets);
+    // PORT: Mantle's JsonHelper#syncPackets is gone, send to the relevant players directly
+    TinkerNetwork network = TinkerNetwork.getInstance();
+    event.getRelevantPlayers().forEach(player -> {
+      for (ISimplePacket packet : packets) {
+        network.sendTo(packet, player);
+      }
+    });
   }
 
   /** Creates a JSON object with the given key set to a resource location */

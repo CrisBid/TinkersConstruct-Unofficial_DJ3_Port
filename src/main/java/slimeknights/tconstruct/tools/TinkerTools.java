@@ -21,6 +21,9 @@ import net.neoforged.neoforge.common.crafting.CraftingHelper;
 import net.neoforged.neoforge.common.data.ExistingFileHelper;
 import net.neoforged.neoforge.data.event.GatherDataEvent;
 import net.neoforged.bus.api.SubscribeEvent;
+import net.neoforged.neoforge.capabilities.Capabilities;
+import net.neoforged.neoforge.capabilities.RegisterCapabilitiesEvent;
+import slimeknights.tconstruct.library.tools.capability.BlockItemProviderCapability;
 import net.neoforged.fml.ModList;
 import net.neoforged.fml.event.lifecycle.FMLCommonSetupEvent;
 import net.minecraft.core.registries.BuiltInRegistries;
@@ -182,7 +185,7 @@ public final class TinkerTools extends TinkerModule {
       .build());
 
   /** Loot function type for tool add data */
-  public static final DeferredHolder<LootItemFunctionType<?>, LootItemFunctionType> lootAddToolData = LOOT_FUNCTIONS.register("add_tool_data", () -> new LootItemFunctionType(AddToolDataFunction.SERIALIZER));
+  public static final DeferredHolder<LootItemFunctionType<?>, LootItemFunctionType<AddToolDataFunction>> lootAddToolData = LOOT_FUNCTIONS.register("add_tool_data", () -> new LootItemFunctionType<>(AddToolDataFunction.CODEC));
 
   /*
    * Items
@@ -290,10 +293,6 @@ public final class TinkerTools extends TinkerModule {
   @SubscribeEvent
   void commonSetup(FMLCommonSetupEvent event) {
     EquipmentChangeWatcher.register();
-    ToolCapabilityProvider.register(ToolFluidCapability.Provider::new);
-    ToolCapabilityProvider.register(ToolInventoryCapability.Provider::new);
-    ToolCapabilityProvider.register((stack, tool) -> new ToolEnergyCapability.Provider(tool));
-    ToolCapabilityProvider.register((stack, tool) -> new BlockItemProviderModifierHook.Provider(tool));
     for (ConfigurableAction action : Config.COMMON.toolTweaks) {
       event.enqueueWork(action);
     }
@@ -311,10 +310,21 @@ public final class TinkerTools extends TinkerModule {
     ToolHooks.init();
   }
 
+  /** PORT (DJ3 1.21.1): item capabilities are registered per item in this event, replacing {@code Item#initCapabilities} */
+  @SubscribeEvent
+  void registerCapabilities(RegisterCapabilitiesEvent event) {
+    ToolCapabilityProvider.register(ToolFluidCapability.Provider.INSTANCE, Capabilities.FluidHandler.ITEM);
+    ToolCapabilityProvider.register(ToolInventoryCapability.Provider.INSTANCE, Capabilities.ItemHandler.ITEM);
+    ToolCapabilityProvider.register(ToolEnergyCapability.Provider.INSTANCE, Capabilities.EnergyStorage.ITEM);
+    ToolCapabilityProvider.register(BlockItemProviderModifierHook.Provider.INSTANCE, BlockItemProviderCapability.CAPABILITY);
+    ToolCapabilityProvider.registerCapabilities(event);
+  }
+
   @SubscribeEvent
   void registerRecipeSerializers(RegisterEvent event) {
+    // PORT: custom item predicates are registered item sub predicate types in 1.21
+    event.register(Registries.ITEM_SUB_PREDICATE_TYPE, ToolStackItemPredicate.ID, () -> ToolStackItemPredicate.TYPE);
     if (event.getRegistryKey() == Registries.RECIPE_SERIALIZER) {
-      ItemPredicate.register(ToolStackItemPredicate.ID, ToolStackItemPredicate::deserialize);
 
       // register tool stats that are not defined directly in the class; safer than static init registration
       ToolStats.register(OverslimeModule.OVERSLIME_STAT);

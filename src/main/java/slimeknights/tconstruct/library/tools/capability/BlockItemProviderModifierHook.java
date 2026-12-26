@@ -4,8 +4,7 @@ import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.item.BlockItem;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
-import net.minecraftforge.common.capabilities.Capability;
-import net.minecraftforge.common.util.LazyOptional;
+import net.neoforged.neoforge.capabilities.ItemCapability;
 import slimeknights.mantle.data.loadable.Loadables;
 import slimeknights.tconstruct.TConstruct;
 import slimeknights.tconstruct.library.modifiers.ModifierEntry;
@@ -70,15 +69,17 @@ public interface BlockItemProviderModifierHook {
         }
     }
 
-    class Provider implements ToolCapabilityProvider.IToolCapabilityProvider {
-        private final LazyOptional<BlockItemProviderCapability> lazy;
-        public Provider(Supplier<? extends IToolStackView> tool) {
-            lazy = LazyOptional.of(() -> new CapabilityImpl(tool.get()));
-        }
+    enum Provider implements ToolCapabilityProvider.IToolCapabilityProvider {
+        INSTANCE;
 
+        @SuppressWarnings("unchecked")
+        @Nullable
         @Override
-        public <T> LazyOptional<T> getCapability(IToolStackView tool, Capability<T> cap) {
-            return BlockItemProviderCapability.CAPABILITY.orEmpty(cap, lazy);
+        public <T> T getCapability(ItemStack stack, IToolStackView tool, ItemCapability<T,Void> cap) {
+            if (cap == BlockItemProviderCapability.CAPABILITY) {
+                return (T) new CapabilityImpl(tool);
+            }
+            return null;
         }
     }
 }

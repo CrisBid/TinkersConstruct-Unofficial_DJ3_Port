@@ -1,5 +1,10 @@
 package slimeknights.tconstruct.library.modifiers.hook.mining;
 
+import java.util.LinkedHashMap;
+import it.unimi.dsi.fastutil.objects.Object2IntMap;
+import net.minecraft.world.item.enchantment.ItemEnchantments;
+import net.minecraft.core.component.DataComponents;
+import net.minecraft.core.Holder;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.nbt.ListTag;
 import net.minecraft.world.entity.EquipmentSlot;
@@ -41,7 +46,7 @@ public interface HarvestEnchantmentsModifierHook {
    * @see EnchantmentModifierHook#addEnchantment(Map, Enchantment, int)
    * @see EnchantmentModifierHook.SingleHarvestEnchantment
    */
-  void updateHarvestEnchantments(IToolStackView tool, ModifierEntry modifier, ToolHarvestContext context, EquipmentContext equipment, EquipmentSlot slot, Map<Enchantment,Integer> map);
+  void updateHarvestEnchantments(IToolStackView tool, ModifierEntry modifier, ToolHarvestContext context, EquipmentContext equipment, EquipmentSlot slot, Map<Holder<Enchantment>,Integer> map);
 
 
   /* Helpers */
@@ -58,14 +63,14 @@ public interface HarvestEnchantmentsModifierHook {
    * @return  Old tag if enchants were applied
    */
   @Nullable
-  static ListTag updateHarvestEnchantments(IToolStackView tool, ItemStack stack, ToolHarvestContext context) {
+  static ItemEnchantments updateHarvestEnchantments(IToolStackView tool, ItemStack stack, ToolHarvestContext context) {
     Player player = context.getPlayer();
     if (player == null || !player.isCreative()) {
       // assuming we have a modifiable tool, we iterate all tools other than the main hand (since the main hand is in charge of harvesting the blocks)
       EquipmentContext equipmentContext = EquipmentContext.withTool(context.getLiving(), tool, EquipmentSlot.MAINHAND);
       // lazily parse the enchantment map, wait until someone has a hook
-      ListTag originalEnchants = null;
-      Map<Enchantment,Integer> enchantments = null;
+      ItemEnchantments originalEnchants = null;
+      Map<Holder<Enchantment>,Integer> enchantments = null;
       // run on all slots except main hand, to prevent double applying luck
       // TODO 1.21: take advantage of the enchantment slot filter to avoid that instead; not like armor can be in the main hand when this runs
       for (EquipmentSlot slot : APPLICABLE_SLOTS) {
@@ -79,8 +84,12 @@ public interface HarvestEnchantmentsModifierHook {
             if (hook != null) {
               // if we have not yet parsed the enchantments, time to do so
               if (enchantments == null) {
-                originalEnchants = stack.getEnchantmentTags();
-                enchantments = EnchantmentHelper.deserializeEnchantments(originalEnchants);
+                // PORT: enchantments are the ENCHANTMENTS component in 1.21
+                originalEnchants = stack.getTagEnchantments();
+                enchantments = new LinkedHashMap<>();
+                for (Object2IntMap.Entry<Holder<Enchantment>> enchant : originalEnchants.entrySet()) {
+                  enchantments.put(enchant.getKey(), enchant.getIntValue());
+                }
               }
               hook.updateHarvestEnchantments(armor, entry, context, equipmentContext, slot, enchantments);
             }
@@ -91,7 +100,9 @@ public interface HarvestEnchantmentsModifierHook {
       if (enchantments != null) {
         // we allow 0 values for enchantments in the hook
         enchantments.values().removeIf(EnchantmentModifierHook.VALUE_REMOVER);
-        EnchantmentHelper.setEnchantments(enchantments, stack);
+        ItemEnchantments.Mutable mutable = new ItemEnchantments.Mutable(ItemEnchantments.EMPTY);
+        enchantments.forEach(mutable::set);
+        stack.set(DataComponents.ENCHANTMENTS, mutable.toImmutable());
         return originalEnchants;
       }
     }
@@ -101,24 +112,17 @@ public interface HarvestEnchantmentsModifierHook {
   /**
    * Restores the original enchants to the given stack
    * @param stack        Stack to clear enchants
-   * @param originalTag  Original list of enchantments. If empty, will remove the tag
+   * @param original     Original enchantments component
    */
-  static void restoreEnchantments(ItemStack stack, ListTag originalTag) {
-    CompoundTag nbt = TinkerItemData.getTag(stack);
-    if (nbt != null) {
-      if (originalTag.isEmpty()) {
-        nbt.remove(TAG_ENCHANTMENTS);
-      } else {
-        nbt.put(TAG_ENCHANTMENTS, originalTag);
-      }
-    }
+  static void restoreEnchantments(ItemStack stack, ItemEnchantments original) {
+    stack.set(DataComponents.ENCHANTMENTS, original);
   }
 
 
   /** Merger that runs all submodules */
   record AllMerger(Collection<HarvestEnchantmentsModifierHook> modules) implements HarvestEnchantmentsModifierHook {
     @Override
-    public void updateHarvestEnchantments(IToolStackView tool, ModifierEntry modifier, ToolHarvestContext context, EquipmentContext equipment, EquipmentSlot slot, Map<Enchantment,Integer> map) {
+    public void updateHarvestEnchantments(IToolStackView tool, ModifierEntry modifier, ToolHarvestContext context, EquipmentContext equipment, EquipmentSlot slot, Map<Holder<Enchantment>,Integer> map) {
       for (HarvestEnchantmentsModifierHook module : modules) {
         module.updateHarvestEnchantments(tool, modifier, context, equipment, slot, map);
       }

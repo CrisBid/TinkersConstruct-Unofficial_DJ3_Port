@@ -1,5 +1,6 @@
 package slimeknights.tconstruct.library.json.math;
 
+import net.minecraft.network.RegistryFriendlyByteBuf;
 import com.google.gson.JsonPrimitive;
 import it.unimi.dsi.fastutil.floats.FloatStack;
 import net.minecraft.network.FriendlyByteBuf;
@@ -17,7 +18,7 @@ record PushConstantOperation(float value) implements StackOperation {
   }
 
   @Override
-  public void toNetwork(FriendlyByteBuf buffer) {
+  public void toNetwork(RegistryFriendlyByteBuf buffer) {
     buffer.writeVarInt(PostFixOperator.VALUE_INDEX);
     buffer.writeFloat(value);
   }

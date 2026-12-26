@@ -16,7 +16,7 @@ import net.minecraft.world.item.Items;
 import net.minecraft.world.item.crafting.Ingredient;
 import net.minecraft.world.level.material.Fluid;
 import net.neoforged.neoforge.common.Tags;
-import net.minecraftforge.common.crafting.ConditionalRecipe;
+import slimeknights.tconstruct.library.data.recipe.ConditionalRecipe;
 import net.neoforged.neoforge.common.crafting.DifferenceIngredient;
 import net.neoforged.neoforge.common.crafting.IntersectionIngredient;
 import net.neoforged.neoforge.common.conditions.ICondition;
@@ -25,8 +25,8 @@ import net.neoforged.neoforge.common.conditions.TrueCondition;
 import org.jetbrains.annotations.ApiStatus.Internal;
 import slimeknights.mantle.recipe.condition.TagCombinationCondition;
 import slimeknights.mantle.recipe.condition.TagFilledCondition;
-import slimeknights.mantle.recipe.data.ConsumerWrapperBuilder;
-import slimeknights.mantle.recipe.data.ItemNameIngredient;
+import slimeknights.tconstruct.library.data.recipe.ConsumerWrapperBuilder;
+import slimeknights.tconstruct.library.recipe.ingredient.ItemNameIngredient;
 import slimeknights.mantle.recipe.helper.FluidOutput;
 import slimeknights.mantle.recipe.helper.ItemOutput;
 import slimeknights.tconstruct.library.recipe.ingredient.FluidIngredient;
@@ -319,7 +319,7 @@ public class SmelteryRecipeBuilder {
               .save(wrapped, location);
     } else {
       // multiple options, will need a conditonal recipe
-      ConditionalRecipe.Builder builder = ConditionalRecipe.builder();
+      ConditionalRecipe builder = ConditionalRecipe.builder();
       boolean alwaysPresent = false;
       for (IByproduct byproduct : oreByproducts) {
         // found an always present byproduct? no need to tag and we are done

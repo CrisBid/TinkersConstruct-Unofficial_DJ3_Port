@@ -1,12 +1,13 @@
 package slimeknights.tconstruct.tools.network;
 
+import net.minecraft.network.RegistryFriendlyByteBuf;
 import lombok.RequiredArgsConstructor;
 import net.minecraft.network.FriendlyByteBuf;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.entity.EquipmentSlot;
-import net.minecraftforge.network.NetworkEvent.Context;
+import slimeknights.tconstruct.common.network.IThreadsafePacket.Context;
 import slimeknights.mantle.client.TooltipKey;
-import slimeknights.mantle.network.packet.IThreadsafePacket;
+import slimeknights.tconstruct.common.network.IThreadsafePacket;
 import slimeknights.tconstruct.shared.TinkerEffects;
 import slimeknights.tconstruct.tools.logic.DoubleJumpHandler;
 import slimeknights.tconstruct.tools.logic.InteractionHandler;
@@ -62,7 +63,7 @@ public enum TinkerControlPacket implements IThreadsafePacket {
   }
 
   @Override
-  public void encode(FriendlyByteBuf packetBuffer) {
+  public void encode(RegistryFriendlyByteBuf packetBuffer) {
     packetBuffer.writeEnum(this);
   }
 

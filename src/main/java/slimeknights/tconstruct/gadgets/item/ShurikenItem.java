@@ -1,5 +1,6 @@
 package slimeknights.tconstruct.gadgets.item;
 
+import net.minecraft.world.item.Item;
 import net.minecraft.network.chat.Component;
 import net.minecraft.sounds.SoundSource;
 import net.minecraft.stats.Stats;
@@ -49,8 +50,10 @@ public class ShurikenItem extends SnowballItem {
   }
 
   @Override
-  public void appendHoverText(ItemStack stack, @Nullable Level level, List<Component> tooltip, TooltipFlag flag) {
+  public void appendHoverText(ItemStack stack, Item.TooltipContext tooltipContext, List<Component> tooltip, TooltipFlag flag) {
+    // PORT: 1.21 passes a tooltip context instead of the level
+    Level level = tooltipContext.level();
     TranslationHelper.addOptionalTooltip(stack, tooltip);
-    super.appendHoverText(stack, level, tooltip, flag);
+    super.appendHoverText(stack, tooltipContext, tooltip, flag);
   }
 }

@@ -29,7 +29,7 @@ public class GeneratorPartTextureJsonGenerator extends GenericDataProvider {
   /** GSON adapter for material info deserializing */
   public static final Gson GSON = (new GsonBuilder())
     .registerTypeAdapter(ResourceLocation.class, new ResourceLocation.Serializer())
-    .registerTypeAdapter(MaterialStatsId.class, new ResourceLocationSerializer<>(MaterialStatsId::new, TConstruct.MOD_ID))
+    .registerTypeAdapter(MaterialStatsId.class, MaterialStatsId.GSON_ADAPTER)
     .setPrettyPrinting()
     .disableHtmlEscaping()
     .create();
@@ -43,7 +43,7 @@ public class GeneratorPartTextureJsonGenerator extends GenericDataProvider {
   }
 
   public GeneratorPartTextureJsonGenerator(PackOutput packOutput, String modId, AbstractPartSpriteProvider spriteProvider, StatOverride overrides) {
-    super(packOutput, Target.RESOURCE_PACK, "tinkering", GSON);
+    super(packOutput, Target.RESOURCE_PACK, "tinkering");
     this.modId = modId;
     this.spriteProvider = spriteProvider;
     this.overrides = overrides;

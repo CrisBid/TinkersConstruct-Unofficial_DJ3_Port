@@ -8,7 +8,8 @@ import net.minecraft.world.entity.projectile.Projectile;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
 import net.neoforged.neoforge.common.NeoForge;
-import net.minecraftforge.event.entity.living.LootingLevelEvent;
+import net.minecraft.world.item.enchantment.Enchantments;
+import net.neoforged.neoforge.event.enchanting.EnchantedEntityLootEvent;
 import net.neoforged.neoforge.event.entity.player.PlayerEvent.PlayerLoggedOutEvent;
 import net.neoforged.bus.api.EventPriority;
 import slimeknights.tconstruct.common.TinkerDamageTypes;
@@ -69,7 +70,11 @@ public class ModifierLootingHandler {
   }
 
   /** Applies the looting bonus for modifiers */
-  private static void onLooting(LootingLevelEvent event) {
+  private static void onLooting(EnchantedEntityLootEvent event) {
+    // PORT: 1.21 removed LootingLevelEvent, looting is now an enchantment queried by loot functions with this event
+    if (!event.getEnchantment().is(Enchantments.LOOTING)) {
+      return;
+    }
     // must be an attacker with our tool
     DamageSource damageSource = event.getDamageSource();
     if (damageSource == null) {
@@ -79,7 +84,7 @@ public class ModifierLootingHandler {
 
     // bleeding kills use the level of the effect for looting
     if (damageSource.is(TinkerDamageTypes.BLEEDING)) {
-      event.setLootingLevel(Math.max(0, TinkerEffect.getAmplifier(target, TinkerEffects.bleeding.get())));
+      event.setEnchantmentLevel(Math.max(0, TinkerEffect.getAmplifier(target, TinkerEffects.bleeding)));
       return;
     }
 
@@ -87,7 +92,7 @@ public class ModifierLootingHandler {
     Entity source = damageSource.getEntity();
     if (source instanceof LivingEntity holder) {
       Entity direct = damageSource.getDirectEntity();
-      int level = event.getLootingLevel();
+      int level = event.getEnchantmentLevel();
 
       // determine who is in charge of the looting
       LootingContext context;
@@ -99,7 +104,7 @@ public class ModifierLootingHandler {
         // no modifiers means its not a projectile we fired, so just defer to dumb vanilla behavior of whatever looting
         // since we don't set the enchantment on our tools, our looting modifiers won't set anything here anyways
         if (!modifiers.isEmpty()) {
-          ModDataNBT persistentData = direct.getCapability(PersistentDataCapability.CAPABILITY).orElseGet(ModDataNBT::new);
+          ModDataNBT persistentData = PersistentDataCapability.get(direct).orElseGet(ModDataNBT::new);
           level = LootingModifierHook.getLooting(new DummyToolStack(Items.AIR, modifiers, persistentData), context, 0);
         }
       } else {
@@ -120,7 +125,7 @@ public class ModifierLootingHandler {
       // boost looting with armor regardless, hopefully you did not switch your pants mid arrow firing
       level = ArmorLootingModifierHook.getLooting(tool, context, level);
       // we allow the hook to return negatives to cancel out looting, so ensure its at least 0
-      event.setLootingLevel(Math.max(level, 0));
+      event.setEnchantmentLevel(Math.max(level, 0));
     }
   }
 

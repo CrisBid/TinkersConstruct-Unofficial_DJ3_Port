@@ -1,5 +1,7 @@
 package slimeknights.tconstruct.library.tools.part.block;
 
+import slimeknights.tconstruct.library.utils.IDynamicRarity;
+import net.minecraft.world.item.Item;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.network.chat.Component;
 import net.minecraft.world.item.BlockItem;
@@ -19,7 +21,7 @@ import java.util.List;
 
 import slimeknights.tconstruct.library.utils.TinkerItemData;
 /** Implementation of {@link MaterialItem} on a {@link BlockItem}. */
-public class MaterialBlockItem extends BlockItem implements IMaterialItem {
+public class MaterialBlockItem extends BlockItem implements IDynamicRarity, IMaterialItem {
   public MaterialBlockItem(Block block, Properties properties) {
     super(block, properties);
   }
@@ -45,9 +47,11 @@ public class MaterialBlockItem extends BlockItem implements IMaterialItem {
   }
 
   @Override
-  public void appendHoverText(ItemStack stack, @Nullable Level level, List<Component> tooltip, TooltipFlag flag) {
+  public void appendHoverText(ItemStack stack, Item.TooltipContext tooltipContext, List<Component> tooltip, TooltipFlag flag) {
+    // PORT: 1.21 passes a tooltip context instead of the level
+    Level level = tooltipContext.level();
     MaterialItem.appendHoverText(this, stack, tooltip, flag);
-    super.appendHoverText(stack, level, tooltip, flag);
+    super.appendHoverText(stack, tooltipContext, tooltip, flag);
   }
 
   @Nullable
@@ -57,7 +61,11 @@ public class MaterialBlockItem extends BlockItem implements IMaterialItem {
   }
 
   @Override
-  public void verifyTagAfterLoad(CompoundTag tag) {
-    MaterialItem.verifyTag(tag);
+  public void verifyComponentsAfterLoad(ItemStack stack) {
+    // PORT: verifyTagAfterLoad(CompoundTag) became verifyComponentsAfterLoad(ItemStack)
+    CompoundTag tag = TinkerItemData.getTag(stack);
+    if (tag != null) {
+      MaterialItem.verifyTag(tag);
+    }
   }
 }

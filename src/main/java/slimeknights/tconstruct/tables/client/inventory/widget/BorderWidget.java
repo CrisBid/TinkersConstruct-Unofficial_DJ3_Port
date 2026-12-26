@@ -1,9 +1,9 @@
 package slimeknights.tconstruct.tables.client.inventory.widget;
 
 import net.minecraft.client.gui.GuiGraphics;
-import slimeknights.mantle.client.screen.ElementScreen;
+import slimeknights.tconstruct.library.client.screen.ElementScreen;
 import slimeknights.mantle.client.screen.ModuleScreen;
-import slimeknights.mantle.client.screen.ScalableElementScreen;
+import slimeknights.tconstruct.library.client.screen.ScalableElementScreen;
 import slimeknights.mantle.client.screen.widget.Widget;
 import slimeknights.tconstruct.tables.client.inventory.module.GenericScreen;
 

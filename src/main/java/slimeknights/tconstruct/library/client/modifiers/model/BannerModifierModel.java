@@ -46,8 +46,13 @@ public record BannerModifierModel(@Nullable ResourceLocation smallPrefix, @Nulla
   public void validate(Function<Material, TextureAtlasSprite> spriteGetter) {
     // since these are dynamically loaded, condition based on the config option
     if (Config.CLIENT.logMissingModifierTextures.get()) {
-      for (ResourceKey<BannerPattern> key : Sheets.SHIELD_MATERIALS.keySet()) {
-        String suffix = MaterialRenderInfo.getSuffix(key.location());
+      // PORT (DJ3 1.21.1): banner patterns are a datapack registry, so only validate when a level is loaded
+      net.minecraft.client.multiplayer.ClientLevel level = net.minecraft.client.Minecraft.getInstance().level;
+      if (level == null) {
+        return;
+      }
+      for (BannerPattern bannerPattern : level.registryAccess().registryOrThrow(net.minecraft.core.registries.Registries.BANNER_PATTERN)) {
+        String suffix = MaterialRenderInfo.getSuffix(bannerPattern.assetId());
         if (smallPrefix != null) {
           spriteGetter.apply(ModifierModel.blockAtlas(smallPrefix.withSuffix(suffix)));
         }
@@ -77,18 +82,18 @@ public record BannerModifierModel(@Nullable ResourceLocation smallPrefix, @Nulla
           // patterns are stored as short strings for some reason, for consistency we also store as hashes
           // map that back to the pattern
           CompoundTag tag = list.getCompound(i);
-          Holder<BannerPattern> pattern = BannerPattern.byHash(tag.getString(BannerModule.KEY_PATTERN));
+          Holder<BannerPattern> pattern = getPattern(tag.getString(BannerModule.KEY_PATTERN));
           int color = tag.getInt(BannerModule.KEY_COLOR);
           if (pattern != null) {
             // why must holders be such a pain?
-            // TODO 1.21: will need to switch from using the ID to using the asset root for the texture
-            pattern.unwrapKey().ifPresent(id -> {
-              TextureAtlasSprite sprite = spriteGetter.apply(ModifierModel.blockAtlas(prefix.withSuffix(MaterialRenderInfo.getSuffix(id.location()))));
+            // PORT (DJ3 1.21.1): textures are keyed by the pattern asset ID
+            {
+              TextureAtlasSprite sprite = spriteGetter.apply(ModifierModel.blockAtlas(prefix.withSuffix(MaterialRenderInfo.getSuffix(pattern.value().assetId()))));
               // skip if sprite is missing - deals with modded patterns that we haven't made textures for
               if (!MissingTextureAtlasSprite.getLocation().equals(sprite.contents().name())) {
                 quads.add(MantleItemLayerModel.getQuadForGui(color, -1, sprite, transforms, 0));
               }
-            });
+            }
           }
         }
         if (!quads.isEmpty()) {
@@ -96,5 +101,16 @@ public record BannerModifierModel(@Nullable ResourceLocation smallPrefix, @Nulla
         }
       }
     }
+  }
+
+  /** PORT (DJ3 1.21.1): banner patterns are stored by registry ID, look them up in the client level's registry */
+  @Nullable
+  private static Holder<BannerPattern> getPattern(String id) {
+    net.minecraft.client.multiplayer.ClientLevel level = net.minecraft.client.Minecraft.getInstance().level;
+    ResourceLocation location = ResourceLocation.tryParse(id);
+    if (level == null || location == null) {
+      return null;
+    }
+    return level.registryAccess().registryOrThrow(net.minecraft.core.registries.Registries.BANNER_PATTERN).getHolder(location).orElse(null);
   }
 }

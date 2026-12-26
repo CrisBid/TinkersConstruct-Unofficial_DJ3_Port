@@ -62,7 +62,7 @@ public record TankInteractionModule(@Nullable InteractionSource source) implemen
       return InteractionResult.PASS;
     }
     Direction face = context.getClickedFace();
-    IFluidHandler cap = LogicHelper.orElseNull(te.getCapability(Capabilities.FLUID_HANDLER, face));
+    IFluidHandler cap = te.getCapability(Capabilities.FLUID_HANDLER, face).orElse(null);
     if (cap == null) {
       return InteractionResult.PASS;
     }

@@ -1,7 +1,6 @@
 package slimeknights.tconstruct.library.tools.stat;
 
 import com.google.gson.JsonSyntaxException;
-import net.minecraft.network.FriendlyByteBuf;
 import net.minecraft.resources.ResourceLocation;
 import slimeknights.mantle.data.loadable.ErrorFactory;
 import slimeknights.mantle.data.loadable.primitive.StringLoadable;
@@ -204,20 +203,5 @@ public class ToolStats {
    */
   public static boolean supportsConditional(INumericToolStat<?> toolStat) {
     return CONDITIONAL.contains(toolStat);
-  }
-
-
-  /* Deprecated */
-
-  /** @deprecated use {@link #LOADER} with {@link slimeknights.mantle.data.loadable.Loadable#decode(FriendlyByteBuf)} */
-  @Deprecated(forRemoval = true)
-  public static IToolStat<?> fromNetwork(FriendlyByteBuf buffer) {
-    return LOADER.decode(buffer);
-  }
-
-  /** @deprecated use {@link #NUMERIC_LOADER} with {@link slimeknights.mantle.data.loadable.Loadable#decode(FriendlyByteBuf)} */
-  @Deprecated(forRemoval = true)
-  public static INumericToolStat<?> numericFromNetwork(FriendlyByteBuf buffer) {
-    return NUMERIC_LOADER.decode(buffer);
   }
 }

@@ -29,12 +29,37 @@ public abstract class TinkerToolEvent extends Event {
     this.tool = ToolStack.from(stack);
   }
 
+  /** PORT (DJ3 1.21.1): NeoForge removed event results, so the events with a result keep their own */
+  public enum Result { ALLOW, DEFAULT, DENY }
+
+  /** Base for the events that carry a result */
+  public abstract static class WithResult extends TinkerToolEvent {
+    private Result result = Result.DEFAULT;
+
+    public WithResult(ItemStack stack, IToolStackView tool) {
+      super(stack, tool);
+    }
+
+    public Result getResult() {
+      return result;
+    }
+
+    public void setResult(Result result) {
+      this.result = result;
+    }
+
+    /** Fires this event and posts the result */
+    public Result fire() {
+      NeoForge.EVENT_BUS.post(this);
+      return this.getResult();
+    }
+  }
+
   /**
    * Event fired when a kama tries to harvest a crop. Set result to {@link Result#ALLOW} if you handled the harvest yourself. Set the result to {@link Result#DENY} if the block cannot be harvested.
    */
-  @HasResult
   @Getter
-  public static class ToolHarvestEvent extends TinkerToolEvent {
+  public static class ToolHarvestEvent extends WithResult {
     /** Item context, note this is the original context, so some information (such as position) may not be accurate */
     private final UseOnContext context;
     private final ServerLevel world;
@@ -74,19 +99,13 @@ public abstract class TinkerToolEvent extends Event {
       return context.getPlayer();
     }
 
-    /** Fires this event and posts the result */
-    public Result fire() {
-      NeoForge.EVENT_BUS.post(this);
-      return this.getResult();
-    }
   }
 
   /**
    * Event fired when a kama or scythe tries to shear an entity
    */
-  @HasResult
   @Getter
-  public static class ToolShearEvent extends TinkerToolEvent {
+  public static class ToolShearEvent extends WithResult {
     private final Level world;
     private final Player player;
     private final Entity target;
@@ -99,10 +118,5 @@ public abstract class TinkerToolEvent extends Event {
       this.fortune = fortune;
     }
 
-    /** Fires this event and posts the result */
-    public Result fire() {
-      NeoForge.EVENT_BUS.post(this);
-      return this.getResult();
-    }
   }
 }

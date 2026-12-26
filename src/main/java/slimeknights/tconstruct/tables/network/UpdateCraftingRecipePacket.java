@@ -1,11 +1,12 @@
 package slimeknights.tconstruct.tables.network;
 
+import net.minecraft.network.RegistryFriendlyByteBuf;
 import net.minecraft.core.BlockPos;
 import net.minecraft.network.FriendlyByteBuf;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.world.item.crafting.CraftingRecipe;
 import net.minecraft.world.level.Level;
-import net.minecraftforge.network.NetworkEvent.Context;
+import slimeknights.tconstruct.common.network.IThreadsafePacket.Context;
 import slimeknights.mantle.network.BlockEntityPacket;
 import slimeknights.tconstruct.library.recipe.RecipeHelper;
 import slimeknights.tconstruct.TConstruct;
@@ -23,13 +24,13 @@ public class UpdateCraftingRecipePacket implements BlockEntityPacket<CraftingSta
     this.recipe = recipe.getId();
   }
 
-  public UpdateCraftingRecipePacket(FriendlyByteBuf buffer) {
+  public UpdateCraftingRecipePacket(RegistryFriendlyByteBuf buffer) {
     this.pos = buffer.readBlockPos();
     this.recipe = buffer.readResourceLocation();
   }
 
   @Override
-  public void encode(FriendlyByteBuf buffer) {
+  public void encode(RegistryFriendlyByteBuf buffer) {
     buffer.writeBlockPos(pos);
     buffer.writeResourceLocation(recipe);
   }

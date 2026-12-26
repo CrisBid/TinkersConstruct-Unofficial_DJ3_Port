@@ -3,7 +3,6 @@ package slimeknights.tconstruct.library.tools.helper;
 import net.minecraft.util.Mth;
 import net.minecraft.world.entity.EquipmentSlot;
 
-import static net.minecraft.world.damagesource.CombatRules.getDamageAfterAbsorb;
 
 /**
  * Utinet.minecraft.world.damagesource.CombatRulesation logic
@@ -63,6 +62,16 @@ public class ArmorUtil {
    */
   public static float getDamageBeforeMagicAbsorb(float damage, float enchantModifiers) {
     return damage / (1f - (Mth.clamp(enchantModifiers, 0f, 20f) / 25f));
+  }
+
+  /**
+   * Vanilla armor absorb formula without the 1.21 armor effectiveness enchantment hook.
+   * PORT (DJ3 1.21.1): {@code CombatRules#getDamageAfterAbsorb} now takes the entity and damage source to apply breach, which this inverse math cannot account for.
+   */
+  private static float getDamageAfterAbsorb(float damage, float armor, float toughness) {
+    float toughnessFactor = 2.0F + toughness / 4.0F;
+    float effectiveArmor = Mth.clamp(armor - damage / toughnessFactor, armor * 0.2F, 20.0F);
+    return damage * (1.0F - effectiveArmor / 25.0F);
   }
 
   /** Same as {@link #getDamageForEvent(float, float, float, float, float, float)} but sets the cap to 20f */

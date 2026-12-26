@@ -103,6 +103,8 @@ public abstract class TinkerModule {
     DATA_COMPONENTS.register(bus);
     slimeknights.tconstruct.library.utils.TinkerItemData.REGISTER.register(bus);
     slimeknights.tconstruct.library.recipe.ingredient.TinkerIngredients.register(bus);
+    slimeknights.tconstruct.library.tools.capability.TinkerAttachments.register(bus);
+    slimeknights.tconstruct.library.tools.definition.ModifiableArmorMaterial.REGISTER.register(bus);
     // gameplay instance
     BLOCK_ENTITIES.register(bus);
     ENTITIES.register(bus);

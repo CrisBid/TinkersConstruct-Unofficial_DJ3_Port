@@ -1,5 +1,6 @@
 package slimeknights.tconstruct.library.data.tinkering;
 
+import slimeknights.tconstruct.library.json.ConditionHelper;
 import com.google.gson.JsonArray;
 import com.google.gson.JsonObject;
 import net.minecraft.data.CachedOutput;
@@ -28,7 +29,7 @@ public abstract class AbstractMobEquipmentProvider extends GenericDataProvider {
   private final String modId;
 
   public AbstractMobEquipmentProvider(PackOutput output, String modId) {
-    super(output, Target.DATA_PACK, MobEquipmentManager.FOLDER, JsonHelper.DEFAULT_GSON);
+    super(output, Target.DATA_PACK, MobEquipmentManager.FOLDER);
     this.modId = modId;
   }
 
@@ -116,7 +117,7 @@ public abstract class AbstractMobEquipmentProvider extends GenericDataProvider {
       json.add("equip", MobEquipment.LIST_LOADABLE.serialize(equipment.build()));
       // serialize conditions
       if (conditions.length > 0) {
-        json.add("conditions", CraftingHelper.serialize(conditions));
+        json.add("conditions", ConditionHelper.serialize(conditions));
       }
       return json;
     }

@@ -1,12 +1,12 @@
 package slimeknights.tconstruct.library.data.recipe;
 
+import slimeknights.tconstruct.library.json.ConditionHelper;
 import slimeknights.tconstruct.library.recipe.ingredient.FluidIngredient;
 import net.minecraft.data.recipes.RecipeOutput;
 import net.minecraft.tags.TagKey;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.crafting.Ingredient;
 import net.minecraft.world.level.material.Fluid;
-import net.minecraftforge.common.crafting.conditions.OrCondition;
 import slimeknights.mantle.recipe.data.IRecipeHelper;
 import slimeknights.mantle.recipe.helper.ItemOutput;
 import slimeknights.mantle.registration.object.FluidObject;
@@ -67,16 +67,16 @@ public interface IMaterialRecipeHelper extends IRecipeHelper {
    * @param name      Material name
    */
   default void metalMaterialRecipe(RecipeOutput consumer, MaterialVariantId material, String folder, String name, boolean optional) {
-    RecipeOutput wrapped = optional ? withCondition(consumer, tagCondition("ingots/" + name)) : consumer;
+    RecipeOutput wrapped = optional ? consumer.withConditions(tagCondition("ingots/" + name)) : consumer;
     String matName = material.getLocation('/').getPath();
     // ingot
     TagKey<Item> ingotTag = getItemTag(COMMON, "ingots/" + name);
     materialRecipe(wrapped, material, Ingredient.of(ingotTag), 1, 1, folder + matName + "/ingot");
     // nugget
-    wrapped = optional ? withCondition(consumer, tagCondition("nuggets/" + name)) : consumer;
+    wrapped = optional ? consumer.withConditions(tagCondition("nuggets/" + name)) : consumer;
     materialRecipe(wrapped, material, Ingredient.of(getItemTag(COMMON, "nuggets/" + name)), 1, 9, folder + matName + "/nugget");
     // block
-    wrapped = optional ? withCondition(consumer, tagCondition("storage_blocks/" + name)) : consumer;
+    wrapped = optional ? consumer.withConditions(tagCondition("storage_blocks/" + name)) : consumer;
     materialRecipe(wrapped, material, Ingredient.of(getItemTag(COMMON, "storage_blocks/" + name)), 9, 1, ItemOutput.fromTag(ingotTag), folder + matName + "/block");
   }
 
@@ -108,12 +108,12 @@ public interface IMaterialRecipeHelper extends IRecipeHelper {
 
   /** Adds recipes to melt and cast a compat material of ingot size with a second tag allowed to make the material exist */
   default void compatMeltingCasting(RecipeOutput consumer, MaterialId material, FluidObject<?> fluid, String altTag, String folder) {
-    materialMeltingCasting(withCondition(consumer, new OrCondition(tagCondition("ingots/" + material.getPath()), tagCondition("ingots/" + altTag))), material, fluid, folder);
+    materialMeltingCasting(consumer.withConditions(ConditionHelper.or(tagCondition("ingots/" + material.getPath()), tagCondition("ingots/" + altTag))), material, fluid, folder);
   }
 
   /** Adds recipes to melt and cast a material of ingot size */
   default void compatMeltingCasting(RecipeOutput consumer, MaterialId material, FluidObject<?> fluid, String folder) {
-    materialMeltingCasting(withCondition(consumer, tagCondition("ingots/" + material.getPath())), material, fluid, folder);
+    materialMeltingCasting(consumer.withConditions(tagCondition("ingots/" + material.getPath())), material, fluid, folder);
   }
 
   /** Adds recipes to melt and cast a material of ingot size */

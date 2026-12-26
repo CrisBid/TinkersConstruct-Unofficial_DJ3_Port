@@ -52,7 +52,7 @@ public interface EntityVariable extends IHaveLoader {
     if (entity.isInWater() || entity.wasEyeInWater) {
       return 2;
     }
-    if (LivingEntityPredicate.RAINING.matches(entity)) {
+    if (slimeknights.mantle.data.predicate.entity.EntityPredicate.RAINING.matches(entity)) {
       return 1;
     }
     return 0;

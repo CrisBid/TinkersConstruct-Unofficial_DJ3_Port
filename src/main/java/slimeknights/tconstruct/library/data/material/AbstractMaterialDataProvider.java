@@ -1,5 +1,6 @@
 package slimeknights.tconstruct.library.data.material;
 
+import slimeknights.tconstruct.library.json.ConditionHelper;
 import lombok.AccessLevel;
 import lombok.RequiredArgsConstructor;
 import lombok.Setter;
@@ -10,9 +11,7 @@ import net.minecraft.data.PackOutput;
 import net.minecraft.data.PackOutput.Target;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.world.item.Rarity;
-import net.minecraftforge.common.crafting.conditions.AndCondition;
 import net.neoforged.neoforge.common.conditions.ICondition;
-import net.minecraftforge.common.crafting.conditions.OrCondition;
 import slimeknights.mantle.Mantle;
 import slimeknights.mantle.data.GenericDataProvider;
 import slimeknights.mantle.recipe.condition.TagFilledCondition;
@@ -69,7 +68,7 @@ public abstract class AbstractMaterialDataProvider extends GenericDataProvider {
   private boolean addMaterialsRun = false;
 
   public AbstractMaterialDataProvider(PackOutput packOutput) {
-    super(packOutput, Target.DATA_PACK, MaterialManager.FOLDER, MaterialManager.GSON);
+    super(packOutput, Target.DATA_PACK, MaterialManager.FOLDER);
   }
 
   /**
@@ -88,7 +87,7 @@ public abstract class AbstractMaterialDataProvider extends GenericDataProvider {
   @Override
   public CompletableFuture<?> run(CachedOutput cache) {
     ensureAddMaterialsRun();
-    return allOf(allMaterials.entrySet().stream().map(entry -> saveJson(cache, entry.getKey(), entry.getValue().convert())));
+    return allOf(allMaterials.entrySet().stream().map(entry -> saveJson(cache, entry.getKey(), MaterialManager.GSON.toJsonTree(entry.getValue().convert()))));
   }
 
   /**
@@ -162,7 +161,7 @@ public abstract class AbstractMaterialDataProvider extends GenericDataProvider {
   /** @deprecated {@link MaterialBuilder#compat(String...)} */
   @Deprecated
   protected void addCompatMaterial(MaterialId location, int tier, int order, boolean craftable, String... tagNames) {
-    ICondition condition = new OrCondition(Stream.concat(
+    ICondition condition = ConditionHelper.or(Stream.concat(
       Stream.of(ConfigEnabledCondition.FORCE_INTEGRATION_MATERIALS),
       Arrays.stream(tagNames).map(AbstractMaterialDataProvider::tagExistsCondition)
     ).toArray(ICondition[]::new));
@@ -184,13 +183,13 @@ public abstract class AbstractMaterialDataProvider extends GenericDataProvider {
   /** @deprecated use {@link MaterialBuilder#compatAlloy(ICondition...)} */
   @Deprecated
   protected void addCompatAlloy(MaterialId location, int tier, int order, ICondition... alloyConditions) {
-    ICondition condition = new OrCondition(
+    ICondition condition = ConditionHelper.or(
       // if forced
       ConfigEnabledCondition.FORCE_INTEGRATION_MATERIALS,
       // or we have the matching alloy ingot
       tagExistsCondition("ingots/" + location.getPath()),
       // or we allow ingotless alloys and have all alloy components
-      new AndCondition(Util.prepend(alloyConditions, ConfigEnabledCondition.ALLOW_INGOTLESS_ALLOYS))
+      ConditionHelper.and(Util.prepend(alloyConditions, ConfigEnabledCondition.ALLOW_INGOTLESS_ALLOYS))
     );
     addMaterial(location, tier, order, false, false, condition);
   }
@@ -279,7 +278,7 @@ public abstract class AbstractMaterialDataProvider extends GenericDataProvider {
 
     /** Adds the compat material conditions */
     private MaterialBuilder compat(Stream<ICondition> conditions) {
-      return condition(new OrCondition(Stream.concat(Stream.of(ConfigEnabledCondition.FORCE_INTEGRATION_MATERIALS), conditions).toArray(ICondition[]::new)));
+      return condition(ConditionHelper.or(Stream.concat(Stream.of(ConfigEnabledCondition.FORCE_INTEGRATION_MATERIALS), conditions).toArray(ICondition[]::new)));
     }
 
     /** Adds the compat material conditions */
@@ -304,13 +303,13 @@ public abstract class AbstractMaterialDataProvider extends GenericDataProvider {
 
     /** Adds the compat material condition for the given nested conditions */
     public MaterialBuilder compatAlloy(ICondition... alloyConditions) {
-      return condition(new OrCondition(
+      return condition(ConditionHelper.or(
         // if forced
         ConfigEnabledCondition.FORCE_INTEGRATION_MATERIALS,
         // or we have the matching alloy ingot
         tagExistsCondition("ingots/" + id.getPath()),
         // or we allow ingotless alloys and have all alloy components
-        new AndCondition(Util.prepend(alloyConditions, ConfigEnabledCondition.ALLOW_INGOTLESS_ALLOYS))
+        ConditionHelper.and(Util.prepend(alloyConditions, ConfigEnabledCondition.ALLOW_INGOTLESS_ALLOYS))
       ));
     }
 
@@ -320,7 +319,7 @@ public abstract class AbstractMaterialDataProvider extends GenericDataProvider {
       if (conditions.length == 1) {
         return compatAlloy(conditions[0]);
       }
-      return compatAlloy(new OrCondition(conditions));
+      return compatAlloy(ConditionHelper.or(conditions));
     }
 
 
@@ -346,7 +345,7 @@ public abstract class AbstractMaterialDataProvider extends GenericDataProvider {
       if (conditions.length == 1) {
         combined = conditions[0];
       } else if (conditions.length > 1) {
-        combined = new AndCondition(conditions);
+        combined = ConditionHelper.and(conditions);
       }
       return redirect(new JsonRedirect(id, combined));
     }
@@ -361,7 +360,7 @@ public abstract class AbstractMaterialDataProvider extends GenericDataProvider {
       if (count == 1) {
         condition = conditions.get(0);
       } else if (count > 1) {
-        condition = new AndCondition(conditions.toArray(new ICondition[0]));
+        condition = ConditionHelper.and(conditions.toArray(new ICondition[0]));
       }
       JsonRedirect[] redirects = null;
       if (!this.redirects.isEmpty()) {

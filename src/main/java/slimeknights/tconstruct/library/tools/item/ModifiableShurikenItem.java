@@ -1,5 +1,8 @@
 package slimeknights.tconstruct.library.tools.item;
 
+import slimeknights.tconstruct.library.utils.IDynamicRarity;
+import slimeknights.tconstruct.library.utils.TinkerItemData;
+import net.minecraft.world.item.component.ItemAttributeModifiers;
 import lombok.Getter;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.network.chat.Component;
@@ -17,7 +20,6 @@ import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Rarity;
 import net.minecraft.world.item.TooltipFlag;
 import net.minecraft.world.level.Level;
-import net.neoforged.neoforge.capabilities.ICapabilityProvider;
 import slimeknights.mantle.client.SafeClientAccess;
 import slimeknights.mantle.client.TooltipKey;
 import slimeknights.tconstruct.common.Sounds;
@@ -26,7 +28,6 @@ import slimeknights.tconstruct.library.modifiers.hook.interaction.InventoryTickM
 import slimeknights.tconstruct.library.modifiers.hook.interaction.SlotStackModifierHook;
 import slimeknights.tconstruct.library.modifiers.modules.build.RarityModule;
 import slimeknights.tconstruct.library.tools.IndestructibleItemEntity;
-import slimeknights.tconstruct.library.tools.capability.ToolCapabilityProvider;
 import slimeknights.tconstruct.library.tools.definition.ToolDefinition;
 import slimeknights.tconstruct.library.tools.definition.module.display.ToolNameHook;
 import slimeknights.tconstruct.library.tools.helper.ModifierUtil;
@@ -41,7 +42,7 @@ import javax.annotation.Nullable;
 import java.util.List;
 
 /** Modifiable item that is thrown as a disposable projectile */
-public class ModifiableShurikenItem extends Item implements IModifiableDisplay {
+public class ModifiableShurikenItem extends Item implements IDynamicRarity, IModifiableDisplay {
   /** Tool definition for the given tool */
   @Getter
   private final ToolDefinition toolDefinition;
@@ -80,15 +81,15 @@ public class ModifiableShurikenItem extends Item implements IModifiableDisplay {
 
   /* Loading */
 
-  @Nullable
-  @Override
-  public ICapabilityProvider initCapabilities(ItemStack stack, @Nullable CompoundTag nbt) {
-    return new ToolCapabilityProvider(stack);
-  }
+  // PORT: initCapabilities is gone, tool capabilities are registered in TinkerTools#registerCapabilities
 
   @Override
-  public void verifyTagAfterLoad(CompoundTag nbt) {
-    ToolStack.verifyTag(this, nbt, getToolDefinition());
+  public void verifyComponentsAfterLoad(ItemStack stack) {
+    // PORT: verifyTagAfterLoad(CompoundTag) became verifyComponentsAfterLoad(ItemStack)
+    CompoundTag nbt = TinkerItemData.getTag(stack);
+    if (nbt != null) {
+      ToolStack.verifyTag(this, nbt, getToolDefinition());
+    }
   }
 
   @Override
@@ -108,6 +109,7 @@ public class ModifiableShurikenItem extends Item implements IModifiableDisplay {
 
   @Override
   public Rarity getRarity(ItemStack stack) {
+    // PORT: applied through IDynamicRarity, Item#getRarity(ItemStack) was removed in 1.21
     return RarityModule.getRarity(stack);
   }
 
@@ -152,14 +154,11 @@ public class ModifiableShurikenItem extends Item implements IModifiableDisplay {
   }
 
   @Override
-  public void appendHoverText(ItemStack stack, @Nullable Level level, List<Component> tooltip, TooltipFlag flag) {
-    TooltipUtil.addInformation(this, stack, level, tooltip, SafeClientAccess.getTooltipKey(), flag);
+  public void appendHoverText(ItemStack stack, TooltipContext context, List<Component> tooltip, TooltipFlag flag) {
+    TooltipUtil.addInformation(this, stack, context.level(), tooltip, SafeClientAccess.getTooltipKey(), flag);
   }
 
-  @Override
-  public int getDefaultTooltipHideFlags(ItemStack stack) {
-    return TooltipUtil.getModifierHideFlags(getToolDefinition());
-  }
+  // PORT: tooltip hide flags are gone, attributes are hidden through ItemAttributeModifiers#showInTooltip in getDefaultAttributeModifiers
 
   @Override
   public List<Component> getStatInformation(IToolStackView tool, @Nullable Player player, List<Component> tooltips, TooltipKey key, TooltipFlag tooltipFlag) {

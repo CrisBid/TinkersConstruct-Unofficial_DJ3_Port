@@ -4,7 +4,7 @@ import net.minecraft.nbt.CompoundTag;
 import net.minecraft.world.effect.MobEffectInstance;
 import net.minecraft.world.entity.AreaEffectCloud;
 import net.minecraft.world.item.alchemy.Potion;
-import net.minecraft.world.item.alchemy.PotionUtils;
+import slimeknights.tconstruct.library.utils.FluidNBT;
 import net.neoforged.neoforge.fluids.FluidStack;
 import net.neoforged.neoforge.fluids.capability.IFluidHandler.FluidAction;
 import slimeknights.mantle.data.loadable.primitive.FloatLoadable;
@@ -30,10 +30,9 @@ public record PotionCloudFluidEffect(float scale, TagPredicate predicate) implem
 
   @Override
   public float apply(FluidStack fluid, EffectLevel level, FluidEffectContext.Block context, FluidAction action) {
-    CompoundTag tag = fluid.getTag();
-    if (predicate.test(tag) && context.isOffsetReplaceable()) {
-      Potion potion = PotionUtils.getPotion(fluid.getTag());
-      List<MobEffectInstance> effects = potion.getEffects();
+    // PORT: potions are the POTION_CONTENTS component in 1.21, which also covers custom effects
+    if (predicate.test(FluidNBT.components(fluid)) && context.isOffsetReplaceable()) {
+      List<MobEffectInstance> effects = FluidNBT.potionEffects(fluid);
       if (!effects.isEmpty()) {
         float scale = level.value();
         if (action.execute()) {
@@ -43,7 +42,7 @@ public record PotionCloudFluidEffect(float scale, TagPredicate predicate) implem
           // keep track of how many effects are actually added
           boolean used = false;
           for (MobEffectInstance instance : effects) {
-            if (instance.getEffect().isInstantenous()) {
+            if (instance.getEffect().value().isInstantenous()) {
               // only thing we have to scale on instant effects is the amplifier, though clouds automatically half instant effects for us
               int amplifier = (int)((instance.getAmplifier() + 1) * effectScale * 2) - 1;
               if (amplifier >= 0) {
@@ -58,7 +57,6 @@ public record PotionCloudFluidEffect(float scale, TagPredicate predicate) implem
               }
             }
           }
-          // TODO: custom effects from potion NBT?
           // TODO: custom color from potion NBT?
           if (used) {
             context.getLevel().addFreshEntity(cloud);

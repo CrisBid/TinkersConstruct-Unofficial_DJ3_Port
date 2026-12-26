@@ -89,9 +89,20 @@ public class TConstruct {
 
   /* Instance of this mod, used for grabbing prototype fields */
   public static TConstruct instance;
+  /** PORT (DJ3 1.21.1): mod event bus, replaces {@code TConstruct.modBus()} which NeoForge removed */
+  private static IEventBus modBus;
+
+  /** Gets the mod event bus, available once the mod is constructed */
+  public static IEventBus modBus() {
+    if (modBus == null) {
+      throw new IllegalStateException("Tinkers' Construct mod bus requested before the mod was constructed");
+    }
+    return modBus;
+  }
 
   public TConstruct(IEventBus bus, ModContainer container) {
     instance = this;
+    modBus = bus;
 
     Config.init();
     TinkerItemDisplays.init();
@@ -119,7 +130,7 @@ public class TConstruct {
 
     // init deferred registers
     TinkerModule.initRegisters(bus);
-    TinkerNetwork.setup();
+    TinkerNetwork.setup(bus);
     TinkerTags.init();
     // init client logic
     if (FMLEnvironment.dist == Dist.CLIENT) {

@@ -1,5 +1,6 @@
 package slimeknights.tconstruct.shared.particle;
 
+import slimeknights.tconstruct.library.utils.BufferHelper;
 import com.mojang.brigadier.StringReader;
 import com.mojang.brigadier.exceptions.CommandSyntaxException;
 import com.mojang.brigadier.exceptions.DynamicCommandExceptionType;
@@ -42,7 +43,7 @@ public class FluidParticleData implements ParticleOptions {
 
     @Override
     public FluidParticleData fromNetwork(ParticleType<FluidParticleData> type, FriendlyByteBuf buffer) {
-      return new FluidParticleData(type, FluidStack.readFromPacket(buffer));
+      return new FluidParticleData(type, BufferHelper.readFluid(buffer));
     }
   };
 
@@ -53,7 +54,7 @@ public class FluidParticleData implements ParticleOptions {
 
   @Override
   public void writeToNetwork(FriendlyByteBuf buffer) {
-    fluid.writeToPacket(buffer);
+    BufferHelper.writeFluid(buffer, fluid);
   }
 
   @SuppressWarnings("deprecation")

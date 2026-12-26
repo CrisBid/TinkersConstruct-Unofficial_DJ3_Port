@@ -24,7 +24,9 @@ public class FlexPartCastItem extends FlexItem {
   }
 
   @Override
-  public void appendHoverText(ItemStack stack, @Nullable Level level, List<Component> tooltip, TooltipFlag flag) {
+  public void appendHoverText(ItemStack stack, Item.TooltipContext tooltipContext, List<Component> tooltip, TooltipFlag flag) {
+    // PORT: 1.21 passes a tooltip context instead of the level
+    Level level = tooltipContext.level();
     int cost = MaterialCastingLookup.getItemCost(part.get());
     if (cost > 0) {
       tooltip.add(Component.translatable(PartCastItem.COST_KEY, cost).withStyle(ChatFormatting.GRAY));

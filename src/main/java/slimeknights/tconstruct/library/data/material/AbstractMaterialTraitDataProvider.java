@@ -33,7 +33,7 @@ public abstract class AbstractMaterialTraitDataProvider extends GenericDataProvi
   private final AbstractMaterialDataProvider materials;
 
   public AbstractMaterialTraitDataProvider(PackOutput packOutput, AbstractMaterialDataProvider materials) {
-    super(packOutput, Target.DATA_PACK, MaterialTraitsManager.FOLDER, MaterialTraitsManager.GSON);
+    super(packOutput, Target.DATA_PACK, MaterialTraitsManager.FOLDER);
     this.materials = materials;
   }
 
@@ -54,7 +54,7 @@ public abstract class AbstractMaterialTraitDataProvider extends GenericDataProvi
     }
 
     // generate
-    return allOf(allMaterialTraits.entrySet().stream().map(entry -> saveJson(cache, entry.getKey(), entry.getValue().build())));
+    return allOf(allMaterialTraits.entrySet().stream().map(entry -> saveJson(cache, entry.getKey(), MaterialTraitsManager.GSON.toJsonTree(entry.getValue().build()))));
   }
 
 

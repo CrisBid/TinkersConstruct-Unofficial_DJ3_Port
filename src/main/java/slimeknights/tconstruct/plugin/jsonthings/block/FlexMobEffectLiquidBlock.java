@@ -26,7 +26,7 @@ public class FlexMobEffectLiquidBlock extends FlexLiquidBlock {
   public void entityInside(BlockState state, Level level, BlockPos pos, Entity entity) {
     if (entity.getFluidTypeHeight(getFluid().getFluidType()) > 0 && entity instanceof LivingEntity living) {
       MobEffectInstance effect = this.effect.get();
-      effect.setCurativeItems(new ArrayList<>());
+      effect.getCures().clear();
       living.addEffect(effect);
     }
   }

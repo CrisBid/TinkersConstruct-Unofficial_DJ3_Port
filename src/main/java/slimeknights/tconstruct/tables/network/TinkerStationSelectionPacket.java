@@ -1,24 +1,25 @@
 package slimeknights.tconstruct.tables.network;
 
+import net.minecraft.network.RegistryFriendlyByteBuf;
 import lombok.RequiredArgsConstructor;
 import net.minecraft.network.FriendlyByteBuf;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.inventory.AbstractContainerMenu;
-import net.minecraftforge.network.NetworkEvent.Context;
-import slimeknights.mantle.network.packet.IThreadsafePacket;
+import slimeknights.tconstruct.common.network.IThreadsafePacket.Context;
+import slimeknights.tconstruct.common.network.IThreadsafePacket;
 import slimeknights.tconstruct.library.tools.layout.StationSlotLayoutLoader;
 import slimeknights.tconstruct.tables.menu.TinkerStationContainerMenu;
 
 @RequiredArgsConstructor
 public class TinkerStationSelectionPacket implements IThreadsafePacket {
   private final ResourceLocation layoutName;
-  public TinkerStationSelectionPacket(FriendlyByteBuf buffer) {
+  public TinkerStationSelectionPacket(RegistryFriendlyByteBuf buffer) {
     this.layoutName = buffer.readResourceLocation();
   }
 
   @Override
-  public void encode(FriendlyByteBuf buffer) {
+  public void encode(RegistryFriendlyByteBuf buffer) {
     buffer.writeResourceLocation(this.layoutName);
   }
 

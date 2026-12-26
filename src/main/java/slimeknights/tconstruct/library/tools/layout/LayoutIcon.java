@@ -1,5 +1,9 @@
 package slimeknights.tconstruct.library.tools.layout;
 
+import slimeknights.mantle.data.loadable.common.ItemStackLoadable;
+import slimeknights.mantle.util.typed.TypedMap;
+import slimeknights.tconstruct.library.utils.BufferHelper;
+import slimeknights.mantle.util.typed.TypedMap;
 import com.google.common.annotations.VisibleForTesting;
 import com.google.gson.JsonDeserializationContext;
 import com.google.gson.JsonDeserializer;
@@ -67,7 +71,7 @@ public abstract class LayoutIcon {
     switch (type) {
       case EMPTY: return EMPTY;
       case ITEM: {
-        ItemStack stack = buffer.readItem();
+        ItemStack stack = BufferHelper.readItem(buffer);
         return new ItemStackIcon(stack);
       }
       case PATTERN: {
@@ -101,18 +105,13 @@ public abstract class LayoutIcon {
     @Override
     public void write(FriendlyByteBuf buffer) {
       buffer.writeEnum(Type.ITEM);
-      buffer.writeItem(stack);
+      BufferHelper.writeItem(buffer, stack);
     }
 
     @Override
     public JsonObject toJson() {
-      JsonObject json = new JsonObject();
-      json.add("item", Loadables.ITEM.serialize(stack.getItem()));
-      CompoundTag tag = TinkerItemData.getTag(stack);
-      if (tag != null) {
-        json.addProperty("nbt", tag.toString());
-      }
-      return json;
+      // PORT: matches the deserializer, item plus count and components
+      return ItemStackLoadable.REQUIRED_STACK_DATA.serialize(stack).getAsJsonObject();
     }
   }
 
@@ -161,7 +160,8 @@ public abstract class LayoutIcon {
         return new PatternIcon(pattern);
       }
       if (object.has("item")) {
-        ItemStack stack = CraftingHelper.getItemStack(object, true);
+        // PORT: CraftingHelper.getItemStack is gone, the Mantle loadable reads item, count and components
+        ItemStack stack = ItemStackLoadable.REQUIRED_STACK_DATA.deserialize(object, TypedMap.EMPTY);
         return new ItemStackIcon(stack);
       }
       // not sure why this would be needed, but might as well

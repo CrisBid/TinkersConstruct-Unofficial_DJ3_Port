@@ -79,7 +79,7 @@ public class WorldRecipeProvider extends BaseRecipeProvider implements ICommonRe
     }
 
     // craft other slime based items, forge does not automatically add recipes using the tag anymore
-    RecipeOutput slimeConsumer = withCondition(consumer, ConfigEnabledCondition.SLIME_RECIPE_FIX);
+    RecipeOutput slimeConsumer = consumer.withConditions(ConfigEnabledCondition.SLIME_RECIPE_FIX);
     ShapedRecipeBuilder.shaped(RecipeCategory.REDSTONE, Blocks.STICKY_PISTON)
                        .pattern("#")
                        .pattern("P")

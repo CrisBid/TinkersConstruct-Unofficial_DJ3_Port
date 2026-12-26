@@ -1,5 +1,6 @@
 package slimeknights.tconstruct.common.network;
 
+import net.minecraft.network.RegistryFriendlyByteBuf;
 import lombok.RequiredArgsConstructor;
 import net.minecraft.client.Minecraft;
 import net.minecraft.core.BlockPos;
@@ -7,9 +8,8 @@ import net.minecraft.network.FriendlyByteBuf;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.state.BlockState;
-import net.minecraftforge.network.NetworkEvent.Context;
+import slimeknights.tconstruct.common.network.IThreadsafePacket.Context;
 import net.neoforged.neoforge.registries.GameData;
-import slimeknights.mantle.network.packet.IThreadsafePacket;
 
 /**
  * Packet to notify neighbors that a block changed, used when breaking blocks in weird contexts that vanilla suppresses updates in for some reason
@@ -19,13 +19,13 @@ public class UpdateNeighborsPacket implements IThreadsafePacket {
   private final BlockState state;
   private final BlockPos pos;
 
-  public UpdateNeighborsPacket(FriendlyByteBuf buffer) {
+  public UpdateNeighborsPacket(RegistryFriendlyByteBuf buffer) {
     this.state = GameData.getBlockStateIDMap().byId(buffer.readVarInt());
     this.pos = buffer.readBlockPos();
   }
 
   @Override
-  public void encode(FriendlyByteBuf buffer) {
+  public void encode(RegistryFriendlyByteBuf buffer) {
     buffer.writeVarInt(Block.getId(state));
     buffer.writeBlockPos(pos);
   }

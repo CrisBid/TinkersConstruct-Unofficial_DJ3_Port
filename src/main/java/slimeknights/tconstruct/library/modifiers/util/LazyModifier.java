@@ -1,5 +1,6 @@
 package slimeknights.tconstruct.library.modifiers.util;
 
+import net.minecraft.resources.ResourceLocation;
 import lombok.Getter;
 import lombok.RequiredArgsConstructor;
 import net.minecraft.tags.TagKey;
@@ -15,6 +16,12 @@ import java.util.function.Supplier;
 /** Supplier that will return a modifier once they are fully registered, typically used with {@link ModifierDeferredRegister} */
 @RequiredArgsConstructor
 public class LazyModifier implements Supplier<Modifier>, IdAwareObject {
+
+  /** PORT (DJ3 1.21.1): Mantle's IdAwareObject now uses {@code id()}, kept {@code getId()} for the existing callers */
+  @Override
+  public ResourceLocation id() {
+    return getId();
+  }
   /** ID of the modifier to fetch */
   @Getter
   protected final ModifierId id;

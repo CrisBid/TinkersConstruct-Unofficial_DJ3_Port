@@ -1,5 +1,6 @@
 package slimeknights.tconstruct.tools.network;
 
+import slimeknights.tconstruct.library.utils.BufferHelper;
 import net.minecraft.network.FriendlyByteBuf;
 import net.minecraft.network.syncher.EntityDataSerializer;
 import net.neoforged.neoforge.fluids.FluidStack;
@@ -8,12 +9,12 @@ import net.neoforged.neoforge.fluids.FluidStack;
 public class FluidDataSerializer implements EntityDataSerializer<FluidStack> {
   @Override
   public void write(FriendlyByteBuf buffer, FluidStack stack) {
-    buffer.writeFluidStack(stack);
+    BufferHelper.writeFluid(buffer, stack);
   }
 
   @Override
   public FluidStack read(FriendlyByteBuf buffer) {
-    return buffer.readFluidStack();
+    return BufferHelper.readFluid(buffer);
   }
 
   @Override

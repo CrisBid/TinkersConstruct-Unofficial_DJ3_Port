@@ -1,5 +1,6 @@
 package slimeknights.tconstruct.library.json.math;
 
+import net.minecraft.network.RegistryFriendlyByteBuf;
 import com.google.gson.JsonPrimitive;
 import com.google.gson.JsonSyntaxException;
 import it.unimi.dsi.fastutil.floats.FloatStack;
@@ -167,7 +168,7 @@ public enum PostFixOperator implements StackOperation {
   }
 
   @Override
-  public void toNetwork(FriendlyByteBuf buffer) {
+  public void toNetwork(RegistryFriendlyByteBuf buffer) {
     // comment on buffer internals: the indices of this enum and StackNetworkType match up until divide,
     // so writing our ordinal allows us to read an ordinal for the other enum
     buffer.writeEnum(this);

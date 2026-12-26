@@ -28,14 +28,9 @@ public class TinkerRenderTypes extends RenderType {
                              .setDepthTestState(NO_DEPTH_TEST)
                              .createCompositeState(false));
 
-  /** Render type for fluids, like {@link slimeknights.mantle.client.render.MantleRenderTypes#FLUID}, but disables cull so both sides show */
-  public static final RenderType SMELTERY_FLUID = RenderType.create(
-    TConstruct.resourceString("smeltery_fluid"), DefaultVertexFormat.POSITION_COLOR_TEX_LIGHTMAP, VertexFormat.Mode.QUADS, 256, false, true,
-    CompositeState.builder()
-                  .setLightmapState(LIGHTMAP)
-                  .setShaderState(MantleRenderTypes.FLUID_SHADER)
-                  .setTextureState(BLOCK_SHEET_MIPPED)
-                  .setTransparencyState(TRANSLUCENT_TRANSPARENCY)
-                  .setCullState(NO_CULL)
-                  .createCompositeState(false));
+  /**
+   * Render type for fluids with cull disabled so both sides show.
+   * PORT (DJ3 1.21.1): Mantle removed its fluid render type and shader in favor of the entity render types, so this now matches Mantle's no cull translucent type.
+   */
+  public static final RenderType SMELTERY_FLUID = slimeknights.mantle.client.render.MantleRenderTypes.ENTITY_TRANSLUCENT_NO_CULL;
 }

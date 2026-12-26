@@ -17,6 +17,12 @@ import slimeknights.tconstruct.library.tools.definition.module.ToolHooks;
  */
 @RequiredArgsConstructor
 public class ToolDefinition implements IdAwareObject {
+
+  /** PORT (DJ3 1.21.1): Mantle's IdAwareObject now uses {@code id()}, kept {@code getId()} for the existing callers */
+  @Override
+  public ResourceLocation id() {
+    return getId();
+  }
   /** Empty tool definition instance to prevent the need for null for a fallback */
   public static final ToolDefinition EMPTY = new ToolDefinition(TConstruct.getResource("empty"));
 
@@ -40,7 +46,7 @@ public class ToolDefinition implements IdAwareObject {
 
   /** Creates and registers a new tool definition */
   public static ToolDefinition create(IdAwareObject item) {
-    return create(item.getId());
+    return create(item.id());
   }
 
   /** Gets the given module from the tool */

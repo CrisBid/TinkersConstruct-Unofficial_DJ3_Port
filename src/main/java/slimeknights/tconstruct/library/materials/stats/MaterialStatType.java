@@ -1,5 +1,6 @@
 package slimeknights.tconstruct.library.materials.stats;
 
+import net.minecraft.resources.ResourceLocation;
 import lombok.Getter;
 import lombok.experimental.Accessors;
 import slimeknights.mantle.data.loadable.field.ContextKey;
@@ -18,6 +19,12 @@ import java.util.function.Function;
  */
 @Getter
 public class MaterialStatType<T extends IMaterialStats> implements IdAwareObject {
+
+  /** PORT (DJ3 1.21.1): Mantle's IdAwareObject now uses {@code id()}, kept {@code getId()} for the existing callers */
+  @Override
+  public ResourceLocation id() {
+    return getId();
+  }
   /** Context key to use if you want the recipe serializer passed into your recipe */
   public static final ContextKey<MaterialStatType<?>> CONTEXT_KEY = new ContextKey<>("material_stat_type");
 

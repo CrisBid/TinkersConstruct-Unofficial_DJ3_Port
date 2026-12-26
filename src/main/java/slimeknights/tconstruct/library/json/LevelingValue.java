@@ -1,5 +1,7 @@
 package slimeknights.tconstruct.library.json;
 
+import slimeknights.mantle.util.typed.TypedMap;
+import net.minecraft.network.RegistryFriendlyByteBuf;
 import com.google.gson.JsonObject;
 import net.minecraft.network.FriendlyByteBuf;
 import slimeknights.mantle.data.loadable.primitive.FloatLoadable;
@@ -75,7 +77,7 @@ public record LevelingValue(float flat, float eachLevel) {
   /** @deprecated use {@link #LOADABLE} with {@link RecordLoadable#serialize(Object, JsonObject)} (JsonObject)} */
   @Deprecated(forRemoval = true)
   public JsonObject serialize(JsonObject json) {
-    LOADABLE.serialize(this, json);
+    LOADABLE.serializeInto(this, json, TypedMap.EMPTY);
     return json;
   }
 
@@ -90,13 +92,13 @@ public record LevelingValue(float flat, float eachLevel) {
 
   /** @deprecated use {@link #LOADABLE} with {@link slimeknights.mantle.data.loadable.Loadable#encode(FriendlyByteBuf, Object)} */
   @Deprecated(forRemoval = true)
-  public void toNetwork(FriendlyByteBuf buffer) {
+  public void toNetwork(RegistryFriendlyByteBuf buffer) {
     LOADABLE.encode(buffer, this);
   }
 
   /** @deprecated use {@link #LOADABLE} with {@link slimeknights.mantle.data.loadable.Loadable#decode(FriendlyByteBuf)} */
   @Deprecated(forRemoval = true)
-  public static LevelingValue fromNetwork(FriendlyByteBuf buffer) {
+  public static LevelingValue fromNetwork(RegistryFriendlyByteBuf buffer) {
     return LOADABLE.decode(buffer);
   }
 

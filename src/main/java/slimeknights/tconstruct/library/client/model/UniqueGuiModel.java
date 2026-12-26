@@ -38,10 +38,11 @@ public class UniqueGuiModel implements IUnbakedGeometry<UniqueGuiModel> {
   }
 
   @Override
-  public BakedModel bake(IGeometryBakingContext owner, ModelBaker baker, Function<Material,TextureAtlasSprite> spriteGetter, ModelState transform, ItemOverrides overrides, ResourceLocation location) {
+  public BakedModel bake(IGeometryBakingContext owner, ModelBaker baker, Function<Material,TextureAtlasSprite> spriteGetter, ModelState transform, ItemOverrides overrides) {
+    ResourceLocation location = ModelLocationHelper.location(owner); // PORT (DJ3 1.21.1)
     return new Baked(
-      model.bake(owner, baker, spriteGetter, transform, overrides, location),
-      gui.bake(owner, baker, spriteGetter, transform, overrides, location)
+      model.bake(owner, baker, spriteGetter, transform, overrides),
+      gui.bake(owner, baker, spriteGetter, transform, overrides)
     );
   }
 

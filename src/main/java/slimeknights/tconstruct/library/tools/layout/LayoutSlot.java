@@ -1,5 +1,6 @@
 package slimeknights.tconstruct.library.tools.layout;
 
+import slimeknights.tconstruct.library.utils.BufferHelper;
 import com.google.common.annotations.VisibleForTesting;
 import lombok.AccessLevel;
 import lombok.Getter;
@@ -64,7 +65,7 @@ public class LayoutSlot {
     int y = buffer.readVarInt();
     Ingredient ingredient = null;
     if (buffer.readBoolean()) {
-      ingredient = Ingredient.fromNetwork(buffer);
+      ingredient = BufferHelper.readIngredient(buffer);
     }
     return new LayoutSlot(pattern, name, x, y, ingredient);
   }
@@ -82,7 +83,7 @@ public class LayoutSlot {
     buffer.writeVarInt(y);
     if (filter != null) {
       buffer.writeBoolean(true);
-      filter.toNetwork(buffer);
+      BufferHelper.writeIngredient(buffer, filter);
     } else {
       buffer.writeBoolean(false);
     }

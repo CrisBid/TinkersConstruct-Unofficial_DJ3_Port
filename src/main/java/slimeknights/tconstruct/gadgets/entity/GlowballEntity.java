@@ -1,5 +1,6 @@
 package slimeknights.tconstruct.gadgets.entity;
 
+import slimeknights.tconstruct.library.utils.BufferHelper;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.network.FriendlyByteBuf;
@@ -71,12 +72,12 @@ public class GlowballEntity extends ThrowableItemProjectile implements IEntityAd
 
   @Override
   public void writeSpawnData(FriendlyByteBuf buffer) {
-    buffer.writeItem(this.getItemRaw());
+    BufferHelper.writeItem(buffer, this.getItemRaw());
   }
 
   @Override
   public void readSpawnData(FriendlyByteBuf additionalData) {
-    this.setItem(additionalData.readItem());
+    this.setItem(BufferHelper.readItem(additionalData));
   }
 
   @Nonnull

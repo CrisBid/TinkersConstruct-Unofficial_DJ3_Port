@@ -1,5 +1,6 @@
 package slimeknights.tconstruct.gadgets.item;
 
+import net.minecraft.core.Holder;
 import com.google.common.collect.ImmutableMultimap;
 import com.google.common.collect.Multimap;
 import net.minecraft.client.Minecraft;
@@ -158,7 +159,7 @@ public class PiggyBackPackItem extends TooltipItem {
 
   @SuppressWarnings("deprecation")
   @Override
-  public Multimap<Attribute, AttributeModifier> getDefaultAttributeModifiers(EquipmentSlot equipmentSlot) {
+  public Multimap<Holder<Attribute>,AttributeModifier> getDefaultAttributeModifiers(EquipmentSlot equipmentSlot) {
     return ImmutableMultimap.of(); // no attributes, the potion effect handles them
   }
 
@@ -168,7 +169,7 @@ public class PiggyBackPackItem extends TooltipItem {
     public CarryPotionEffect() {
       super(MobEffectCategory.NEUTRAL, true);
 
-      this.addAttributeModifier(Attributes.MOVEMENT_SPEED, UUID, -0.05D, AttributeModifier.Operation.MULTIPLY_TOTAL);
+      this.addAttributeModifier(Attributes.MOVEMENT_SPEED, UUID, -0.05D, AttributeModifier.Operation.ADD_MULTIPLIED_TOTAL);
     }
 
     @Override

@@ -1,5 +1,6 @@
 package slimeknights.tconstruct.library.json.math;
 
+import net.minecraft.network.RegistryFriendlyByteBuf;
 import com.google.common.collect.ImmutableList;
 import com.google.gson.JsonArray;
 import com.google.gson.JsonObject;
@@ -75,12 +76,12 @@ public record PostFixFormula(List<StackOperation> operations, int numArguments) 
   }
 
   /** Reads a formula from the network */
-  public static PostFixFormula fromNetwork(FriendlyByteBuf buffer, int numArguments) {
+  public static PostFixFormula fromNetwork(RegistryFriendlyByteBuf buffer, int numArguments) {
     return fromNetwork(buffer, buffer.readShort(), numArguments);
   }
 
   /** Common logic between {@link #fromNetwork(FriendlyByteBuf, int)} and {@link ModifierFormula#fromNetwork(FriendlyByteBuf, int, FallbackFormula)} */
-  static PostFixFormula fromNetwork(FriendlyByteBuf buffer, short size, int numArguments) {
+  static PostFixFormula fromNetwork(RegistryFriendlyByteBuf buffer, short size, int numArguments) {
     ImmutableList.Builder<StackOperation> builder = ImmutableList.builder();
     for (int i = 0; i < size; i++) {
       builder.add(StackOperation.fromNetwork(buffer));
@@ -90,7 +91,7 @@ public record PostFixFormula(List<StackOperation> operations, int numArguments) 
 
   /** Writes this formula to the network */
   @Override
-  public void toNetwork(FriendlyByteBuf buffer) {
+  public void toNetwork(RegistryFriendlyByteBuf buffer) {
     buffer.writeShort(operations.size());
     for (StackOperation operation : operations) {
       operation.toNetwork(buffer);

@@ -1,5 +1,6 @@
 package slimeknights.tconstruct.library.modifiers;
 
+import net.minecraft.resources.ResourceLocation;
 import lombok.Getter;
 import net.minecraft.ChatFormatting;
 import net.minecraft.core.RegistryAccess;
@@ -40,6 +41,12 @@ import java.util.Random;
  */
 @SuppressWarnings("unused")
 public class Modifier implements IdAwareObject {
+
+  /** PORT (DJ3 1.21.1): Mantle's IdAwareObject now uses {@code id()}, kept {@code getId()} for the existing callers */
+  @Override
+  public ResourceLocation id() {
+    return getId();
+  }
   /** Modifier random instance, use for chance based effects */
   public static Random RANDOM = new Random();
 
@@ -106,7 +113,6 @@ public class Modifier implements IdAwareObject {
     this.id = name;
   }
 
-  @Override
   public ModifierId getId() {
     return Objects.requireNonNull(id, "Modifier has null registry name");
   }

@@ -68,7 +68,7 @@ public class TinkerBook extends BookData {
    * Initializes the books
    */
   public static void initBook() {
-    BookLoader.registerGsonTypeAdapter(Component.class, new Component.Serializer());
+    // PORT (DJ3 1.21.1): Mantle BookLoader already registers a Component adapter using ComponentSerialization.CODEC
 
     // register page types
     BookLoader.registerPageType(ContentTool.ID, ContentTool.class);

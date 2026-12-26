@@ -1,5 +1,7 @@
 package slimeknights.tconstruct.tables.item;
 
+import slimeknights.tconstruct.library.utils.IDynamicRarity;
+import net.minecraft.world.item.Item;
 import net.minecraft.ChatFormatting;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.network.chat.Component;
@@ -28,7 +30,7 @@ import java.util.function.Supplier;
  * Material block item for the anvils, which match a tool part for their valid materials.
  * Used for the sake of {@link slimeknights.tconstruct.tools.TinkerToolParts#fakeStorageBlock} crafting anvils.
  */
-public class AnvilBlockItem extends MaterialBlockItem {
+public class AnvilBlockItem extends MaterialBlockItem implements IDynamicRarity {
   private final Supplier<? extends IMaterialItem> matching;
   private final TagKey<IMaterial> validMaterials;
   public AnvilBlockItem(Block block, Properties properties, Supplier<? extends IMaterialItem> matching, TagKey<IMaterial> validMaterials) {
@@ -70,7 +72,9 @@ public class AnvilBlockItem extends MaterialBlockItem {
   }
 
   @Override
-  public void appendHoverText(ItemStack stack, @Nullable Level level, List<Component> tooltip, TooltipFlag flag) {
+  public void appendHoverText(ItemStack stack, Item.TooltipContext tooltipContext, List<Component> tooltip, TooltipFlag flag) {
+    // PORT: 1.21 passes a tooltip context instead of the level
+    Level level = tooltipContext.level();
     // ditch the super call advanced tooltip material ID, we will handle it ourselves later
     this.getBlock().appendHoverText(stack, level, tooltip, flag);
     MaterialVariantId material = getMaterial(stack);

@@ -6,9 +6,9 @@ import lombok.Getter;
 import lombok.RequiredArgsConstructor;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.world.item.ArmorItem;
-import slimeknights.mantle.data.loadable.IAmLoadable;
 import slimeknights.mantle.data.loadable.field.LoadableField;
-import slimeknights.mantle.data.loadable.mapping.EitherLoadable;
+import slimeknights.mantle.data.loadable.mapping.EitherRecordLoadable;
+import com.mojang.datafixers.util.Either;
 import slimeknights.mantle.data.loadable.primitive.IntLoadable;
 import slimeknights.mantle.data.loadable.record.RecordLoadable;
 import slimeknights.tconstruct.TConstruct;
@@ -30,12 +30,15 @@ import java.util.Set;
 
 /** Module for repairing a tool using a non-tool part material */
 @AllArgsConstructor(access = AccessLevel.PRIVATE)
-public class MaterialRepairModule implements MaterialRepairToolHook, ToolModule, IAmLoadable.Record {
+public class MaterialRepairModule implements MaterialRepairToolHook, ToolModule {
   private static final List<ModuleHook<?>> DEFAULT_HOOKS = HookProvider.<MaterialRepairModule>defaultHooks(ToolHooks.MATERIAL_REPAIR);
   private static final LoadableField<MaterialId,MaterialRepairModule> MATERIAL_FIELD = MaterialId.PARSER.requiredField("material", m -> m.material);
   private static final RecordLoadable<MaterialRepairModule> CONSTANT = RecordLoadable.create(MATERIAL_FIELD, IntLoadable.FROM_ONE.requiredField("durability", MaterialRepairModule::getRepairAmount), MaterialRepairModule::new);
   private static final RecordLoadable<StatType> STAT_TYPE = RecordLoadable.create(MATERIAL_FIELD, MaterialStatsId.PARSER.requiredField("stat_type", m -> m.statType), MaterialRepairModule::of);
-  public static final RecordLoadable<MaterialRepairModule> LOADER = EitherLoadable.<MaterialRepairModule>record().key("durability", CONSTANT).key("stat_type", STAT_TYPE).build(CONSTANT);
+  /** PORT (DJ3 1.21.1): Mantle's EitherLoadable builder is gone, {@link EitherRecordLoadable} picks the loadable by key and the map unwraps the either */
+  public static final RecordLoadable<MaterialRepairModule> LOADER = new EitherRecordLoadable<>("durability", CONSTANT, "stat_type", STAT_TYPE).map(
+    either -> either.map(constant -> constant, statType -> statType),
+    module -> module instanceof StatType statType ? Either.right(statType) : Either.left(module));
 
   /** Material used for repairing */
   protected final MaterialId material;
@@ -63,10 +66,6 @@ public class MaterialRepairModule implements MaterialRepairToolHook, ToolModule,
     return new ArmorBuilder(material);
   }
 
-  @Override
-  public RecordLoadable<? extends MaterialRepairModule> loadable() {
-    return CONSTANT;
-  }
 
   @Override
   public boolean isRepairMaterial(IToolStackView tool, MaterialId material) {
@@ -104,10 +103,6 @@ public class MaterialRepairModule implements MaterialRepairToolHook, ToolModule,
       this.statType = statType;
     }
 
-    @Override
-    public RecordLoadable<StatType> loadable() {
-      return STAT_TYPE;
-    }
 
     @Override
     public float getRepairAmount(IToolStackView tool, MaterialId material) {

@@ -12,6 +12,12 @@ import java.util.function.Function;
 /** Class implementing a modifier hook, used as a key for {@link ModuleHookMap )} */
 @RequiredArgsConstructor
 public class ModuleHook<T> implements IdAwareObject {
+
+  /** PORT (DJ3 1.21.1): Mantle's IdAwareObject now uses {@code id()}, kept {@code getId()} for the existing callers */
+  @Override
+  public ResourceLocation id() {
+    return getId();
+  }
   /** Unique name of this hook, used for serialization */
   @Getter
   private final ResourceLocation id;
