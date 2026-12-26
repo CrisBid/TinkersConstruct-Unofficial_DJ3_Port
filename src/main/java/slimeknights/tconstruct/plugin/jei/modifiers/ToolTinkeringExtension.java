@@ -10,7 +10,7 @@ import mezz.jei.api.gui.widgets.IRecipeExtrasBuilder;
 import mezz.jei.api.helpers.IGuiHelper;
 import mezz.jei.api.recipe.IFocusGroup;
 import mezz.jei.api.recipe.RecipeIngredientRole;
-import mezz.jei.api.recipe.category.extensions.vanilla.crafting.ICraftingCategoryExtension;
+import slimeknights.tconstruct.plugin.jei.util.LegacyCraftingExtension;
 import net.minecraft.network.chat.Component;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.world.item.ItemStack;
@@ -28,13 +28,13 @@ import java.util.Arrays;
 import java.util.List;
 import java.util.stream.Stream;
 
-import static slimeknights.mantle.plugin.jei.MantleJEIConstants.getCraftingIndex;
+import static slimeknights.tconstruct.plugin.jei.util.CraftingGridIndex.getCraftingIndex;
 import static slimeknights.tconstruct.plugin.jei.modifiers.AbstractTinkerStationCategory.RESULT_TOOL_SLOT;
 import static slimeknights.tconstruct.plugin.jei.modifiers.AbstractTinkerStationCategory.TOOL_SLOT;
 
 /** Crafting extension to display tinkers anvil recipes in the crafting table. Used for some recipes that work in both the tinker station and crafting table. */
 @RequiredArgsConstructor
-public class ToolTinkeringExtension implements ICraftingCategoryExtension {
+public class ToolTinkeringExtension implements LegacyCraftingExtension {
   @Nullable
   private static IDrawable information, errorArrow;
 
@@ -48,10 +48,6 @@ public class ToolTinkeringExtension implements ICraftingCategoryExtension {
   private final IDisplayCraftingTinkering recipe;
 
   @Nullable
-  @Override
-  public ResourceLocation getRegistryName() {
-    return recipe.getId();
-  }
 
   @Override
   public void setRecipe(IRecipeLayoutBuilder builder, ICraftingGridHelper craftingGridHelper, IFocusGroup focuses) {

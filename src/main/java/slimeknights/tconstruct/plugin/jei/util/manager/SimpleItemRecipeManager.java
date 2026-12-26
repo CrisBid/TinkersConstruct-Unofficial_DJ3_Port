@@ -8,6 +8,11 @@ import mezz.jei.api.recipe.advanced.ISimpleRecipeManagerPlugin;
 import mezz.jei.api.runtime.IIngredientManager;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.crafting.CraftingRecipe;
+import net.minecraft.world.item.crafting.RecipeHolder;
+import net.minecraft.resources.ResourceLocation;
+import java.util.IdentityHashMap;
+import java.util.Map;
+import java.util.function.Function;
 import slimeknights.tconstruct.library.recipe.display.FilteredItemRecipe;
 import slimeknights.tconstruct.library.recipe.display.FilteredRecipe;
 
@@ -54,9 +59,42 @@ public class SimpleItemRecipeManager<T extends FilteredItemRecipe> implements IS
     return List.of();
   }
 
-  /** Creates an instance of the category for the crafting table. */
-  @SuppressWarnings({"unchecked", "rawtypes"})
-  public static <T extends CraftingRecipe & FilteredItemRecipe> ISimpleRecipeManagerPlugin<CraftingRecipe> createCrafting(IIngredientManager ingredientManager, List<T> recipes) {
-    return (ISimpleRecipeManagerPlugin<CraftingRecipe>) new SimpleItemRecipeManager(ingredientManager, recipes);
+  /**
+   * Creates an instance of the category for the crafting table.
+   * PORT (DJ3 1.21.1): a categoria de crafting do JEI 19 trabalha com RecipeHolder; cada receita e embrulhada uma vez com o ID dado.
+   */
+  public static <T extends CraftingRecipe & FilteredItemRecipe> ISimpleRecipeManagerPlugin<RecipeHolder<CraftingRecipe>> createCrafting(IIngredientManager ingredientManager, List<T> recipes, Function<T, ResourceLocation> idGetter) {
+    SimpleItemRecipeManager<T> inner = new SimpleItemRecipeManager<>(ingredientManager, recipes);
+    Map<T, RecipeHolder<CraftingRecipe>> holders = new IdentityHashMap<>();
+    for (T recipe : recipes) {
+      holders.put(recipe, new RecipeHolder<>(idGetter.apply(recipe), recipe));
+    }
+    Function<List<T>, List<RecipeHolder<CraftingRecipe>>> wrap = list -> list.stream().map(holders::get).toList();
+    return new ISimpleRecipeManagerPlugin<>() {
+      @Override
+      public boolean isHandledInput(ITypedIngredient<?> input) {
+        return inner.isHandledInput(input);
+      }
+
+      @Override
+      public boolean isHandledOutput(ITypedIngredient<?> output) {
+        return inner.isHandledOutput(output);
+      }
+
+      @Override
+      public List<RecipeHolder<CraftingRecipe>> getRecipesForInput(ITypedIngredient<?> input) {
+        return wrap.apply(inner.getRecipesForInput(input));
+      }
+
+      @Override
+      public List<RecipeHolder<CraftingRecipe>> getRecipesForOutput(ITypedIngredient<?> output) {
+        return wrap.apply(inner.getRecipesForOutput(output));
+      }
+
+      @Override
+      public List<RecipeHolder<CraftingRecipe>> getAllRecipes() {
+        return wrap.apply(inner.getAllRecipes());
+      }
+    };
   }
 }

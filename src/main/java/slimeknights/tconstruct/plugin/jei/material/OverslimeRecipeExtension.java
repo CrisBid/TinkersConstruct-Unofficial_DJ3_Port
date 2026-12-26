@@ -1,5 +1,6 @@
 package slimeknights.tconstruct.plugin.jei.material;
 
+import slimeknights.tconstruct.plugin.jei.util.CraftingGridIndex;
 import mezz.jei.api.gui.builder.IRecipeLayoutBuilder;
 import mezz.jei.api.gui.builder.IRecipeSlotBuilder;
 import mezz.jei.api.gui.ingredient.ICraftingGridHelper;
@@ -7,12 +8,11 @@ import mezz.jei.api.gui.widgets.IRecipeExtrasBuilder;
 import mezz.jei.api.recipe.IFocus;
 import mezz.jei.api.recipe.IFocusGroup;
 import mezz.jei.api.recipe.RecipeIngredientRole;
-import mezz.jei.api.recipe.category.extensions.vanilla.crafting.ICraftingCategoryExtension;
+import slimeknights.tconstruct.plugin.jei.util.LegacyCraftingExtension;
 import net.minecraft.network.chat.Component;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.crafting.Ingredient;
-import slimeknights.mantle.plugin.jei.MantleJEIConstants;
 import slimeknights.tconstruct.TConstruct;
 import slimeknights.tconstruct.common.TinkerTags;
 import slimeknights.tconstruct.library.modifiers.ModifierEntry;
@@ -31,7 +31,7 @@ import java.util.List;
 import static slimeknights.tconstruct.library.recipe.modifiers.adding.IDisplayModifierRecipe.withModifiers;
 
 /** Logic for showing the overslime recipe in the crafting table tab */
-public class OverslimeRecipeExtension implements ICraftingCategoryExtension {
+public class OverslimeRecipeExtension implements LegacyCraftingExtension {
   private static final String KEY_AMOUNT = TConstruct.makeTranslationKey("recipe", "modifier.amount");
   private static final String KEY_TOOLTIP = TConstruct.makeTranslationKey("recipe", "overslime.tooltip");
 
@@ -62,10 +62,6 @@ public class OverslimeRecipeExtension implements ICraftingCategoryExtension {
     this.result = toolsWithOverslime;
   }
 
-  @Override
-  public ResourceLocation getRegistryName() {
-    return recipe.getId();
-  }
 
   @Override
   public void setRecipe(IRecipeLayoutBuilder builder, ICraftingGridHelper craftingGridHelper, IFocusGroup focuses) {
@@ -94,7 +90,7 @@ public class OverslimeRecipeExtension implements ICraftingCategoryExtension {
     if (inputs.size() < 9) {
       TConstruct.LOG.error("Failed to create focus link for {} as the layout {} is not 3x3", recipe.getId(), builder.getClass().getName());
     } else {
-      builder.createFocusLink(inputs.get(MantleJEIConstants.getCraftingIndex(0, 2, 2)), output);
+      builder.createFocusLink(inputs.get(CraftingGridIndex.getCraftingIndex(0, 2, 2)), output);
     }
   }
 

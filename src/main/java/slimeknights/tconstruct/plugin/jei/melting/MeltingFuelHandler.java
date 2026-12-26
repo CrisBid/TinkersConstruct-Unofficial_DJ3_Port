@@ -88,7 +88,7 @@ public class MeltingFuelHandler {
     RecipeType<?> fuel = TinkerRecipeTypes.FUEL.get();
     for (ItemStack stack : allStacks) {
       try {
-        int burnTime = CommonHooks.getBurnTime(stack, fuel);
+        int burnTime = stack.getBurnTime(fuel); // PORT (DJ3 1.21.1)
         if (burnTime > 0) {
           fuels.add(stack);
           newFuels.put(itemHelper.getUid(stack, UidContext.Ingredient), burnTime);

@@ -44,7 +44,7 @@ public class SeveringCategory extends AbstractRecipeCategory<SeveringRecipe> {
            .setCustomRenderer(MantleJEIConstants.ENTITY_TYPE, entityRenderer)
            .addIngredients(MantleJEIConstants.ENTITY_TYPE, input.getDisplay());
     // currently JEI doesn't accept empty for a focus linked slot, so use null
-    List<ItemStack> eggStacks = input.getEggs().stream().map(stack -> stack.isEmpty() ? null : stack).toList();
+    List<ItemStack> eggStacks = input.getDisplayEggs(); // PORT (DJ3 1.21.1): o Mantle ja devolve null para entidades sem ovo
     IIngredientAcceptor<?> eggs = builder.addInvisibleIngredients(RecipeIngredientRole.INPUT).addIngredients(VanillaTypes.ITEM_STACK, eggStacks);
     builder.createFocusLink(entities, eggs);
 

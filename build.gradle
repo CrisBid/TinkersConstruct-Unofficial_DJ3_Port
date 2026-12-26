@@ -65,7 +65,10 @@ sourceSets {
     main {
         java {
             // PORT: mod compat plugins are disabled until the core compiles; re-enable one by one
-            exclude 'slimeknights/tconstruct/plugin/**'
+            // JEI enabled (Fase 3); the rest stay excluded
+            exclude 'slimeknights/tconstruct/plugin/*.java'
+            exclude 'slimeknights/tconstruct/plugin/craftingtweaks/**'
+            exclude 'slimeknights/tconstruct/plugin/jsonthings/**'
         }
         resources {
             srcDirs "src/generated/resources"

@@ -1,9 +1,10 @@
 package slimeknights.tconstruct.plugin.jei;
 
+import slimeknights.tconstruct.TConstruct;
 import mezz.jei.api.gui.builder.IRecipeLayoutBuilder;
 import mezz.jei.api.gui.ingredient.ICraftingGridHelper;
 import mezz.jei.api.recipe.IFocusGroup;
-import mezz.jei.api.recipe.category.extensions.vanilla.crafting.ICraftingCategoryExtension;
+import slimeknights.tconstruct.plugin.jei.util.LegacyCraftingExtension;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.crafting.Ingredient;
@@ -23,11 +24,18 @@ import java.util.stream.IntStream;
  * @deprecated use {@link ShapedMaterialsExtension}
  */
 @Deprecated
-public class ShapedMaterialExtension implements ICraftingCategoryExtension {
+public class ShapedMaterialExtension implements LegacyCraftingExtension {
   private final ShapedMaterialRecipe recipe;
   private final ItemStack plainResult;
   private final List<ItemStack> result;
   private final int[] materialSlots;
+  /** PORT (DJ3 1.21.1): ID do RecipeHolder, preenchido pelo adaptador */
+  protected ResourceLocation recipeId = TConstruct.getResource("unknown");
+
+  @Override
+  public void setRecipeId(ResourceLocation id) {
+    this.recipeId = id;
+  }
   public ShapedMaterialExtension(ShapedMaterialRecipe recipe) {
     this.recipe = recipe;
     MaterialValueIngredient materials = recipe.getMaterial();
@@ -43,7 +51,7 @@ public class ShapedMaterialExtension implements ICraftingCategoryExtension {
       this.result = List.of(plainResult);
     }
     List<Ingredient> inputs = recipe.getIngredients();
-    this.materialSlots = IntStream.range(0, inputs.size()).filter(i -> inputs.get(i) instanceof MaterialValueIngredient).toArray();
+    this.materialSlots = IntStream.range(0, inputs.size()).filter(i -> inputs.get(i).getCustomIngredient() instanceof MaterialValueIngredient).toArray();
   }
 
   @Override
@@ -56,13 +64,9 @@ public class ShapedMaterialExtension implements ICraftingCategoryExtension {
     return recipe.getHeight();
   }
 
-  @Override
-  public ResourceLocation getRegistryName() {
-    return recipe.getId();
-  }
 
   @Override
   public void setRecipe(IRecipeLayoutBuilder builder, ICraftingGridHelper craftingGridHelper, IFocusGroup focusGroup) {
-    MaterialsCraftingExtension.setRecipe(this, builder, craftingGridHelper, recipe, result, plainResult, materialSlots);
+    MaterialsCraftingExtension.setRecipe(this, builder, craftingGridHelper, recipeId, recipe, result, plainResult, materialSlots);
   }
 }

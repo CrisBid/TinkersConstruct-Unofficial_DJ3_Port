@@ -1,5 +1,6 @@
 package slimeknights.tconstruct.plugin.jei.material;
 
+import slimeknights.tconstruct.plugin.jei.util.CraftingGridIndex;
 import com.google.common.collect.Streams;
 import mezz.jei.api.gui.builder.IRecipeLayoutBuilder;
 import mezz.jei.api.gui.builder.IRecipeSlotBuilder;
@@ -7,13 +8,12 @@ import mezz.jei.api.gui.ingredient.ICraftingGridHelper;
 import mezz.jei.api.gui.ingredient.IRecipeSlotDrawable;
 import mezz.jei.api.recipe.IFocusGroup;
 import mezz.jei.api.recipe.RecipeIngredientRole;
-import mezz.jei.api.recipe.category.extensions.vanilla.crafting.ICraftingCategoryExtension;
+import slimeknights.tconstruct.plugin.jei.util.LegacyCraftingExtension;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.crafting.CraftingRecipe;
 import net.minecraft.world.item.crafting.Ingredient;
 import slimeknights.mantle.client.SafeClientAccess;
-import slimeknights.mantle.plugin.jei.MantleJEIConstants;
 import slimeknights.tconstruct.TConstruct;
 import slimeknights.tconstruct.library.materials.definition.MaterialVariantId;
 import slimeknights.tconstruct.library.recipe.material.MaterialRecipeCache;
@@ -32,7 +32,7 @@ import java.util.stream.Collectors;
 import java.util.stream.Stream;
 
 /** Common logic for {@link ShapedMaterialsExtension} and {@link ShapelessMaterialsRecipe} */
-public class MaterialsCraftingExtension<T extends CraftingRecipe & MaterialsCraftingTableRecipe> implements ICraftingCategoryExtension {
+public class MaterialsCraftingExtension<T extends CraftingRecipe & MaterialsCraftingTableRecipe> implements LegacyCraftingExtension {
   private static final String RESULT_SLOT = "result";
 
   protected final T recipe;
@@ -43,6 +43,13 @@ public class MaterialsCraftingExtension<T extends CraftingRecipe & MaterialsCraf
   private final int[] outputLink;
   /** List of slot indices matching each part */
   private final List<int[]> partSlots;
+  /** PORT (DJ3 1.21.1): ID do RecipeHolder, preenchido pelo adaptador */
+  protected ResourceLocation recipeId = TConstruct.getResource("unknown");
+
+  @Override
+  public void setRecipeId(ResourceLocation id) {
+    this.recipeId = id;
+  }
 
   public MaterialsCraftingExtension(T recipe) {
     this.recipe = recipe;
@@ -85,10 +92,6 @@ public class MaterialsCraftingExtension<T extends CraftingRecipe & MaterialsCraf
     return new int[] {0};
   }
 
-  @Override
-  public ResourceLocation getRegistryName() {
-    return recipe.getId();
-  }
 
   /** Gets a modifiable list of inputs to the given recipe */
   private static List<List<ItemStack>> getInputs(CraftingRecipe recipe) {
@@ -98,12 +101,12 @@ public class MaterialsCraftingExtension<T extends CraftingRecipe & MaterialsCraf
 
   /** Sets the recipe in the builder */
   @Deprecated
-  public static void setRecipe(ICraftingCategoryExtension self, IRecipeLayoutBuilder builder, ICraftingGridHelper craftingGridHelper, CraftingRecipe recipe, List<ItemStack> result, ItemStack plainResult, @Nullable int[] materialSlots) {
-    setRecipe(self, builder, craftingGridHelper, recipe.getId(), getInputs(recipe), result, plainResult, materialSlots);
+  public static void setRecipe(LegacyCraftingExtension self, IRecipeLayoutBuilder builder, ICraftingGridHelper craftingGridHelper, ResourceLocation recipeId, CraftingRecipe recipe, List<ItemStack> result, ItemStack plainResult, @Nullable int[] materialSlots) {
+    setRecipe(self, builder, craftingGridHelper, recipeId, getInputs(recipe), result, plainResult, materialSlots);
   }
 
   /** Sets the recipe in the builder */
-  public static void setRecipe(ICraftingCategoryExtension self, IRecipeLayoutBuilder builder, ICraftingGridHelper craftingGridHelper, ResourceLocation id, List<List<ItemStack>> inputStacks, List<ItemStack> result, ItemStack plainResult, @Nullable int[] materialSlots) {
+  public static void setRecipe(LegacyCraftingExtension self, IRecipeLayoutBuilder builder, ICraftingGridHelper craftingGridHelper, ResourceLocation id, List<List<ItemStack>> inputStacks, List<ItemStack> result, ItemStack plainResult, @Nullable int[] materialSlots) {
     builder.addInvisibleIngredients(RecipeIngredientRole.OUTPUT).addItemStack(plainResult);
 
     // shapeless needs its width and height set, but we also want to recover those sizes, so calculate it locally
@@ -123,7 +126,7 @@ public class MaterialsCraftingExtension<T extends CraftingRecipe & MaterialsCraf
       int fHeight = height;
       builder.createFocusLink(Streams.concat(
         Stream.of(output),
-        Arrays.stream(materialSlots).mapToObj(i -> inputs.get(MantleJEIConstants.getCraftingIndex(i, fWidth, fHeight)))
+        Arrays.stream(materialSlots).mapToObj(i -> inputs.get(CraftingGridIndex.getCraftingIndex(i, fWidth, fHeight)))
       ).toArray(IRecipeSlotBuilder[]::new));
     }
   }
@@ -155,7 +158,7 @@ public class MaterialsCraftingExtension<T extends CraftingRecipe & MaterialsCraf
         }
       }
     }
-    setRecipe(this, builder, craftingGridHelper, recipe.getId(), inputs, result, plainResult, outputLink);
+    setRecipe(this, builder, craftingGridHelper, recipeId, inputs, result, plainResult, outputLink);
   }
 
   @Override
@@ -172,7 +175,7 @@ public class MaterialsCraftingExtension<T extends CraftingRecipe & MaterialsCraf
         // find input materials and use to set the output
         List<MaterialVariantId> variants = new ArrayList<>(partSlots.size());
         for (int[] partSlot : partSlots) {
-          ItemStack stack = recipeSlots.get(MantleJEIConstants.getCraftingIndex(partSlot[0], width, height)).getDisplayedItemStack().orElse(ItemStack.EMPTY);
+          ItemStack stack = recipeSlots.get(CraftingGridIndex.getCraftingIndex(partSlot[0], width, height)).getDisplayedItemStack().orElse(ItemStack.EMPTY);
           variants.add(MaterialRecipeCache.getMaterial(stack));
         }
         variants.addAll(recipe.getExtraMaterials());
