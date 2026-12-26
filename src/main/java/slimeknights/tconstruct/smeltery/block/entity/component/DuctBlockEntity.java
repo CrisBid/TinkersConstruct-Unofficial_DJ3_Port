@@ -14,9 +14,6 @@ import net.minecraft.world.inventory.AbstractContainerMenu;
 import net.minecraft.world.level.block.entity.BlockEntityType;
 import net.minecraft.world.level.block.state.BlockState;
 import net.neoforged.neoforge.client.model.data.ModelData;
-import net.minecraftforge.common.capabilities.Capability;
-import net.neoforged.neoforge.capabilities.Capabilities;
-import net.minecraftforge.common.util.LazyOptional;
 import net.neoforged.neoforge.fluids.capability.IFluidHandler;
 import net.neoforged.neoforge.items.IItemHandler;
 import slimeknights.mantle.util.RetexturedHelper;
@@ -40,7 +37,6 @@ public class DuctBlockEntity extends SmelteryFluidIO implements MenuProvider {
 
   @Getter
   private final DuctItemHandler itemHandler = new DuctItemHandler(this);
-  private final LazyOptional<IItemHandler> itemCapability = LazyOptional.of(() -> itemHandler);
 
   public DuctBlockEntity(BlockPos pos, BlockState state) {
     this(TinkerSmeltery.duct.get(), pos, state);
@@ -67,24 +63,14 @@ public class DuctBlockEntity extends SmelteryFluidIO implements MenuProvider {
 
   /* Capability */
 
-  @Nonnull
-  @Override
-  public <C> LazyOptional<C> getCapability(Capability<C> capability, @Nullable Direction facing) {
-    if (capability == Capabilities.ITEM_HANDLER) {
-      return itemCapability.cast();
-    }
-    return super.getCapability(capability, facing);
+  /** PORT (DJ3 1.21.1): capability exposure, registered in a RegisterCapabilitiesEvent */
+  public IItemHandler getItemHandler(@Nullable Direction side) {
+    return itemHandler;
   }
 
   @Override
-  public void invalidateCaps() {
-    super.invalidateCaps();
-    itemCapability.invalidate();
-  }
-
-  @Override
-  protected LazyOptional<IFluidHandler> makeWrapper(LazyOptional<IFluidHandler> capability) {
-    return LazyOptional.of(() -> new DuctTankWrapper(capability.orElse(emptyInstance), itemHandler));
+  protected IFluidHandler makeWrapper(IFluidHandler capability) {
+    return new DuctTankWrapper(capability, itemHandler);
   }
 
   @Nonnull
@@ -113,13 +99,13 @@ public class DuctBlockEntity extends SmelteryFluidIO implements MenuProvider {
   public void loadAdditional(CompoundTag tags, HolderLookup.Provider registries) {
     super.loadAdditional(tags, registries);
     if (tags.contains(TAG_ITEM, Tag.TAG_COMPOUND)) {
-      itemHandler.readFromNBT(tags.getCompound(TAG_ITEM));
+      itemHandler.readFromNBT(registries, tags.getCompound(TAG_ITEM));
     }
   }
 
   @Override
-  public void handleUpdateTag(CompoundTag tag) {
-    super.handleUpdateTag(tag);
+  public void handleUpdateTag(CompoundTag tag, HolderLookup.Provider registries) {
+    super.handleUpdateTag(tag, registries);
     if (level != null && level.isClientSide) {
       updateFluid();
     }
@@ -128,6 +114,6 @@ public class DuctBlockEntity extends SmelteryFluidIO implements MenuProvider {
   @Override
   public void saveSynced(CompoundTag tags, HolderLookup.Provider registries) {
     super.saveSynced(tags, registries);
-    tags.put(TAG_ITEM, itemHandler.writeToNBT());
+    tags.put(TAG_ITEM, itemHandler.writeToNBT(registries));
   }
 }

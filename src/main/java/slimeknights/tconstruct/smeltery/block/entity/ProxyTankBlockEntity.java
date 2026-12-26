@@ -1,5 +1,11 @@
 package slimeknights.tconstruct.smeltery.block.entity;
 
+import javax.annotation.Nullable;
+
+import net.neoforged.neoforge.items.IItemHandler;
+
+import net.neoforged.neoforge.fluids.capability.IFluidHandler;
+
 import net.minecraft.core.HolderLookup;
 import lombok.Getter;
 import net.minecraft.core.BlockPos;
@@ -11,10 +17,7 @@ import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.block.entity.BlockEntityType;
 import net.minecraft.world.level.block.state.BlockState;
-import net.minecraftforge.common.capabilities.Capability;
 import net.neoforged.neoforge.capabilities.Capabilities;
-import net.minecraftforge.common.util.LazyOptional;
-import org.jetbrains.annotations.Nullable;
 import slimeknights.mantle.block.entity.MantleBlockEntity;
 import slimeknights.mantle.fluid.FluidTransferHelper;
 import slimeknights.tconstruct.library.fluid.IFluidTankUpdater;
@@ -28,8 +31,6 @@ public class ProxyTankBlockEntity extends MantleBlockEntity implements IFluidTan
   /** Direct access to the fluid handler and item handler */
   @Getter
   private final ProxyItemTank<ProxyTankBlockEntity> itemTank = new ProxyItemTank<>(this);
-  /** Capability instance for both items and fluids */
-  private final LazyOptional<ProxyItemTank<?>> capability = LazyOptional.of(() -> itemTank);
   /** Last comparator strength to reduce block updates */
   private int lastStrength = -1;
   protected ProxyTankBlockEntity(BlockEntityType<?> type, BlockPos pos, BlockState state) {
@@ -43,19 +44,18 @@ public class ProxyTankBlockEntity extends MantleBlockEntity implements IFluidTan
 
   /* Capability */
 
-  @Override
-  public <T> LazyOptional<T> getCapability(Capability<T> cap, @Nullable Direction side) {
-    if (cap == Capabilities.ITEM_HANDLER || cap == Capabilities.FLUID_HANDLER) {
-      return capability.cast();
-    }
-    return super.getCapability(cap, side);
+  /** PORT (DJ3 1.21.1): capability exposure, registered in a RegisterCapabilitiesEvent */
+  @Nullable
+  public IFluidHandler getFluidHandler(@Nullable Direction side) {
+    return itemTank;
   }
 
-  @Override
-  public void invalidateCaps() {
-    super.invalidateCaps();
-    capability.invalidate();
+  /** PORT (DJ3 1.21.1): capability exposure, registered in a RegisterCapabilitiesEvent */
+  @Nullable
+  public IItemHandler getItemHandler(@Nullable Direction side) {
+    return itemTank;
   }
+
 
 
   /* Comparators */
@@ -150,13 +150,13 @@ public class ProxyTankBlockEntity extends MantleBlockEntity implements IFluidTan
   public void loadAdditional(CompoundTag tag, HolderLookup.Provider registries) {
     super.loadAdditional(tag, registries);
     if (tag.contains(TAG_ITEM, Tag.TAG_COMPOUND)) {
-      itemTank.readFromNBT(tag.getCompound(TAG_ITEM));
+      itemTank.readFromNBT(registries, tag.getCompound(TAG_ITEM));
     }
   }
 
   @Override
   protected void saveSynced(CompoundTag tag, HolderLookup.Provider registries) {
     super.saveSynced(tag, registries);
-    tag.put(TAG_ITEM, itemTank.writeToNBT());
+    tag.put(TAG_ITEM, itemTank.writeToNBT(registries));
   }
 }

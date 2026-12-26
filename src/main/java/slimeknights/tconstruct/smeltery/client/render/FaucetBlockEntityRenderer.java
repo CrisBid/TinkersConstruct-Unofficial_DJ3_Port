@@ -1,5 +1,6 @@
 package slimeknights.tconstruct.smeltery.client.render;
 
+import net.minecraft.world.phys.AABB;
 import com.mojang.blaze3d.vertex.PoseStack;
 import com.mojang.blaze3d.vertex.VertexConsumer;
 import net.minecraft.client.Minecraft;
@@ -27,6 +28,12 @@ import java.util.function.Function;
 
 public class FaucetBlockEntityRenderer implements BlockEntityRenderer<FaucetBlockEntity> {
   public FaucetBlockEntityRenderer(Context context) {}
+  /** PORT (DJ3 1.21.1): render bounds moved to the renderer */
+  @Override
+  public AABB getRenderBoundingBox(FaucetBlockEntity blockEntity) {
+    return blockEntity.getRenderBoundingBox();
+  }
+
 
   @Override
   public void render(FaucetBlockEntity tileEntity, float partialTicks, PoseStack matrices, MultiBufferSource bufferIn, int combinedLightIn, int combinedOverlayIn) {
@@ -59,7 +66,7 @@ public class FaucetBlockEntityRenderer implements BlockEntityRenderer<FaucetBloc
       combinedLightIn = FluidRenderer.withBlockLight(combinedLightIn, fluidType.getLightLevel(renderFluid));
 
       // render all cubes in the model
-      VertexConsumer buffer = bufferIn.getBuffer(MantleRenderTypes.FLUID);
+      VertexConsumer buffer = bufferIn.getBuffer(FluidRenderer.getRenderType(true, true) /* PORT (DJ3 1.21.1): MantleRenderTypes.FLUID removed */);
       for (FluidCuboid cube : fluids) {
         FluidRenderer.renderCuboid(matrices, buffer, cube, 0, still, flowing, color, combinedLightIn, false);
       }

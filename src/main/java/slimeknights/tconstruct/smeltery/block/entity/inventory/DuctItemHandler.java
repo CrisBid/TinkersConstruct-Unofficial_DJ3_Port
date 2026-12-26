@@ -1,5 +1,6 @@
 package slimeknights.tconstruct.smeltery.block.entity.inventory;
 
+import net.neoforged.neoforge.fluids.capability.IFluidHandlerItem;
 import net.minecraft.core.BlockPos;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.Level;
@@ -73,9 +74,8 @@ public class DuctItemHandler extends SingleItemHandler<DuctBlockEntity> {
       }
     }
     // the item must contain fluid (no empty cans or buckets)
-    return stack.getCapability(Capabilities.FLUID_HANDLER_ITEM)
-                .filter(cap -> !cap.getFluidInTank(0).isEmpty())
-                .isPresent();
+    IFluidHandlerItem cap = stack.getCapability(Capabilities.FluidHandler.ITEM);
+    return cap != null && !cap.getFluidInTank(0).isEmpty();
   }
 
   /**

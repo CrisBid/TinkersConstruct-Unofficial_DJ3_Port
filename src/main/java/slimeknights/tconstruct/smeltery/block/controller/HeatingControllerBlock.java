@@ -1,5 +1,7 @@
 package slimeknights.tconstruct.smeltery.block.controller;
 
+import net.minecraft.world.InteractionResult;
+import net.minecraft.world.level.LevelReader;
 import net.minecraft.world.item.Item;
 import net.minecraft.core.BlockPos;
 import net.minecraft.network.chat.Component;
@@ -33,16 +35,16 @@ public abstract class HeatingControllerBlock extends ControllerBlock {
   }
 
   @Override
-  protected boolean openGui(Player player, Level world, BlockPos pos) {
-    super.openGui(player, world, pos);
+  protected InteractionResult openGui(BlockState state, Level world, BlockPos pos, Player player) {
+    InteractionResult result = super.openGui(state, world, pos, player);
     // only need to update if holding the proper items
     if (!world.isClientSide && world.getBlockEntity(pos) instanceof HeatingStructureBlockEntity te) {
-      MultiblockResult result = te.getStructureResult();
-      if (!result.isSuccess() && te.showDebugBlockBorder(player)) {
-        TinkerNetwork.getInstance().sendTo(new StructureErrorPositionPacket(pos, result.getPos()), player);
+      MultiblockResult structure = te.getStructureResult();
+      if (!structure.isSuccess() && te.showDebugBlockBorder(player)) {
+        TinkerNetwork.getInstance().sendTo(new StructureErrorPositionPacket(pos, structure.getPos()), player);
       }
     }
-    return true;
+    return result.consumesAction() ? result : InteractionResult.sidedSuccess(world.isClientSide);
   }
 
   @Override
@@ -68,7 +70,7 @@ public abstract class HeatingControllerBlock extends ControllerBlock {
     if (world.getBlockEntity(pos) instanceof HeatingStructureBlockEntity te) {
       // update controller texture
       if (TinkerItemData.hasTag(stack)) {
-        te.updateTexture(RetexturedHelper.getTextureName(stack));
+        te.updateTexture(RetexturedHelper.getTexture(stack));
       }
       // check structure
       te.updateStructure();
@@ -85,7 +87,7 @@ public abstract class HeatingControllerBlock extends ControllerBlock {
   }
 
   @Override
-  public ItemStack getCloneItemStack(BlockState state, HitResult target, BlockGetter world, BlockPos pos, Player player) {
+  public ItemStack getCloneItemStack(BlockState state, HitResult target, LevelReader world, BlockPos pos, Player player) {
     return RetexturedBlock.getPickBlock(world, pos, state);
   }
 

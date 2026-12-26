@@ -16,9 +16,7 @@ import net.minecraft.world.level.block.entity.BlockEntityTicker;
 import net.minecraft.world.level.block.entity.BlockEntityType;
 import net.minecraft.world.level.block.state.BlockState;
 import net.neoforged.neoforge.client.model.data.ModelData;
-import net.minecraftforge.common.capabilities.Capability;
 import net.neoforged.neoforge.capabilities.Capabilities;
-import net.minecraftforge.common.util.LazyOptional;
 import net.neoforged.neoforge.fluids.capability.IFluidHandler;
 import net.neoforged.neoforge.items.IItemHandler;
 import org.jetbrains.annotations.NotNull;
@@ -56,8 +54,6 @@ public class MelterBlockEntity extends NameableBlockEntity implements ITankInven
   /** Internal fluid tank output */
   @Getter
   protected final FluidTankAnimated tank = new FluidTankAnimated(TANK_CAPACITY, this);
-  /** Capability holder for the tank */
-  private final LazyOptional<IFluidHandler> tankHolder = LazyOptional.of(() -> tank);
   /** Last comparator strength to reduce block updates */
   @Getter @Setter
   private int lastStrength = -1;
@@ -68,8 +64,6 @@ public class MelterBlockEntity extends NameableBlockEntity implements ITankInven
   /* Heating */
   /** Handles all the melting needs */
   private final MeltingModuleInventory meltingInventory = new MeltingModuleInventory(this, tank, Config.COMMON.melterOreRate, 3);
-  /** Capability holder for the tank */
-  private final LazyOptional<IItemHandler> inventoryHolder = LazyOptional.of(() -> meltingInventory);
 
   /** Fuel handling logic */
   @Getter
@@ -109,24 +103,18 @@ public class MelterBlockEntity extends NameableBlockEntity implements ITankInven
                     .with(ModelProperties.TANK_CAPACITY, tank.getCapacity()).build();
   }
 
-  @Nonnull
-  @Override
-  public <T> LazyOptional<T> getCapability(Capability<T> capability, @Nullable Direction facing) {
-    if (capability == Capabilities.FLUID_HANDLER) {
-      return tankHolder.cast();
-    }
-    if (capability == Capabilities.ITEM_HANDLER) {
-      return inventoryHolder.cast();
-    }
-    return super.getCapability(capability, facing);
+  /** PORT (DJ3 1.21.1): capability exposure, registered in a RegisterCapabilitiesEvent */
+  @Nullable
+  public IFluidHandler getFluidHandler(@Nullable Direction side) {
+    return tank;
   }
 
-  @Override
-  public void invalidateCaps() {
-    super.invalidateCaps();
-    this.tankHolder.invalidate();
-    this.inventoryHolder.invalidate();
+  /** PORT (DJ3 1.21.1): capability exposure, registered in a RegisterCapabilitiesEvent */
+  @Nullable
+  public IItemHandler getItemHandler(@Nullable Direction side) {
+    return meltingInventory;
   }
+
 
   /*
    * Melting
@@ -196,18 +184,18 @@ public class MelterBlockEntity extends NameableBlockEntity implements ITankInven
   @Override
   public void loadAdditional(CompoundTag tag, HolderLookup.Provider registries) {
     super.loadAdditional(tag, registries);
-    tank.readFromNBT(tag.getCompound(NBTTags.TANK));
+    tank.readFromNBT(registries, tag.getCompound(NBTTags.TANK));
     fuelModule.readFromTag(tag);
     if (tag.contains(TAG_INVENTORY, Tag.TAG_COMPOUND)) {
-      meltingInventory.readFromTag(tag.getCompound(TAG_INVENTORY));
+      meltingInventory.readFromTag(registries, tag.getCompound(TAG_INVENTORY));
     }
   }
 
   @Override
   public void saveSynced(CompoundTag tag, HolderLookup.Provider registries) {
     super.saveSynced(tag, registries);
-    tag.put(NBTTags.TANK, tank.writeToNBT(new CompoundTag()));
-    tag.put(TAG_INVENTORY, meltingInventory.writeToTag());
+    tag.put(NBTTags.TANK, tank.writeToNBT(registries, new CompoundTag()));
+    tag.put(TAG_INVENTORY, meltingInventory.writeToTag(registries));
   }
 
   @Override

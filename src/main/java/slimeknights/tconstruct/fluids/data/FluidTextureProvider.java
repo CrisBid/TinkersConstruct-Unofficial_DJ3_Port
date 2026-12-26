@@ -20,8 +20,7 @@ public class FluidTextureProvider extends AbstractFluidTextureProvider {
   @Override
   public void addTextures() {
     // basic
-    root(TinkerFluids.powderedSnow);
-    root(TinkerFluids.potion).color(0xfff800f8);
+    // PORT (DJ3 1.21.1): potion, powder snow, honey and vanilla stews are Mantle fluids, Mantle generates their data
     // slime
     waterFog(slime(TinkerFluids.earthSlime, "earth"));
     waterFog(slime(TinkerFluids.skySlime, "sky"));
@@ -31,10 +30,6 @@ public class FluidTextureProvider extends AbstractFluidTextureProvider {
     waterFog(slime(TinkerFluids.venom));
     moltenFog(slime(TinkerFluids.liquidSoul, "soul"));
     // food
-    waterFog(folder(TinkerFluids.honey, "food"));
-    tintedStew(TinkerFluids.beetrootSoup).color(0xFF84160D);
-    tintedStew(TinkerFluids.mushroomStew).color(0xFFCD8C6F);
-    tintedStew(TinkerFluids.rabbitStew).color(0xFF984A2C);
     tintedStew(TinkerFluids.meatSoup).color(0xFFE03E35);
 
     // molten
@@ -128,7 +123,7 @@ public class FluidTextureProvider extends AbstractFluidTextureProvider {
 
   /** Creates a texture in the root folder */
   private FluidTexture.Builder root(FluidObject<?> fluid) {
-    return texture(fluid).wrapId("fluid/", "/", false, false);
+    return texture(fluid).wrapId("fluid/", "/").still().flowing(); // PORT (DJ3 1.21.1): no overlay or camera, as in 1.20
   }
 
   /** Creates a texture using the given fixed name in the fluid folder */
@@ -139,7 +134,7 @@ public class FluidTextureProvider extends AbstractFluidTextureProvider {
 
   /** Creates a texture using the fluid's ID in the given folder */
   private FluidTexture.Builder folder(FluidObject<?> fluid, String folder) {
-    return named(fluid, folder + '/' + fluid.getId().getPath());
+    return named(fluid, folder + '/' + fluid.id().getPath());
   }
 
   /** Creates a texture in the slime folder using the ID */

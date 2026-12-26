@@ -1,5 +1,6 @@
 package slimeknights.tconstruct.library.recipe.ingredient;
 
+import net.neoforged.neoforge.common.crafting.CompoundIngredient;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.world.item.ItemStack;
@@ -17,6 +18,14 @@ import java.util.stream.Stream;
  */
 public record ItemNameIngredient(ResourceLocation name) implements ICustomIngredient {
   public static final RecordLoadable<ItemNameIngredient> LOADER = RecordLoadable.create(Loadables.RESOURCE_LOCATION.requiredField("item", ItemNameIngredient::name), ItemNameIngredient::new);
+
+  /** Creates an ingredient matching any of the given names */
+  public static Ingredient from(ResourceLocation... names) {
+    if (names.length == 1) {
+      return from(names[0]);
+    }
+    return CompoundIngredient.of(java.util.Arrays.stream(names).map(ItemNameIngredient::from).toArray(Ingredient[]::new));
+  }
 
   /** Creates an ingredient for the given name */
   public static Ingredient from(ResourceLocation name) {

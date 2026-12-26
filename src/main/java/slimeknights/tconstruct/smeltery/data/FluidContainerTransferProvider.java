@@ -1,5 +1,8 @@
 package slimeknights.tconstruct.smeltery.data;
 
+import net.neoforged.neoforge.fluids.crafting.SizedFluidIngredient;
+import java.util.concurrent.CompletableFuture;
+import net.minecraft.core.HolderLookup;
 import slimeknights.tconstruct.library.recipe.ingredient.FluidIngredient;
 import net.minecraft.data.PackOutput;
 import net.minecraft.resources.ResourceLocation;
@@ -20,12 +23,12 @@ import slimeknights.tconstruct.library.recipe.FluidValues;
 import slimeknights.tconstruct.shared.block.SlimeType;
 
 public class FluidContainerTransferProvider extends AbstractFluidContainerTransferProvider {
-  public FluidContainerTransferProvider(PackOutput packOutput) {
-    super(packOutput, TConstruct.MOD_ID);
+  public FluidContainerTransferProvider(PackOutput packOutput, CompletableFuture<HolderLookup.Provider> registries) {
+    super(packOutput, TConstruct.MOD_ID, registries);
   }
 
   @Override
-  protected void addTransfers() {
+  protected void addTransfers(HolderLookup.Provider lookup) {
     addFillEmpty("meat_soup_", TinkerFluids.meatSoupBowl, Items.BOWL, TinkerFluids.meatSoup, FluidValues.BOWL, false);
     // these bottles are fluid handlers, but glass bottles are not
     addBottleFill("venom_bottle_fill", TinkerFluids.venomBottle, TinkerFluids.venom);
@@ -44,7 +47,7 @@ public class FluidContainerTransferProvider extends AbstractFluidContainerTransf
 
   /** Adds a recipe for a bottle that fills with 250mb of fluid, emptying is assumed handled */
   protected void addBottleFill(String name, ItemLike output, FluidObject<?> fluid) {
-    addTransfer(name, new FillFluidContainerTransfer(Ingredient.of(Items.GLASS_BOTTLE), ItemOutput.fromItem(output), FluidIngredient.of(fluid, FluidValues.BOTTLE)));
+    addTransfer(name, new FillFluidContainerTransfer(Ingredient.of(Items.GLASS_BOTTLE), ItemOutput.fromItem(output), fluid.ingredient(FluidValues.BOTTLE)));
   }
 
   /** Adds a recipe to empty an item, returning no container */

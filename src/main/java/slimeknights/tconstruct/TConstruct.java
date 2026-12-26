@@ -127,6 +127,7 @@ public class TConstruct {
     // smeltery
     bus.register(new TinkerSmeltery());
     bus.register(new TinkerFluids());
+    TinkerFluids.registerMantleFluids(bus); // PORT (DJ3 1.21.1): potion, powder snow, honey and stews come from Mantle
 
     // init deferred registers
     TinkerModule.initRegisters(bus);

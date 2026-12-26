@@ -1,5 +1,12 @@
 package slimeknights.tconstruct.smeltery;
 
+import slimeknights.tconstruct.library.tools.part.IMaterialItem;
+import net.neoforged.neoforge.capabilities.Capabilities;
+import net.neoforged.neoforge.capabilities.RegisterCapabilitiesEvent;
+import net.minecraft.core.registries.BuiltInRegistries;
+import slimeknights.tconstruct.smeltery.block.entity.controller.HeatingStructureBlockEntity;
+import slimeknights.tconstruct.smeltery.item.TankItemFluidHandler;
+import slimeknights.tconstruct.smeltery.item.CopperCanFluidHandler;
 import net.neoforged.neoforge.registries.DeferredBlock;
 import net.neoforged.neoforge.registries.DeferredItem;
 
@@ -49,7 +56,6 @@ import slimeknights.tconstruct.common.TinkerModule;
 import slimeknights.tconstruct.common.TinkerTags;
 import slimeknights.tconstruct.common.registration.CastItemObject;
 import slimeknights.tconstruct.fluids.TinkerFluids;
-import slimeknights.tconstruct.fluids.item.EmptyPotionTransfer;
 import slimeknights.tconstruct.library.recipe.FluidValues;
 import slimeknights.tconstruct.library.recipe.TinkerRecipeTypes;
 import slimeknights.tconstruct.library.recipe.alloying.AlloyRecipe;
@@ -168,10 +174,10 @@ public final class TinkerSmeltery extends TinkerModule {
   static {
     Properties properties = searedSolidProps(1);
     Supplier<SearedBlock> searedBlock = () -> new SearedBlock(properties, false);
-    searedStone = BLOCKS.registerBuilding("seared_stone", searedBlock).blockItem(TOOLTIP_BLOCK_ITEM).build();
-    searedCobble = BLOCKS.registerBuilding("seared_cobble", searedBlock).blockItem(TOOLTIP_BLOCK_ITEM).wall();
-    searedPaver = BLOCKS.registerBuilding("seared_paver", searedBlock).blockItem(TOOLTIP_BLOCK_ITEM).build();
-    searedBricks = BLOCKS.registerBuilding("seared_bricks", searedBlock).blockItem(TOOLTIP_BLOCK_ITEM).wall();
+    searedStone = BLOCKS.registerBuilding("seared_stone", properties).block(p -> new SearedBlock(p, false)).blockItem(TOOLTIP_BLOCK_ITEM).build();
+    searedCobble = BLOCKS.registerBuilding("seared_cobble", properties).block(p -> new SearedBlock(p, false)).blockItem(TOOLTIP_BLOCK_ITEM).wall();
+    searedPaver = BLOCKS.registerBuilding("seared_paver", properties).block(p -> new SearedBlock(p, false)).blockItem(TOOLTIP_BLOCK_ITEM).build();
+    searedBricks = BLOCKS.registerBuilding("seared_bricks", properties).block(p -> new SearedBlock(p, false)).blockItem(TOOLTIP_BLOCK_ITEM).wall();
     searedCrackedBricks = BLOCKS.register("seared_cracked_bricks", searedBlock, TOOLTIP_BLOCK_ITEM);
     searedFancyBricks = BLOCKS.register("seared_fancy_bricks", searedBlock, TOOLTIP_BLOCK_ITEM);
     searedTriangleBricks = BLOCKS.register("seared_triangle_bricks", searedBlock, TOOLTIP_BLOCK_ITEM);
@@ -188,8 +194,8 @@ public final class TinkerSmeltery extends TinkerModule {
     scorchedStone = BLOCKS.register("scorched_stone", pillar, TOOLTIP_BLOCK_ITEM);
     polishedScorchedStone = BLOCKS.register("polished_scorched_stone", pillar, TOOLTIP_BLOCK_ITEM);
     Supplier<SearedBlock> block = () -> new SearedBlock(properties, false);
-    scorchedBricks = BLOCKS.registerBuilding("scorched_bricks", block).blockItem(TOOLTIP_BLOCK_ITEM).fence();
-    scorchedRoad = BLOCKS.registerBuilding("scorched_road", block).blockItem(TOOLTIP_BLOCK_ITEM).build();
+    scorchedBricks = BLOCKS.registerBuilding("scorched_bricks", properties).block(p -> new SearedBlock(p, false)).blockItem(TOOLTIP_BLOCK_ITEM).fence();
+    scorchedRoad = BLOCKS.registerBuilding("scorched_road", properties).block(p -> new SearedBlock(p, false)).blockItem(TOOLTIP_BLOCK_ITEM).build();
     chiseledScorchedBricks = BLOCKS.register("chiseled_scorched_bricks", block, TOOLTIP_BLOCK_ITEM);
   }
   public static final DeferredBlock<Block> scorchedLamp = BLOCKS.register("scorched_lamp", () -> new SearedBlock(scorchedSolidProps(1).lightLevel(state -> 15), false), TOOLTIP_BLOCK_ITEM);
@@ -394,10 +400,10 @@ public final class TinkerSmeltery extends TinkerModule {
   public static final CastItemObject bowGripCast = ITEMS.registerCast(TinkerToolParts.bowGrip, ITEM_PROPS);
   public static final DeferredItem<Item> arrowCast = ITEMS.register("arrow_cast", TOOLTIP_ITEM);
   // armor
-  public static final CastItemObject helmetPlatingCast = ITEMS.registerCast("helmet_plating", () -> new PartCastItem(ITEM_PROPS, () -> TinkerToolParts.plating.get(ArmorItem.Type.HELMET)));
-  public static final CastItemObject chestplatePlatingCast = ITEMS.registerCast("chestplate_plating", () -> new PartCastItem(ITEM_PROPS, () -> TinkerToolParts.plating.get(ArmorItem.Type.CHESTPLATE)));
-  public static final CastItemObject leggingsPlatingCast = ITEMS.registerCast("leggings_plating", () -> new PartCastItem(ITEM_PROPS, () -> TinkerToolParts.plating.get(ArmorItem.Type.LEGGINGS)));
-  public static final CastItemObject bootsPlatingCast = ITEMS.registerCast("boots_plating", () -> new PartCastItem(ITEM_PROPS, () -> TinkerToolParts.plating.get(ArmorItem.Type.BOOTS)));
+  public static final CastItemObject helmetPlatingCast = ITEMS.registerCast("helmet_plating", () -> new PartCastItem(ITEM_PROPS, () -> (IMaterialItem) TinkerToolParts.plating.get(ArmorItem.Type.HELMET)));
+  public static final CastItemObject chestplatePlatingCast = ITEMS.registerCast("chestplate_plating", () -> new PartCastItem(ITEM_PROPS, () -> (IMaterialItem) TinkerToolParts.plating.get(ArmorItem.Type.CHESTPLATE)));
+  public static final CastItemObject leggingsPlatingCast = ITEMS.registerCast("leggings_plating", () -> new PartCastItem(ITEM_PROPS, () -> (IMaterialItem) TinkerToolParts.plating.get(ArmorItem.Type.LEGGINGS)));
+  public static final CastItemObject bootsPlatingCast = ITEMS.registerCast("boots_plating", () -> new PartCastItem(ITEM_PROPS, () -> (IMaterialItem) TinkerToolParts.plating.get(ArmorItem.Type.BOOTS)));
   public static final CastItemObject mailleCast = ITEMS.registerCast(TinkerToolParts.maille, ITEM_PROPS);
   // dummy cast creation items
   public static final EnumObject<ArmorItem.Type,Item> dummyPlating = ITEMS.registerEnum(slimeknights.tconstruct.library.utils.ArmorTypes.values(), "plating_dummy", type -> new DummyMaterialItem(ITEM_PROPS));
@@ -462,13 +468,40 @@ public final class TinkerSmeltery extends TinkerModule {
     });
   }
 
-  @SuppressWarnings("removal")
+  /** PORT (DJ3 1.21.1): capabilities are no longer attached through getCapability, register them all here */
   @SubscribeEvent
-  void registerSerializers(RegisterEvent event) {
-    if (event.getRegistryKey() == Registries.RECIPE_SERIALIZER) {
-      FluidContainerTransferManager.TRANSFER_LOADERS.registerDeserializer(EmptyPotionTransfer.ID, EmptyPotionTransfer.DESERIALIZER);
+  void registerCapabilities(RegisterCapabilitiesEvent event) {
+    // fluid handlers
+    event.registerBlockEntity(Capabilities.FluidHandler.BLOCK, tank.get(), TankBlockEntity::getFluidHandler);
+    event.registerBlockEntity(Capabilities.FluidHandler.BLOCK, lantern.get(), TankBlockEntity::getFluidHandler);
+    event.registerBlockEntity(Capabilities.FluidHandler.BLOCK, castingTank.get(), CastingTankBlockEntity::getFluidHandler);
+    event.registerBlockEntity(Capabilities.FluidHandler.BLOCK, proxyTank.get(), ProxyTankBlockEntity::getFluidHandler);
+    event.registerBlockEntity(Capabilities.FluidHandler.BLOCK, basin.get(), CastingBlockEntity::getFluidHandler);
+    event.registerBlockEntity(Capabilities.FluidHandler.BLOCK, table.get(), CastingBlockEntity::getFluidHandler);
+    event.registerBlockEntity(Capabilities.FluidHandler.BLOCK, melter.get(), MelterBlockEntity::getFluidHandler);
+    event.registerBlockEntity(Capabilities.FluidHandler.BLOCK, alloyer.get(), AlloyerBlockEntity::getFluidHandler);
+    event.registerBlockEntity(Capabilities.FluidHandler.BLOCK, channel.get(), ChannelBlockEntity::getFluidHandler);
+    event.registerBlockEntity(Capabilities.FluidHandler.BLOCK, drain.get(), SmelteryFluidIO::getHandler);
+    event.registerBlockEntity(Capabilities.FluidHandler.BLOCK, duct.get(), DuctBlockEntity::getHandler);
+    // item handlers
+    event.registerBlockEntity(Capabilities.ItemHandler.BLOCK, proxyTank.get(), ProxyTankBlockEntity::getItemHandler);
+    event.registerBlockEntity(Capabilities.ItemHandler.BLOCK, heater.get(), HeaterBlockEntity::getItemHandler);
+    event.registerBlockEntity(Capabilities.ItemHandler.BLOCK, fluidCannon.get(), FluidCannonBlockEntity::getItemHandler);
+    event.registerBlockEntity(Capabilities.ItemHandler.BLOCK, melter.get(), MelterBlockEntity::getItemHandler);
+    event.registerBlockEntity(Capabilities.ItemHandler.BLOCK, smeltery.get(), HeatingStructureBlockEntity::getItemHandler);
+    event.registerBlockEntity(Capabilities.ItemHandler.BLOCK, foundry.get(), HeatingStructureBlockEntity::getItemHandler);
+    event.registerBlockEntity(Capabilities.ItemHandler.BLOCK, chute.get(), ChuteBlockEntity::getHandler);
+    event.registerBlockEntity(Capabilities.ItemHandler.BLOCK, duct.get(), DuctBlockEntity::getItemHandler);
+    // items
+    for (Item item : BuiltInRegistries.ITEM) {
+      if (item instanceof TankItem tankItem) {
+        event.registerItem(Capabilities.FluidHandler.ITEM, (stack, ctx) -> new TankItemFluidHandler(tankItem, stack), item);
+      }
     }
+    event.registerItem(Capabilities.FluidHandler.ITEM, (stack, ctx) -> new CopperCanFluidHandler(stack), copperCan.get());
   }
+
+  // PORT (DJ3 1.21.1): potion transfers are registered by Mantle (mantle:empty_potion)
 
   @SubscribeEvent
   void gatherData(final GatherDataEvent event) {
@@ -476,7 +509,7 @@ public final class TinkerSmeltery extends TinkerModule {
     DataGenerator generator = event.getGenerator();
     PackOutput packOutput = generator.getPackOutput();
     generator.addProvider(server, new SmelteryRecipeProvider(packOutput, event.getLookupProvider()));
-    generator.addProvider(server, new FluidContainerTransferProvider(packOutput));
+    generator.addProvider(server, new FluidContainerTransferProvider(packOutput, event.getLookupProvider()));
   }
 
   /** Adds all relevant items to the creative tab */

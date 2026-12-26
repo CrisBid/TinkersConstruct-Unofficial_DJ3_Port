@@ -1,10 +1,11 @@
 package slimeknights.tconstruct.smeltery.network;
 
+import slimeknights.tconstruct.common.network.TinkerNetwork;
+import net.neoforged.neoforge.network.handling.IPayloadContext;
 import net.minecraft.network.RegistryFriendlyByteBuf;
 import lombok.RequiredArgsConstructor;
 import net.minecraft.core.BlockPos;
 import net.minecraft.network.FriendlyByteBuf;
-import slimeknights.tconstruct.common.network.IThreadsafePacket.Context;
 import slimeknights.mantle.network.BlockEntityPacket;
 import slimeknights.tconstruct.smeltery.block.entity.controller.HeatingStructureBlockEntity;
 
@@ -14,7 +15,7 @@ import javax.annotation.Nullable;
  * Packet to tell a multiblock to render a specific position as the cause of the error
  */
 @RequiredArgsConstructor
-public class StructureErrorPositionPacket implements BlockEntityPacket<HeatingStructureBlockEntity> {
+public class StructureErrorPositionPacket implements BlockEntityPacket<HeatingStructureBlockEntity>, TinkerNetwork.IEncodablePacket {
   private final BlockPos controllerPos;
   @Nullable
   private final BlockPos errorPos;
@@ -45,12 +46,12 @@ public class StructureErrorPositionPacket implements BlockEntityPacket<HeatingSt
   }
 
   @Override
-  public Class<HeatingStructureBlockEntity> type() {
+  public Class<HeatingStructureBlockEntity> blockEntityType() {
     return HeatingStructureBlockEntity.class;
   }
 
   @Override
-  public void handleBlockEntity(Context context, HeatingStructureBlockEntity be) {
+  public void handleBlockEntity(IPayloadContext context, HeatingStructureBlockEntity be) {
     be.setErrorPos(errorPos);
   }
 }

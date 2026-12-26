@@ -1,5 +1,6 @@
 package slimeknights.tconstruct.smeltery.client.render;
 
+import slimeknights.mantle.client.render.FluidRenderer;
 import com.mojang.blaze3d.vertex.PoseStack;
 import net.minecraft.client.renderer.MultiBufferSource;
 import net.minecraft.client.renderer.blockentity.BlockEntityRenderer;
@@ -26,7 +27,7 @@ public class TankInventoryBlockEntityRenderer<T extends BlockEntity & ITankInven
   public void render(T melter, float partialTicks, PoseStack matrices, MultiBufferSource buffer, int light, int combinedOverlayIn) {
     BlockState state = melter.getBlockState();
     FluidModel fluids = Config.CLIENT.tankFluidModel.get() ? FluidModel.EMPTY : FluidModel.getModel(state);
-    List<RenderItem> renderItems = RenderItem.STATE_REGISTRY.get(state, List.of());
+    List<RenderItem> renderItems = RenderItem.REGISTRY.get(state, List.of());
     if (!fluids.isEmpty() || !renderItems.isEmpty()) {
       // rotate the matrix
       boolean isRotated = RenderingHelper.applyRotation(matrices, state.getValue(directionProperty));

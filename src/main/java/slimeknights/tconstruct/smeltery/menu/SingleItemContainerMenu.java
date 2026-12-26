@@ -1,5 +1,6 @@
 package slimeknights.tconstruct.smeltery.menu;
 
+import net.neoforged.neoforge.items.IItemHandler;
 import net.minecraft.network.FriendlyByteBuf;
 import net.minecraft.world.entity.player.Inventory;
 import net.minecraft.world.level.block.entity.BlockEntity;
@@ -17,8 +18,10 @@ public class SingleItemContainerMenu extends TriggeringBaseContainerMenu<BlockEn
   public SingleItemContainerMenu(int id, @Nullable Inventory inv, @Nullable BlockEntity te) {
     super(TinkerSmeltery.singleItemContainer.get(), id, inv, te);
     if (te != null) {
-      te.getCapability(Capabilities.ITEM_HANDLER)
-        .ifPresent(handler -> this.addSlot(new SmartItemHandlerSlot(handler, 0, 80, 20)));
+      IItemHandler handler = te.getLevel() == null ? null : te.getLevel().getCapability(Capabilities.ItemHandler.BLOCK, te.getBlockPos(), te.getBlockState(), te, null);
+      if (handler != null) {
+        this.addSlot(new SmartItemHandlerSlot(handler, 0, 80, 20));
+      }
       this.addInventorySlots();
     }
   }

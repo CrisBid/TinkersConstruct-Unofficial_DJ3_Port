@@ -107,10 +107,7 @@ public class FluidTagProvider extends FluidTagsProvider {
     fluidTag(TinkerFluids.moltenSteeleaf);
     fluidTag(TinkerFluids.fieryLiquid);
     // unplacable fluids
-    fluidTag(TinkerFluids.honey);
-    fluidTag(TinkerFluids.beetrootSoup);
-    fluidTag(TinkerFluids.mushroomStew);
-    fluidTag(TinkerFluids.rabbitStew);
+    // PORT (DJ3 1.21.1): potion, powder snow, honey and vanilla stews are Mantle fluids, Mantle generates their data
     fluidTag(TinkerFluids.meatSoup);
 
     /* Normal tags */
@@ -120,8 +117,6 @@ public class FluidTagProvider extends FluidTagsProvider {
         .addTags(TinkerFluids.ichor.getTag())
         .addTag(TinkerFluids.enderSlime.getTag());
 
-    fluidTag(TinkerFluids.potion);
-    fluidTag(TinkerFluids.powderedSnow);
 
     // drowned want fluids that work nice in water, while wither skeletons want to complement the withering
     // both need to act as a swasher tutorial though

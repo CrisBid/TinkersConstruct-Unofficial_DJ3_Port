@@ -90,49 +90,45 @@ public class TableRecipeProvider extends BaseRecipeProvider {
       .unlockedBy("has_item", has(TinkerTables.pattern))
       .save(consumer, prefix(TinkerTables.craftingStation, folder));
     // station with log texture
-    ShapedRetexturedRecipeBuilder.fromShaped(
-      ShapedRecipeBuilder.shaped(RecipeCategory.DECORATIONS, TinkerTables.craftingStation)
+    ShapedRetexturedRecipeBuilder.shaped(TinkerTables.craftingStation).category(RecipeCategory.DECORATIONS)
         .define('p', TinkerTables.pattern)
         .define('w', ItemTags.LOGS)
         .pattern("p")
         .pattern("w")
-        .unlockedBy("has_item", has(TinkerTables.pattern)))
-      .setSource('w')
-      .build(consumer, wrap(TinkerTables.craftingStation, folder, "_from_logs"));
-    ShapedRetexturedRecipeBuilder.fromShaped(
-      ShapedRecipeBuilder.shaped(RecipeCategory.DECORATIONS, TinkerTables.craftingStation)
+        .unlockedBy("has_item", has(TinkerTables.pattern))
+      .source('w')
+      .save(consumer, wrap(TinkerTables.craftingStation, folder, "_from_logs"));
+    ShapedRetexturedRecipeBuilder.shaped(TinkerTables.craftingStation).category(RecipeCategory.DECORATIONS)
         .define('p', TinkerTables.pattern)
         .define('w', DifferenceIngredient.of(Ingredient.of(TinkerTags.Items.TABLES), Ingredient.of(TinkerTables.craftingStation.get())))
         .pattern("p")
         .pattern("w")
-        .unlockedBy("has_item", has(TinkerTables.pattern)))
-      .setSource('w')
-      .build(consumer, wrap(TinkerTables.craftingStation, folder, "_from_tables"));
+        .unlockedBy("has_item", has(TinkerTables.pattern))
+      .source('w')
+      .save(consumer, wrap(TinkerTables.craftingStation, folder, "_from_tables"));
 
     // part builder
-    ShapedRetexturedRecipeBuilder.fromShaped(
-      ShapedRecipeBuilder.shaped(RecipeCategory.DECORATIONS, TinkerTables.partBuilder)
+    ShapedRetexturedRecipeBuilder.shaped(TinkerTables.partBuilder).category(RecipeCategory.DECORATIONS)
         .define('p', TinkerTables.pattern)
         .define('w', TinkerTags.Items.PLANKLIKE)
         .pattern("pp")
         .pattern("ww")
-        .unlockedBy("has_item", has(TinkerTables.pattern)))
-      .setSource('w')
+        .unlockedBy("has_item", has(TinkerTables.pattern))
+      .source('w')
       .setMatchAll()
-      .build(consumer, prefix(TinkerTables.partBuilder, folder));
+      .save(consumer, prefix(TinkerTables.partBuilder, folder));
 
     // tinker station
-    ShapedRetexturedRecipeBuilder.fromShaped(
-      ShapedRecipeBuilder.shaped(RecipeCategory.DECORATIONS, TinkerTables.tinkerStation)
+    ShapedRetexturedRecipeBuilder.shaped(TinkerTables.tinkerStation).category(RecipeCategory.DECORATIONS)
         .define('p', TinkerTables.pattern)
         .define('w', TinkerTags.Items.PLANKLIKE)
         .pattern("ppp")
         .pattern("w w")
         .pattern("w w")
-        .unlockedBy("has_item", has(TinkerTables.pattern)))
-      .setSource('w')
+        .unlockedBy("has_item", has(TinkerTables.pattern))
+      .source('w')
       .setMatchAll()
-      .build(consumer, prefix(TinkerTables.tinkerStation, folder));
+      .save(consumer, prefix(TinkerTables.tinkerStation, folder));
 
     // part chest
     ShapedRecipeBuilder.shaped(RecipeCategory.DECORATIONS, TinkerTables.partChest)
@@ -169,41 +165,38 @@ public class TableRecipeProvider extends BaseRecipeProvider {
                        .save(consumer, prefix(TinkerTables.castChest, folder));
 
     // modifier worktable
-    ShapedRetexturedRecipeBuilder.fromShaped(
-      ShapedRecipeBuilder.shaped(RecipeCategory.DECORATIONS, TinkerTables.modifierWorktable)
+    ShapedRetexturedRecipeBuilder.shaped(TinkerTables.modifierWorktable).category(RecipeCategory.DECORATIONS)
         .define('r', TinkerTags.Items.WORKSTATION_ROCK)
         .define('s', TinkerTags.Items.SEARED_BLOCKS)
         .pattern("sss")
         .pattern("r r")
         .pattern("r r")
-        .unlockedBy("has_item", has(TinkerTags.Items.SEARED_BLOCKS)))
-      .setSource('r')
+        .unlockedBy("has_item", has(TinkerTags.Items.SEARED_BLOCKS))
+      .source('r')
       .setMatchAll()
-      .build(consumer, prefix(TinkerTables.modifierWorktable, folder));
+      .save(consumer, prefix(TinkerTables.modifierWorktable, folder));
 
     // tinker anvil
-    ShapedRetexturedRecipeBuilder.fromShaped(
-      ShapedRecipeBuilder.shaped(RecipeCategory.DECORATIONS, TinkerTables.tinkersAnvil)
+    ShapedRetexturedRecipeBuilder.shaped(TinkerTables.tinkersAnvil).category(RecipeCategory.DECORATIONS)
         .define('m', TinkerTags.Items.ANVIL_METAL)
         .define('s', TinkerTags.Items.SEARED_BLOCKS)
         .pattern("mmm")
         .pattern(" s ")
         .pattern("sss")
-        .unlockedBy("has_item", has(TinkerTags.Items.ANVIL_METAL)))
-      .setSource('m')
+        .unlockedBy("has_item", has(TinkerTags.Items.ANVIL_METAL))
+      .source('m')
       .setMatchAll()
-      .build(consumer, prefix(TinkerTables.tinkersAnvil, folder));
-    ShapedRetexturedRecipeBuilder.fromShaped(
-      ShapedRecipeBuilder.shaped(RecipeCategory.DECORATIONS, TinkerTables.scorchedAnvil)
+      .save(consumer, prefix(TinkerTables.tinkersAnvil, folder));
+    ShapedRetexturedRecipeBuilder.shaped(TinkerTables.scorchedAnvil).category(RecipeCategory.DECORATIONS)
         .define('m', TinkerTags.Items.ANVIL_METAL)
         .define('s', TinkerTags.Items.SCORCHED_BLOCKS)
         .pattern("mmm")
         .pattern(" s ")
         .pattern("sss")
-        .unlockedBy("has_item", has(TinkerTags.Items.ANVIL_METAL)))
-      .setSource('m')
+        .unlockedBy("has_item", has(TinkerTags.Items.ANVIL_METAL))
+      .source('m')
       .setMatchAll()
-      .build(consumer, prefix(TinkerTables.scorchedAnvil, folder));
+      .save(consumer, prefix(TinkerTables.scorchedAnvil, folder));
 
     // tool forge - just a humor recipe
     RecipeOutput toolForge;
@@ -211,30 +204,28 @@ public class TableRecipeProvider extends BaseRecipeProvider {
       // PORT (DJ3 1.21.1): custom name is a data component now
       toolForge = CraftingNBTWrapper.wrap(consumer, net.minecraft.core.component.DataComponentPatch.builder().set(net.minecraft.core.component.DataComponents.CUSTOM_NAME, Component.translatable("block.tconstruct.tool_forge")).build());
     }
-    ShapedRetexturedRecipeBuilder.fromShaped(
-      ShapedRecipeBuilder.shaped(RecipeCategory.DECORATIONS, TinkerTables.tinkersAnvil)
+    ShapedRetexturedRecipeBuilder.shaped(TinkerTables.tinkersAnvil).category(RecipeCategory.DECORATIONS)
         .define('m', TinkerTags.Items.ANVIL_METAL)
         .define('s', TinkerTags.Items.SEARED_BLOCKS)
         .define('t', TinkerTables.tinkerStation)
         .pattern("sss")
         .pattern("mtm")
         .pattern("m m")
-        .unlockedBy("has_item", has(TinkerTags.Items.ANVIL_METAL)))
-      .setSource('m')
+        .unlockedBy("has_item", has(TinkerTags.Items.ANVIL_METAL))
+      .source('m')
       .setMatchAll()
-      .build(toolForge, location(folder + "tinkers_forge"));
-    ShapedRetexturedRecipeBuilder.fromShaped(
-      ShapedRecipeBuilder.shaped(RecipeCategory.DECORATIONS, TinkerTables.scorchedAnvil)
+      .save(toolForge, location(folder + "tinkers_forge"));
+    ShapedRetexturedRecipeBuilder.shaped(TinkerTables.scorchedAnvil).category(RecipeCategory.DECORATIONS)
         .define('m', TinkerTags.Items.ANVIL_METAL)
         .define('s', TinkerTags.Items.SCORCHED_BLOCKS)
         .define('t', TinkerTables.tinkerStation)
         .pattern("sss")
         .pattern("mtm")
         .pattern("m m")
-        .unlockedBy("has_item", has(TinkerTags.Items.ANVIL_METAL)))
-      .setSource('m')
+        .unlockedBy("has_item", has(TinkerTags.Items.ANVIL_METAL))
+      .source('m')
       .setMatchAll()
-      .build(toolForge, location(folder + "scorched_forge"));
+      .save(toolForge, location(folder + "scorched_forge"));
 
     // material recipes - for the material fallbacks
     RecipeOutput materialConsumer = MaterialsConsumerBuilder.shaped("m").build(consumer);

@@ -1,5 +1,6 @@
 package slimeknights.tconstruct.smeltery.block.entity.tank;
 
+import net.minecraft.core.HolderLookup;
 import com.google.common.collect.Lists;
 import lombok.Getter;
 import net.minecraft.core.BlockPos;
@@ -291,11 +292,11 @@ public class SmelteryTank<T extends MantleBlockEntity & ISmelteryTankHandler> im
   }
 
   /** Writes the tank to NBT */
-  public CompoundTag write(CompoundTag nbt) {
+  public CompoundTag write(HolderLookup.Provider registries, CompoundTag nbt) {
     ListTag list = new ListTag();
     for (FluidStack liquid : fluids) {
       CompoundTag fluidTag = new CompoundTag();
-      liquid.writeToNBT(fluidTag);
+      liquid.save(registries, fluidTag);
       list.add(fluidTag);
     }
     nbt.put(TAG_FLUIDS, list);
@@ -304,13 +305,13 @@ public class SmelteryTank<T extends MantleBlockEntity & ISmelteryTankHandler> im
   }
 
   /** Reads the tank from NBT */
-  public void read(CompoundTag tag) {
+  public void read(HolderLookup.Provider registries, CompoundTag tag) {
     ListTag list = tag.getList(TAG_FLUIDS, Tag.TAG_COMPOUND);
     fluids.clear();
     contained = 0;
     for (int i = 0; i < list.size(); i++) {
       CompoundTag fluidTag = list.getCompound(i);
-      FluidStack fluid = FluidStack.loadFluidStackFromNBT(fluidTag);
+      FluidStack fluid = FluidStack.parseOptional(registries, fluidTag);
       if (!fluid.isEmpty()) {
         fluids.add(fluid);
         contained += fluid.getAmount();

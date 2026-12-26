@@ -1,5 +1,6 @@
 package slimeknights.tconstruct.smeltery.block;
 
+import net.minecraft.world.level.LevelReader;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.nbt.CompoundTag;
@@ -67,8 +68,8 @@ public class CastingTankBlock extends InventoryBlock implements ITankBlock, Enti
   }
 
   @Override
-  protected boolean openGui(Player player, Level world, BlockPos pos) {
-    return false;
+  protected InteractionResult openGui(BlockState state, Level world, BlockPos pos, Player player) {
+    return InteractionResult.PASS;
   }
 
   @Deprecated
@@ -102,7 +103,7 @@ public class CastingTankBlock extends InventoryBlock implements ITankBlock, Enti
   public void setPlacedBy(Level worldIn, BlockPos pos, BlockState state, @Nullable LivingEntity placer, ItemStack stack) {
     CompoundTag nbt = TinkerItemData.getTag(stack);
     if (nbt != null && worldIn.getBlockEntity(pos) instanceof CastingTankBlockEntity tank) {
-      tank.updateTank(nbt.getCompound(NBTTags.TANK));
+      tank.updateTank(nbt.getCompound(NBTTags.TANK), worldIn.registryAccess());
     }
 
     super.setPlacedBy(worldIn, pos, state, placer, stack);
@@ -144,7 +145,7 @@ public class CastingTankBlock extends InventoryBlock implements ITankBlock, Enti
   }
 
   @Override
-  public ItemStack getCloneItemStack(BlockState state, HitResult target, BlockGetter world, BlockPos pos, Player player) {
+  public ItemStack getCloneItemStack(BlockState state, HitResult target, LevelReader world, BlockPos pos, Player player) {
     return ITankBlockEntity.getCloneItemStack(new ItemStack(this), world, pos);
   }
 

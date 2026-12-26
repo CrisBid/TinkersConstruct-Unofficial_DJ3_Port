@@ -16,7 +16,8 @@ import java.util.function.Supplier;
 public class SearedStairsBlock extends StairBlock implements EntityBlock {
 
   public SearedStairsBlock(Supplier<BlockState> state, Properties properties) {
-    super(state, properties);
+    // PORT (DJ3 1.21.1): StairBlock takes the state directly, only usable once the base block is registered
+    super(state.get(), properties);
   }
 
   @Nullable

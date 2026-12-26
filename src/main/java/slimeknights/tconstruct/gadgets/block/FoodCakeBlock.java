@@ -18,7 +18,6 @@ import net.minecraft.world.level.LevelAccessor;
 import net.minecraft.world.level.block.CakeBlock;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.phys.BlockHitResult;
-import slimeknights.tconstruct.fluids.item.ContainerFoodItem;
 
 import javax.annotation.Nullable;
 import java.util.List;
@@ -43,7 +42,7 @@ public class FoodCakeBlock extends CakeBlock {
 
   @Override
   public void appendHoverText(ItemStack pStack, Item.TooltipContext tooltipContext, List<Component> tooltip, TooltipFlag pFlag) {
-    ContainerFoodItem.addEffectTooltip(food, tooltip);
+    slimeknights.mantle.item.EdibleItem.addEffectTooltip(food, tooltipContext, tooltip);
   }
 
   /** PORT (DJ3 1.21.1): 1.20 use logic, see {@link slimeknights.tconstruct.library.utils.LegacyBlockUse} */

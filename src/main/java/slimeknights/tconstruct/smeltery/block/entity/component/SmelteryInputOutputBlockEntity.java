@@ -1,5 +1,6 @@
 package slimeknights.tconstruct.smeltery.block.entity.component;
 
+import net.minecraft.core.component.DataComponentMap;
 import net.minecraft.core.HolderLookup;
 import lombok.Getter;
 import net.minecraft.core.BlockPos;
@@ -12,17 +13,13 @@ import net.minecraft.world.level.block.entity.BlockEntity;
 import net.minecraft.world.level.block.entity.BlockEntityType;
 import net.minecraft.world.level.block.state.BlockState;
 import net.neoforged.neoforge.client.model.data.ModelData;
-import net.minecraftforge.common.capabilities.Capability;
 import net.neoforged.neoforge.capabilities.Capabilities;
-import net.minecraftforge.common.util.LazyOptional;
-import net.minecraftforge.common.util.NonNullConsumer;
 import net.neoforged.neoforge.fluids.capability.IFluidHandler;
 import net.neoforged.neoforge.fluids.capability.templates.EmptyFluidHandler;
 import net.neoforged.neoforge.items.IItemHandler;
 import slimeknights.mantle.block.entity.IRetexturedBlockEntity;
 import net.neoforged.neoforge.items.wrapper.EmptyItemHandler;
 import slimeknights.mantle.util.RetexturedHelper;
-import slimeknights.mantle.util.WeakConsumerWrapper;
 import slimeknights.tconstruct.common.multiblock.IMasterLogic;
 import slimeknights.tconstruct.smeltery.TinkerSmeltery;
 import slimeknights.tconstruct.smeltery.block.entity.tank.ISmelteryTankHandler;
@@ -37,38 +34,22 @@ import static slimeknights.mantle.util.RetexturedHelper.TAG_TEXTURE;
  * Shared logic between drains and ducts
  */
 public abstract class SmelteryInputOutputBlockEntity<T> extends SmelteryComponentBlockEntity implements IRetexturedBlockEntity {
-  /** Capability this TE watches */
-  private final Capability<T> capability;
   /** Empty capability for in case the valid capability becomes invalid without invalidating */
   protected final T emptyInstance;
-  /** Listener to attach to consumed capabilities */
-  protected final NonNullConsumer<LazyOptional<T>> listener = new WeakConsumerWrapper<>(this, (te, cap) -> te.clearHandler());
-  @Nullable
-  private LazyOptional<T> capabilityHolder = null;
 
   /* Retexturing */
   @Nonnull
   @Getter
   private Block texture = Blocks.AIR;
 
-  protected SmelteryInputOutputBlockEntity(BlockEntityType<?> type, BlockPos pos, BlockState state, Capability<T> capability, T emptyInstance) {
+  protected SmelteryInputOutputBlockEntity(BlockEntityType<?> type, BlockPos pos, BlockState state, T emptyInstance) {
     super(type, pos, state);
-    this.capability = capability;
     this.emptyInstance = emptyInstance;
   }
 
-  /** Clears all cached capabilities */
+  /** PORT (DJ3 1.21.1): no more LazyOptional caching, just notify the level so capability caches refetch */
   private void clearHandler() {
-    if (capabilityHolder != null) {
-      capabilityHolder.invalidate();
-      capabilityHolder = null;
-    }
-  }
-
-  @Override
-  public void invalidateCaps() {
-    super.invalidateCaps();
-    clearHandler();
+    invalidateCapabilities();
   }
 
   @Override
@@ -81,60 +62,39 @@ public abstract class SmelteryInputOutputBlockEntity<T> extends SmelteryComponen
     assert level != null;
 
     // if we have a new master, invalidate handlers
-    boolean masterChanged = false;
-    if (!Objects.equals(getMasterPos(), master)) {
-      clearHandler();
-      masterChanged = true;
-    }
+    boolean masterChanged = !Objects.equals(getMasterPos(), master);
     super.setMaster(master, block);
-    // notify neighbors of the change (state change skips the notify flag)
     if (masterChanged) {
+      clearHandler();
+      // notify neighbors of the change (state change skips the notify flag)
       level.blockUpdated(worldPosition, getBlockState().getBlock());
     }
   }
 
   /**
-   * Gets the capability to store in this IO block. Capability parent should have the proper listeners attached
+   * Gets the capability to store in this IO block
    * @param parent  Parent tile entity
-   * @return  Capability from parent, or empty if absent
+   * @return  Capability from parent, or null if absent
    */
-  protected LazyOptional<T> getCapability(BlockEntity parent) {
-    LazyOptional<T> handler = parent.getCapability(capability);
-    if (handler.isPresent()) {
-      handler.addListener(listener);
-
-      return LazyOptional.of(() -> handler.orElse(emptyInstance));
-    }
-    return LazyOptional.empty();
-  }
+  @Nullable
+  protected abstract T getCapability(BlockEntity parent);
 
   /**
-   * Fetches the capability handlers if missing
+   * PORT (DJ3 1.21.1): capability exposure, registered in a RegisterCapabilitiesEvent.
+   * Fetches the handler from the master each time.
    */
-  private LazyOptional<T> getCachedCapability() {
-    if (capabilityHolder == null) {
-      if (validateMaster()) {
-        BlockPos master = getMasterPos();
-        if (master != null && this.level != null) {
-          BlockEntity te = level.getBlockEntity(master);
-          if (te != null) {
-            capabilityHolder = getCapability(te);
-            return capabilityHolder;
-          }
+  @Nullable
+  public T getHandler(@Nullable Direction side) {
+    if (validateMaster()) {
+      BlockPos master = getMasterPos();
+      if (master != null && this.level != null) {
+        BlockEntity te = level.getBlockEntity(master);
+        if (te != null) {
+          return getCapability(te);
         }
       }
-      capabilityHolder = LazyOptional.empty();
     }
-    return capabilityHolder;
-  }
-
-  @Nonnull
-  @Override
-  public <C> LazyOptional<C> getCapability(Capability<C> capability, @Nullable Direction facing) {
-    if (capability == this.capability) {
-      return getCachedCapability().cast();
-    }
-    return super.getCapability(capability, facing);
+    return null;
   }
 
 
@@ -151,14 +111,28 @@ public abstract class SmelteryInputOutputBlockEntity<T> extends SmelteryComponen
     return RetexturedHelper.getTextureName(texture);
   }
 
+  /** PORT (DJ3 1.21.1): Mantle's IRetexturedBlockEntity now updates by block */
   @Override
-  public void updateTexture(String name) {
+  public void updateTexture(Block newTexture) {
     Block oldTexture = texture;
-    texture = RetexturedHelper.getBlock(name);
+    texture = newTexture;
     if (oldTexture != texture) {
       setChangedFast();
       RetexturedHelper.onTextureUpdated(this);
     }
+  }
+
+  /** PORT (DJ3 1.21.1): texture is stored on items as a data component */
+  @Override
+  protected void applyImplicitComponents(DataComponentInput input) {
+    super.applyImplicitComponents(input);
+    IRetexturedBlockEntity.applyImplicitComponents(this, input);
+  }
+
+  @Override
+  protected void collectImplicitComponents(DataComponentMap.Builder builder) {
+    super.collectImplicitComponents(builder);
+    IRetexturedBlockEntity.collectImplicitComponents(this, builder);
   }
 
 
@@ -190,25 +164,25 @@ public abstract class SmelteryInputOutputBlockEntity<T> extends SmelteryComponen
   /** Fluid implementation of smeltery IO */
   public static abstract class SmelteryFluidIO extends SmelteryInputOutputBlockEntity<IFluidHandler> {
     protected SmelteryFluidIO(BlockEntityType<?> type, BlockPos pos, BlockState state) {
-      super(type, pos, state, Capabilities.FLUID_HANDLER, EmptyFluidHandler.INSTANCE);
+      super(type, pos, state, EmptyFluidHandler.INSTANCE);
     }
 
     /** Wraps the given capability */
-    protected LazyOptional<IFluidHandler> makeWrapper(LazyOptional<IFluidHandler> capability) {
-      return LazyOptional.of(() -> capability.orElse(emptyInstance));
+    protected IFluidHandler makeWrapper(IFluidHandler capability) {
+      return capability;
     }
 
+    @Nullable
     @Override
-    protected LazyOptional<IFluidHandler> getCapability(BlockEntity parent) {
+    protected IFluidHandler getCapability(BlockEntity parent) {
       // fluid capability is not exposed directly in the smeltery
       if (parent instanceof ISmelteryTankHandler tankHandler) {
-        LazyOptional<IFluidHandler> capability = tankHandler.getFluidCapability();
-        if (capability.isPresent()) {
-          capability.addListener(listener);
+        IFluidHandler capability = tankHandler.getFluidCapability();
+        if (capability != null) {
           return makeWrapper(capability);
         }
       }
-      return LazyOptional.empty();
+      return null;
     }
   }
 
@@ -219,7 +193,14 @@ public abstract class SmelteryInputOutputBlockEntity<T> extends SmelteryComponen
     }
 
     protected ChuteBlockEntity(BlockEntityType<?> type, BlockPos pos, BlockState state) {
-      super(type, pos, state, Capabilities.ITEM_HANDLER, EmptyItemHandler.INSTANCE);
+      super(type, pos, state, EmptyItemHandler.INSTANCE);
+    }
+
+    @Nullable
+    @Override
+    protected IItemHandler getCapability(BlockEntity parent) {
+      assert level != null;
+      return level.getCapability(Capabilities.ItemHandler.BLOCK, parent.getBlockPos(), parent.getBlockState(), parent, null);
     }
   }
 

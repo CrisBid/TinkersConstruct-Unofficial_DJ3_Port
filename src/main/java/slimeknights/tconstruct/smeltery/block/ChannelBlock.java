@@ -165,8 +165,8 @@ public class ChannelBlock extends Block implements EntityBlock {
 	 * @return  True if its a fluid handler
 	 */
 	private static boolean isFluidHandler(LevelAccessor world, Direction side, BlockPos pos) {
-		BlockEntity te = world.getBlockEntity(pos);
-		return te != null && te.getCapability(Capabilities.FLUID_HANDLER, side).isPresent();
+		// PORT (DJ3 1.21.1): block capabilities need a full level
+		return world instanceof net.minecraft.world.level.Level level && level.getCapability(Capabilities.FluidHandler.BLOCK, pos, side) != null;
 	}
 
 	/**

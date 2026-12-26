@@ -34,7 +34,7 @@ public class FluidEffectProjectileRenderer extends EntityRenderer<FluidEffectPro
     pMatrixStack.translate(0.0D, 0.15F, 0.0D);
     pMatrixStack.mulPose(Axis.YP.rotationDegrees(Mth.lerp(pPartialTicks, pEntity.yRotO, pEntity.getYRot()) - 90.0F));
     pMatrixStack.mulPose(Axis.ZP.rotationDegrees(Mth.lerp(pPartialTicks, pEntity.xRotO, pEntity.getXRot())));
-    FluidRenderer.renderCuboids(pMatrixStack, pBuffer.getBuffer(MantleRenderTypes.FLUID), fluids, pEntity.getFluid(), pPackedLight);
+    FluidRenderer.renderCuboids(pMatrixStack, pBuffer.getBuffer(FluidRenderer.getRenderType(true, true) /* PORT (DJ3 1.21.1): MantleRenderTypes.FLUID removed */), fluids, pEntity.getFluid(), pPackedLight);
     pMatrixStack.popPose();
     super.render(pEntity, pEntityYaw, pPartialTicks, pMatrixStack, pBuffer, pPackedLight);
   }

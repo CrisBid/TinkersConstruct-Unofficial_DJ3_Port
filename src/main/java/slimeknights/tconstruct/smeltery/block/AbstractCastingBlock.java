@@ -85,8 +85,8 @@ public abstract class AbstractCastingBlock extends TableBlock {
   }
 
   @Override
-  protected boolean openGui(Player playerEntity, Level world, BlockPos blockPos) {
-    return false;
+  protected InteractionResult openGui(BlockState state, Level world, BlockPos pos, Player player) {
+    return InteractionResult.PASS;
   }
 
   @Override

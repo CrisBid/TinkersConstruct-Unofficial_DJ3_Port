@@ -1,12 +1,13 @@
 package slimeknights.tconstruct.smeltery.network;
 
+import slimeknights.tconstruct.common.network.TinkerNetwork;
+import net.neoforged.neoforge.network.handling.IPayloadContext;
 import net.minecraft.network.RegistryFriendlyByteBuf;
 import slimeknights.tconstruct.library.utils.BufferHelper;
 import lombok.AllArgsConstructor;
 import net.minecraft.core.BlockPos;
 import net.minecraft.network.FriendlyByteBuf;
 import net.neoforged.neoforge.fluids.FluidStack;
-import slimeknights.tconstruct.common.network.IThreadsafePacket.Context;
 import slimeknights.mantle.network.BlockEntityPacket;
 import slimeknights.tconstruct.smeltery.block.entity.tank.ISmelteryTankHandler;
 
@@ -18,7 +19,7 @@ import java.util.List;
  * TODO 1.21: make record
  */
 @AllArgsConstructor
-public class SmelteryTankUpdatePacket implements BlockEntityPacket<ISmelteryTankHandler> {
+public class SmelteryTankUpdatePacket implements BlockEntityPacket<ISmelteryTankHandler>, TinkerNetwork.IEncodablePacket {
   private final BlockPos pos;
   private final List<FluidStack> fluids;
 
@@ -46,12 +47,12 @@ public class SmelteryTankUpdatePacket implements BlockEntityPacket<ISmelteryTank
   }
 
   @Override
-  public Class<ISmelteryTankHandler> type() {
+  public Class<ISmelteryTankHandler> blockEntityType() {
     return ISmelteryTankHandler.class;
   }
 
   @Override
-  public void handleBlockEntity(Context context, ISmelteryTankHandler be) {
+  public void handleBlockEntity(IPayloadContext context, ISmelteryTankHandler be) {
     be.updateFluidsFromPacket(fluids);
   }
 }

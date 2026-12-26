@@ -1,5 +1,6 @@
 package slimeknights.tconstruct.smeltery.menu;
 
+import net.neoforged.neoforge.items.IItemHandler;
 import lombok.Getter;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
@@ -53,12 +54,10 @@ public class AlloyerContainerMenu extends TriggeringBaseContainerMenu<AlloyerBlo
       // add fuel slot if present
       BlockPos down = alloyer.getBlockPos().below();
       if (world != null && world.getBlockState(down).is(TinkerTags.Blocks.FUEL_TANKS)) {
-        BlockEntity te = world.getBlockEntity(down);
-        if (te != null) {
-          hasFuelSlot = te.getCapability(Capabilities.ITEM_HANDLER).filter(handler -> {
-            this.addSlot(new SmartItemHandlerSlot(handler, 0, 151, 32));
-            return true;
-          }).isPresent();
+        IItemHandler handler = world.getCapability(Capabilities.ItemHandler.BLOCK, down, null);
+        if (handler != null) {
+          this.addSlot(new SmartItemHandlerSlot(handler, 0, 151, 32));
+          hasFuelSlot = true;
         }
       }
 

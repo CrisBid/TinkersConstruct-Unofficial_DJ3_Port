@@ -1,5 +1,7 @@
 package slimeknights.tconstruct.smeltery.network;
 
+import slimeknights.tconstruct.common.network.TinkerNetwork;
+import net.neoforged.neoforge.network.handling.IPayloadContext;
 import net.minecraft.network.RegistryFriendlyByteBuf;
 import slimeknights.tconstruct.library.utils.BufferHelper;
 import lombok.RequiredArgsConstructor;
@@ -7,7 +9,6 @@ import lombok.ToString;
 import net.minecraft.core.BlockPos;
 import net.minecraft.network.FriendlyByteBuf;
 import net.neoforged.neoforge.fluids.FluidStack;
-import slimeknights.tconstruct.common.network.IThreadsafePacket.Context;
 import slimeknights.mantle.network.BlockEntityPacket;
 import slimeknights.tconstruct.smeltery.block.entity.FaucetBlockEntity;
 
@@ -17,7 +18,7 @@ import slimeknights.tconstruct.smeltery.block.entity.FaucetBlockEntity;
  */
 @RequiredArgsConstructor
 @ToString(callSuper = true)
-public class FaucetActivationPacket implements BlockEntityPacket<FaucetBlockEntity> {
+public class FaucetActivationPacket implements BlockEntityPacket<FaucetBlockEntity>, TinkerNetwork.IEncodablePacket {
   protected final BlockPos pos;
   protected final FluidStack fluid;
   private final boolean isPouring;
@@ -41,12 +42,12 @@ public class FaucetActivationPacket implements BlockEntityPacket<FaucetBlockEnti
   }
 
   @Override
-  public Class<FaucetBlockEntity> type() {
+  public Class<FaucetBlockEntity> blockEntityType() {
     return FaucetBlockEntity.class;
   }
 
   @Override
-  public void handleBlockEntity(Context context, FaucetBlockEntity be) {
+  public void handleBlockEntity(IPayloadContext context, FaucetBlockEntity be) {
     be.onActivationPacket(fluid, isPouring);
   }
 }

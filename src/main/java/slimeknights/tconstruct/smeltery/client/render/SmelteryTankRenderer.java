@@ -126,7 +126,7 @@ public class SmelteryTankRenderer {
     float[] yBounds = getBlockBounds(yd, yMin, yMax);
 
     // render each side
-    Matrix4f matrix = matrices.last().pose();
+    PoseStack.Pose matrix = matrices.last(); // PORT (DJ3 1.21.1): Mantle FluidRenderer takes a Pose
     Vector3f from = new Vector3f();
     Vector3f to = new Vector3f();
     int rotation = upsideDown ? 180 : 0;

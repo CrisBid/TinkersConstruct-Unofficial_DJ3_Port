@@ -1,5 +1,6 @@
 package slimeknights.tconstruct.tools.modules;
 
+import net.minecraft.world.item.crafting.RecipeHolder;
 import slimeknights.tconstruct.library.utils.RegistryAccessHelper;
 import net.minecraft.network.RegistryFriendlyByteBuf;
 import com.google.gson.JsonObject;
@@ -133,7 +134,7 @@ public record SmeltingModule(RecipeType<? extends AbstractCookingRecipe> recipeT
         return lastRecipe;
       }
       // if that failed, do a recipe lookup
-      AbstractCookingRecipe recipe = level.getRecipeManager().getRecipeFor(recipeType, CONTAINER, level).orElse(null);
+      AbstractCookingRecipe recipe = level.getRecipeManager().getRecipeFor(recipeType, CONTAINER, level).map(RecipeHolder::value).orElse(null);
       if (recipe != null) {
         lastRecipe = recipe;
       }

@@ -1,5 +1,6 @@
 package slimeknights.tconstruct.smeltery.item;
 
+import slimeknights.tconstruct.library.utils.RegistryAccessHelper;
 import net.minecraft.world.item.Item;
 import net.minecraft.ChatFormatting;
 import net.minecraft.core.registries.BuiltInRegistries;
@@ -19,7 +20,6 @@ import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.material.Fluid;
 import net.neoforged.neoforge.capabilities.Capabilities;
-import net.neoforged.neoforge.capabilities.ICapabilityProvider;
 import net.neoforged.neoforge.fluids.FluidStack;
 import net.neoforged.neoforge.fluids.capability.templates.FluidTank;
 import slimeknights.mantle.data.loadable.Loadables;
@@ -98,15 +98,9 @@ public class TankItem extends BlockTooltipItem {
     }
   }
 
-  @Nullable
-  @Override
-  public ICapabilityProvider initCapabilities(ItemStack stack, @Nullable CompoundTag nbt) {
-    return new TankItemFluidHandler(this, stack);
-  }
-
   /** Checks if the given stack has fluid transfer */
   public static boolean mayHaveFluid(ItemStack stack) {
-    return FluidContainerTransferManager.INSTANCE.mayHaveTransfer(stack) || stack.getCapability(Capabilities.FLUID_HANDLER_ITEM).isPresent();
+    return FluidContainerTransferManager.INSTANCE.mayHaveTransfer(stack) || stack.getCapability(Capabilities.FluidHandler.ITEM) != null;
   }
 
   @Override
@@ -227,7 +221,7 @@ public class TankItem extends BlockTooltipItem {
     if (tank.isEmpty()) {
       removeTank(stack);
     } else {
-      TinkerItemData.getOrCreateTag(stack).put(NBTTags.TANK, tank.writeToNBT(new CompoundTag()));
+      TinkerItemData.getOrCreateTag(stack).put(NBTTags.TANK, tank.writeToNBT(RegistryAccessHelper.get(), new CompoundTag()));
     }
     return stack;
   }
@@ -242,7 +236,7 @@ public class TankItem extends BlockTooltipItem {
     if (fluid.isEmpty()) {
       removeTank(stack);
     } else {
-      TinkerItemData.getOrCreateTag(stack).put(NBTTags.TANK, fluid.writeToNBT(new CompoundTag()));
+      TinkerItemData.getOrCreateTag(stack).put(NBTTags.TANK, fluid.saveOptional(RegistryAccessHelper.get()));
     }
     return stack;
   }
@@ -282,7 +276,7 @@ public class TankItem extends BlockTooltipItem {
     FluidTank tank = ScaledFluidTank.create(TankBlockEntity.getCapacity(stack.getItem()), scale);
     if (TinkerItemData.hasTag(stack)) {
       assert TinkerItemData.getTag(stack) != null;
-      tank.readFromNBT(TinkerItemData.getTag(stack).getCompound(NBTTags.TANK));
+      tank.readFromNBT(RegistryAccessHelper.get(), TinkerItemData.getTag(stack).getCompound(NBTTags.TANK));
     }
     return tank;
   }
@@ -304,7 +298,7 @@ public class TankItem extends BlockTooltipItem {
   @SuppressWarnings("deprecation")
   public static void addFilledVariants(Consumer<ItemStack> output) {
     BuiltInRegistries.FLUID.holders().filter(holder -> {
-      Fluid fluid = holder.get();
+      Fluid fluid = holder.value();
       return fluid.isSource(fluid.defaultFluidState()) && !holder.is(TinkerTags.Fluids.HIDE_IN_CREATIVE_TANKS);
     }).forEachOrdered(holder -> {
       // use an ingot variety for metals

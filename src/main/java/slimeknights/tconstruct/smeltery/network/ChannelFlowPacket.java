@@ -1,12 +1,13 @@
 package slimeknights.tconstruct.smeltery.network;
 
+import slimeknights.tconstruct.common.network.TinkerNetwork;
+import net.neoforged.neoforge.network.handling.IPayloadContext;
 import net.minecraft.network.RegistryFriendlyByteBuf;
 import lombok.RequiredArgsConstructor;
 import lombok.ToString;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.network.FriendlyByteBuf;
-import slimeknights.tconstruct.common.network.IThreadsafePacket.Context;
 import slimeknights.mantle.network.BlockEntityPacket;
 import slimeknights.tconstruct.smeltery.block.entity.ChannelBlockEntity;
 
@@ -16,7 +17,7 @@ import slimeknights.tconstruct.smeltery.block.entity.ChannelBlockEntity;
  */
 @RequiredArgsConstructor
 @ToString
-public class ChannelFlowPacket implements BlockEntityPacket<ChannelBlockEntity> {
+public class ChannelFlowPacket implements BlockEntityPacket<ChannelBlockEntity>, TinkerNetwork.IEncodablePacket {
 	private final BlockPos pos;
 	private final Direction side;
 	private final boolean flow;
@@ -40,12 +41,12 @@ public class ChannelFlowPacket implements BlockEntityPacket<ChannelBlockEntity> 
   }
 
   @Override
-  public Class<ChannelBlockEntity> type() {
+  public Class<ChannelBlockEntity> blockEntityType() {
     return ChannelBlockEntity.class;
   }
 
   @Override
-  public void handleBlockEntity(Context context, ChannelBlockEntity be) {
+  public void handleBlockEntity(IPayloadContext context, ChannelBlockEntity be) {
     be.setFlow(side, flow);
   }
 }

@@ -25,7 +25,7 @@ public class GaugeBlockEntityRenderer implements BlockEntityRenderer<GaugeBlockE
       if (tank.getTanks() > 0) {
         FluidStack fluid = tank.getFluidInTank(0);
         if (!fluids.isEmpty()) {
-          FluidRenderer.renderCuboids(matrices, buffer.getBuffer(MantleRenderTypes.FLUID), fluids, fluid, light);
+          FluidRenderer.renderCuboids(matrices, buffer.getBuffer(FluidRenderer.getRenderType(true, true) /* PORT (DJ3 1.21.1): MantleRenderTypes.FLUID removed */), fluids, fluid, light);
         }
       }
     }

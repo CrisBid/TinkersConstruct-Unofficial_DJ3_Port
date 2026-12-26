@@ -1,5 +1,6 @@
 package slimeknights.tconstruct.smeltery.block.controller;
 
+import net.minecraft.world.InteractionResult;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.particles.ParticleOptions;
 import net.minecraft.core.particles.ParticleTypes;
@@ -83,16 +84,15 @@ public abstract class ControllerBlock extends InventoryBlock {
   }
 
   @Override
-  protected boolean openGui(Player player, Level world, BlockPos pos) {
-    BlockState state = world.getBlockState(pos);
+  protected InteractionResult openGui(BlockState state, Level world, BlockPos pos, Player player) {
     if (state.getBlock() == this) {
       if (canOpenGui(state)) {
-        return super.openGui(player, world, pos);
+        return super.openGui(state, world, pos, player);
       } else {
-        return displayStatus(player, world, pos, state);
+        return displayStatus(player, world, pos, state) ? InteractionResult.sidedSuccess(world.isClientSide) : InteractionResult.PASS;
       }
     }
-    return false;
+    return InteractionResult.PASS;
   }
 
 

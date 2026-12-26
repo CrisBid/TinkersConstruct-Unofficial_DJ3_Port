@@ -1,5 +1,6 @@
 package slimeknights.tconstruct.smeltery.client.render;
 
+import net.minecraft.world.phys.AABB;
 import com.mojang.blaze3d.vertex.PoseStack;
 import com.mojang.blaze3d.vertex.VertexConsumer;
 import com.mojang.math.Axis;
@@ -33,6 +34,12 @@ public class HeatingStructureBlockEntityRenderer implements BlockEntityRenderer<
   private static final float ITEM_SCALE = 15f/16f;
 
   public HeatingStructureBlockEntityRenderer(Context context) {}
+  /** PORT (DJ3 1.21.1): render bounds moved to the renderer */
+  @Override
+  public AABB getRenderBoundingBox(HeatingStructureBlockEntity blockEntity) {
+    return blockEntity.getRenderBoundingBox();
+  }
+
 
   @Override
   public void render(HeatingStructureBlockEntity smeltery, float partialTicks, PoseStack matrices, MultiBufferSource buffer, int combinedLight, int combinedOverlay) {

@@ -1,5 +1,7 @@
 package slimeknights.tconstruct.smeltery.network;
 
+import slimeknights.tconstruct.common.network.TinkerNetwork;
+import net.neoforged.neoforge.network.handling.IPayloadContext;
 import net.minecraft.network.RegistryFriendlyByteBuf;
 import slimeknights.tconstruct.library.utils.BufferHelper;
 import lombok.RequiredArgsConstructor;
@@ -7,7 +9,6 @@ import lombok.ToString;
 import net.minecraft.core.BlockPos;
 import net.minecraft.network.FriendlyByteBuf;
 import net.neoforged.neoforge.fluids.FluidStack;
-import slimeknights.tconstruct.common.network.IThreadsafePacket.Context;
 import slimeknights.mantle.network.BlockEntityPacket;
 import slimeknights.tconstruct.smeltery.network.FluidUpdatePacket.IFluidPacketReceiver;
 
@@ -17,7 +18,7 @@ import slimeknights.tconstruct.smeltery.network.FluidUpdatePacket.IFluidPacketRe
  */
 @RequiredArgsConstructor
 @ToString
-public class FluidUpdatePacket implements BlockEntityPacket<IFluidPacketReceiver> {
+public class FluidUpdatePacket implements BlockEntityPacket<IFluidPacketReceiver>, TinkerNetwork.IEncodablePacket {
   protected final BlockPos pos;
   protected final FluidStack fluid;
 
@@ -38,12 +39,12 @@ public class FluidUpdatePacket implements BlockEntityPacket<IFluidPacketReceiver
   }
 
   @Override
-  public Class<IFluidPacketReceiver> type() {
+  public Class<IFluidPacketReceiver> blockEntityType() {
     return IFluidPacketReceiver.class;
   }
 
   @Override
-  public void handleBlockEntity(Context context, IFluidPacketReceiver be) {
+  public void handleBlockEntity(IPayloadContext context, IFluidPacketReceiver be) {
     be.updateFluidTo(fluid);
   }
 

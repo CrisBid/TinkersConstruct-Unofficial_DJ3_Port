@@ -1,10 +1,11 @@
 package slimeknights.tconstruct.smeltery.network;
 
+import slimeknights.tconstruct.common.network.TinkerNetwork;
+import net.neoforged.neoforge.network.handling.IPayloadContext;
 import net.minecraft.network.RegistryFriendlyByteBuf;
 import lombok.AllArgsConstructor;
 import net.minecraft.core.BlockPos;
 import net.minecraft.network.FriendlyByteBuf;
-import slimeknights.tconstruct.common.network.IThreadsafePacket.Context;
 import slimeknights.mantle.network.BlockEntityPacket;
 import slimeknights.tconstruct.smeltery.block.entity.controller.HeatingStructureBlockEntity;
 
@@ -15,7 +16,7 @@ import java.util.List;
  * Packet sent when the smeltery or foundry structure changes
  */
 @AllArgsConstructor
-public class StructureUpdatePacket implements BlockEntityPacket<HeatingStructureBlockEntity> {
+public class StructureUpdatePacket implements BlockEntityPacket<HeatingStructureBlockEntity>, TinkerNetwork.IEncodablePacket {
   private final BlockPos pos;
   private final BlockPos minPos;
   private final BlockPos maxPos;
@@ -49,12 +50,12 @@ public class StructureUpdatePacket implements BlockEntityPacket<HeatingStructure
   }
 
   @Override
-  public Class<HeatingStructureBlockEntity> type() {
+  public Class<HeatingStructureBlockEntity> blockEntityType() {
     return HeatingStructureBlockEntity.class;
   }
 
   @Override
-  public void handleBlockEntity(Context context, HeatingStructureBlockEntity be) {
+  public void handleBlockEntity(IPayloadContext context, HeatingStructureBlockEntity be) {
     be.setStructureSize(minPos, maxPos, tanks);
   }
 }

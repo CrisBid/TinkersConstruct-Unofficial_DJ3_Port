@@ -3,6 +3,7 @@ package slimeknights.tconstruct.shared;
 import net.minecraft.world.effect.MobEffectInstance;
 import net.minecraft.world.effect.MobEffects;
 import net.minecraft.world.food.FoodProperties;
+import net.minecraft.world.item.Items;
 import slimeknights.tconstruct.shared.block.SlimeType;
 import slimeknights.tconstruct.world.block.FoliageType;
 
@@ -27,17 +28,17 @@ public final class TinkerFood {
   // regen is 50 ticks per half heart, so this heals 3 per slice
   public static final FoodProperties BLOOD_CAKE = new FoodProperties.Builder().nutrition(2).saturationModifier(0.2f).alwaysEdible().effect(() -> new MobEffectInstance(MobEffects.REGENERATION, 3 * 50, 0), 1.0f).build();
 
-  public static final FoodProperties EARTH_BOTTLE = new FoodProperties.Builder().alwaysEdible().effect(() -> new MobEffectInstance(TinkerEffects.experienced,  120 * 20), 1.0f).effect(() -> new MobEffectInstance(MobEffects.MOVEMENT_SLOWDOWN, 120 * 20, 1), 1.0f).build();
+  public static final FoodProperties EARTH_BOTTLE = new FoodProperties.Builder().alwaysEdible().effect(() -> new MobEffectInstance(TinkerEffects.experienced,  120 * 20), 1.0f).effect(() -> new MobEffectInstance(MobEffects.MOVEMENT_SLOWDOWN, 120 * 20, 1), 1.0f).usingConvertsTo(Items.GLASS_BOTTLE).build(); // PORT (DJ3 1.21.1): returns the bottle when eaten
   public static final FoodProperties SKY_BOTTLE   = new FoodProperties.Builder().alwaysEdible().effect(() -> new MobEffectInstance(TinkerEffects.ricochet,     120 * 20), 1.0f).effect(() -> new MobEffectInstance(MobEffects.MOVEMENT_SLOWDOWN, 120 * 20, 1), 1.0f).build();
-  public static final FoodProperties ICHOR_BOTTLE = new FoodProperties.Builder().alwaysEdible().effect(() -> new MobEffectInstance(MobEffects.LEVITATION,             10 * 20), 1.0f).effect(() -> new MobEffectInstance(MobEffects.MOVEMENT_SLOWDOWN,  10 * 20, 1), 1.0f).build();
-  public static final FoodProperties ENDER_BOTTLE = new FoodProperties.Builder().alwaysEdible().effect(() -> new MobEffectInstance(TinkerEffects.enderference,  60 * 20), 1.0f).effect(() -> new MobEffectInstance(MobEffects.MOVEMENT_SLOWDOWN,  60 * 20, 1), 1.0f).build();
+  public static final FoodProperties ICHOR_BOTTLE = new FoodProperties.Builder().alwaysEdible().effect(() -> new MobEffectInstance(MobEffects.LEVITATION,             10 * 20), 1.0f).effect(() -> new MobEffectInstance(MobEffects.MOVEMENT_SLOWDOWN,  10 * 20, 1), 1.0f).usingConvertsTo(Items.GLASS_BOTTLE).build(); // PORT (DJ3 1.21.1): returns the bottle when eaten
+  public static final FoodProperties ENDER_BOTTLE = new FoodProperties.Builder().alwaysEdible().effect(() -> new MobEffectInstance(TinkerEffects.enderference,  60 * 20), 1.0f).effect(() -> new MobEffectInstance(MobEffects.MOVEMENT_SLOWDOWN,  60 * 20, 1), 1.0f).usingConvertsTo(Items.GLASS_BOTTLE).build(); // PORT (DJ3 1.21.1): returns the bottle when eaten
   // 250 is 10 poison damage
-  public static final FoodProperties VENOM_BOTTLE = new FoodProperties.Builder().alwaysEdible().effect(() -> new MobEffectInstance(MobEffects.DAMAGE_BOOST, 30 * 20), 1.0f).effect(() -> new MobEffectInstance(MobEffects.POISON, 250), 1.0f).build();
+  public static final FoodProperties VENOM_BOTTLE = new FoodProperties.Builder().alwaysEdible().effect(() -> new MobEffectInstance(MobEffects.DAMAGE_BOOST, 30 * 20), 1.0f).effect(() -> new MobEffectInstance(MobEffects.POISON, 250), 1.0f).usingConvertsTo(Items.GLASS_BOTTLE).build(); // PORT (DJ3 1.21.1): returns the bottle when eaten
   /** @deprecated no longer used */
   @Deprecated(forRemoval = true)
-  public static final FoodProperties MAGMA_BOTTLE = new FoodProperties.Builder().alwaysEdible().build();
+  public static final FoodProperties MAGMA_BOTTLE = new FoodProperties.Builder().alwaysEdible().usingConvertsTo(Items.GLASS_BOTTLE).build(); // PORT (DJ3 1.21.1): returns the bottle when eaten
 
-  public static final FoodProperties MEAT_SOUP = new FoodProperties.Builder().nutrition(8).saturationModifier(0.6f).build();
+  public static final FoodProperties MEAT_SOUP = new FoodProperties.Builder().nutrition(8).saturationModifier(0.6f).usingConvertsTo(Items.BOWL).build(); // PORT (DJ3 1.21.1): returns the bowl when eaten
 
   /**
    * Gets the cake for the given slime type

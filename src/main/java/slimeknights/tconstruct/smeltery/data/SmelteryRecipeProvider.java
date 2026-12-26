@@ -1,5 +1,8 @@
 package slimeknights.tconstruct.smeltery.data;
 
+import net.minecraft.core.registries.BuiltInRegistries;
+import slimeknights.mantle.recipe.ingredient.IngredientHelper;
+import net.neoforged.neoforge.registries.holdersets.OrHolderSet;
 import slimeknights.tconstruct.library.json.ConditionHelper;
 import net.minecraft.data.recipes.RecipeOutput;
 import net.minecraft.core.registries.Registries;
@@ -17,7 +20,7 @@ import net.minecraft.tags.TagKey;
 import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
-import net.minecraft.world.item.alchemy.PotionUtils;
+import net.minecraft.world.item.alchemy.PotionContents;
 import net.minecraft.world.item.alchemy.Potions;
 import net.minecraft.world.item.crafting.Ingredient;
 import net.minecraft.world.level.ItemLike;
@@ -42,7 +45,7 @@ import slimeknights.mantle.recipe.crafting.retextured.ShapedRetexturedRecipeBuil
 import slimeknights.tconstruct.library.data.recipe.ConsumerWrapperBuilder;
 import slimeknights.mantle.recipe.data.ICommonRecipeHelper;
 import slimeknights.tconstruct.library.recipe.ingredient.ItemNameIngredient;
-import slimeknights.mantle.recipe.data.ItemNameOutput;
+import slimeknights.tconstruct.common.data.FakeRegistryEntry;
 import slimeknights.mantle.recipe.helper.ItemOutput;
 import slimeknights.mantle.recipe.ingredient.EntityIngredient;
 import slimeknights.tconstruct.library.recipe.ingredient.FluidIngredient;
@@ -56,7 +59,7 @@ import slimeknights.tconstruct.common.json.ConfigEnabledCondition;
 import slimeknights.tconstruct.common.registration.GeodeItemObject;
 import slimeknights.tconstruct.common.registration.GeodeItemObject.BudSize;
 import slimeknights.tconstruct.fluids.TinkerFluids;
-import slimeknights.tconstruct.fluids.fluids.PotionFluidType;
+import slimeknights.mantle.fluid.PotionFluidType;
 import slimeknights.tconstruct.gadgets.TinkerGadgets;
 import slimeknights.tconstruct.library.data.recipe.ISmelteryRecipeHelper;
 import slimeknights.tconstruct.library.data.recipe.SmelteryRecipeBuilder;
@@ -192,14 +195,9 @@ public class SmelteryRecipeProvider extends BaseRecipeProvider implements ISmelt
                         .save(consumer, prefix(TinkerSmeltery.searedBrick, folder));
     Consumer<RecipeOutput> fastGrout = c ->
       SimpleCookingRecipeBuilder.blasting(Ingredient.of(TinkerSmeltery.grout), RecipeCategory.BUILDING_BLOCKS, TinkerSmeltery.searedBrick, 0.3f, 100)
-                          .unlockedBy("has_item", has(TinkerSmeltery.grout)).save(c);
-    ConditionalRecipe.builder()
-                     .addCondition(new ModLoadedCondition("ceramics"))
-                     .addRecipe(c -> fastGrout.accept(ConsumerWrapperBuilder.wrap(ResourceLocation.fromNamespaceAndPath("ceramics", "kiln")).build(c)))
-                     .addCondition(TrueCondition.INSTANCE)
-                     .addRecipe(fastGrout)
-                     .generateAdvancement()
-                     .build(consumer, wrap(TinkerSmeltery.searedBrick, folder, "_kiln"));
+                          .unlockedBy("has_item", has(TinkerSmeltery.grout)).save(c, wrap(TinkerSmeltery.searedBrick, folder, "_kiln"));
+    // PORT (DJ3 1.21.1): dropped the Ceramics kiln variant, recipe serializers can no longer be swapped on a builder
+    fastGrout.accept(consumer);
 
 
     // block from bricks
@@ -401,14 +399,13 @@ public class SmelteryRecipeProvider extends BaseRecipeProvider implements ISmelt
                        .pattern("# #")
                        .unlockedBy("has_item", has(TinkerSmeltery.searedBrick))
                        .save(consumer, location(folder + "drain"));
-    ShapedRetexturedRecipeBuilder.fromShaped(
-      ShapedRecipeBuilder.shaped(RecipeCategory.REDSTONE, TinkerSmeltery.searedDrain)
+    ShapedRetexturedRecipeBuilder.shaped(TinkerSmeltery.searedDrain).category(RecipeCategory.REDSTONE)
         .define('#', TinkerTags.Items.SMELTERY_BRICKS)
         .define('C', Tags.Items.INGOTS_COPPER)
         .pattern("C#C")
-        .unlockedBy("has_item", has(TinkerTags.Items.SMELTERY_BRICKS)))
-      .setSource('#')
-      .build(consumer, location(folder + "drain_retextured"));
+        .unlockedBy("has_item", has(TinkerTags.Items.SMELTERY_BRICKS))
+      .source('#')
+      .save(consumer, location(folder + "drain_retextured"));
     ShapedRecipeBuilder.shaped(RecipeCategory.REDSTONE, TinkerSmeltery.searedChute)
                        .define('#', TinkerSmeltery.searedBrick)
                        .define('C', Tags.Items.INGOTS_COPPER)
@@ -417,16 +414,15 @@ public class SmelteryRecipeProvider extends BaseRecipeProvider implements ISmelt
                        .pattern("#C#")
                        .unlockedBy("has_item", has(TinkerSmeltery.searedBrick))
                        .save(consumer, location(folder + "chute"));
-    ShapedRetexturedRecipeBuilder.fromShaped(
-      ShapedRecipeBuilder.shaped(RecipeCategory.REDSTONE, TinkerSmeltery.searedChute)
+    ShapedRetexturedRecipeBuilder.shaped(TinkerSmeltery.searedChute).category(RecipeCategory.REDSTONE)
         .define('#', TinkerTags.Items.SMELTERY_BRICKS)
         .define('C', Tags.Items.INGOTS_COPPER)
         .pattern("C")
         .pattern("#")
         .pattern("C")
-        .unlockedBy("has_item", has(TinkerTags.Items.SMELTERY_BRICKS)))
-      .setSource('#')
-      .build(consumer, location(folder + "chute_retextured"));
+        .unlockedBy("has_item", has(TinkerTags.Items.SMELTERY_BRICKS))
+      .source('#')
+      .save(consumer, location(folder + "chute_retextured"));
     ShapedRecipeBuilder.shaped(RecipeCategory.REDSTONE, TinkerSmeltery.searedDuct)
                        .define('#', TinkerSmeltery.searedBrick)
                        .define('C', Tags.Items.INGOTS_GOLD)
@@ -435,14 +431,13 @@ public class SmelteryRecipeProvider extends BaseRecipeProvider implements ISmelt
                        .pattern("# #")
                        .unlockedBy("has_item", has(Tags.Items.INGOTS_GOLD))
                        .save(consumer, location(folder + "duct"));
-    ShapedRetexturedRecipeBuilder.fromShaped(
-      ShapedRecipeBuilder.shaped(RecipeCategory.REDSTONE, TinkerSmeltery.searedDuct)
+    ShapedRetexturedRecipeBuilder.shaped(TinkerSmeltery.searedDuct).category(RecipeCategory.REDSTONE)
         .define('#', TinkerTags.Items.SMELTERY_BRICKS)
         .define('C', Tags.Items.INGOTS_GOLD)
         .pattern("C#C")
-        .unlockedBy("has_item", has(TinkerTags.Items.SMELTERY_BRICKS)))
-      .setSource('#')
-      .build(consumer, location(folder + "duct_retextured"));
+        .unlockedBy("has_item", has(TinkerTags.Items.SMELTERY_BRICKS))
+      .source('#')
+      .save(consumer, location(folder + "duct_retextured"));
 
     // controllers
     Ingredient similarTanks = NoContainerIngredient.of(TinkerSmeltery.searedTank.get(TankType.FUEL_GAUGE), TinkerSmeltery.searedTank.get(TankType.INGOT_GAUGE));
@@ -643,14 +638,9 @@ public class SmelteryRecipeProvider extends BaseRecipeProvider implements ISmelt
                               .save(consumer, prefix(TinkerSmeltery.scorchedBrick, folder));
     Consumer<RecipeOutput> fastGrout = c ->
       SimpleCookingRecipeBuilder.blasting(Ingredient.of(TinkerSmeltery.netherGrout), RecipeCategory.BUILDING_BLOCKS, TinkerSmeltery.scorchedBrick, 0.3f, 100)
-                                .unlockedBy("has_item", has(TinkerSmeltery.netherGrout)).save(c);
-    ConditionalRecipe.builder()
-                     .addCondition(new ModLoadedCondition("ceramics"))
-                     .addRecipe(c -> fastGrout.accept(ConsumerWrapperBuilder.wrap(ResourceLocation.fromNamespaceAndPath("ceramics", "kiln")).build(c)))
-                     .addCondition(TrueCondition.INSTANCE)
-                     .addRecipe(fastGrout)
-                     .generateAdvancement()
-                     .build(consumer, wrap(TinkerSmeltery.scorchedBrick, folder, "_kiln"));
+                                .unlockedBy("has_item", has(TinkerSmeltery.netherGrout)).save(c, wrap(TinkerSmeltery.scorchedBrick, folder, "_kiln"));
+    // PORT (DJ3 1.21.1): dropped the Ceramics kiln variant, recipe serializers can no longer be swapped on a builder
+    fastGrout.accept(consumer);
 
     // block from bricks
     ShapedRecipeBuilder.shaped(RecipeCategory.BUILDING_BLOCKS, TinkerSmeltery.scorchedBricks)
@@ -858,14 +848,13 @@ public class SmelteryRecipeProvider extends BaseRecipeProvider implements ISmelt
                        .pattern("# #")
                        .unlockedBy("has_item", has(TinkerSmeltery.scorchedBrick))
                        .save(consumer, location(folder + "drain"));
-    ShapedRetexturedRecipeBuilder.fromShaped(
-      ShapedRecipeBuilder.shaped(RecipeCategory.REDSTONE, TinkerSmeltery.scorchedDrain)
+    ShapedRetexturedRecipeBuilder.shaped(TinkerSmeltery.scorchedDrain).category(RecipeCategory.REDSTONE)
         .define('#', TinkerTags.Items.FOUNDRY_BRICKS)
         .define('C', TinkerCommons.obsidianPane)
         .pattern("C#C")
-        .unlockedBy("has_item", has(TinkerTags.Items.FOUNDRY_BRICKS)))
-      .setSource('#')
-      .build(consumer, location(folder + "drain_retextured"));
+        .unlockedBy("has_item", has(TinkerTags.Items.FOUNDRY_BRICKS))
+      .source('#')
+      .save(consumer, location(folder + "drain_retextured"));
     ShapedRecipeBuilder.shaped(RecipeCategory.REDSTONE, TinkerSmeltery.scorchedChute)
                        .define('#', TinkerSmeltery.scorchedBrick)
                        .define('C', TinkerCommons.obsidianPane)
@@ -874,16 +863,15 @@ public class SmelteryRecipeProvider extends BaseRecipeProvider implements ISmelt
                        .pattern("#C#")
                        .unlockedBy("has_item", has(TinkerSmeltery.scorchedBrick))
                        .save(consumer, location(folder + "chute"));
-    ShapedRetexturedRecipeBuilder.fromShaped(
-      ShapedRecipeBuilder.shaped(RecipeCategory.REDSTONE, TinkerSmeltery.scorchedChute)
+    ShapedRetexturedRecipeBuilder.shaped(TinkerSmeltery.scorchedChute).category(RecipeCategory.REDSTONE)
         .define('#', TinkerTags.Items.FOUNDRY_BRICKS)
         .define('C', TinkerCommons.obsidianPane)
         .pattern("C")
         .pattern("#")
         .pattern("C")
-        .unlockedBy("has_item", has(TinkerTags.Items.FOUNDRY_BRICKS)))
-      .setSource('#')
-      .build(consumer, location(folder + "chute_retextured"));
+        .unlockedBy("has_item", has(TinkerTags.Items.FOUNDRY_BRICKS))
+      .source('#')
+      .save(consumer, location(folder + "chute_retextured"));
     ShapedRecipeBuilder.shaped(RecipeCategory.REDSTONE, TinkerSmeltery.scorchedDuct)
                        .define('#', TinkerSmeltery.scorchedBrick)
                        .define('C', Tags.Items.INGOTS_GOLD)
@@ -892,14 +880,13 @@ public class SmelteryRecipeProvider extends BaseRecipeProvider implements ISmelt
                        .pattern("# #")
                        .unlockedBy("has_item", has(Tags.Items.INGOTS_GOLD))
                        .save(consumer, location(folder + "duct"));
-    ShapedRetexturedRecipeBuilder.fromShaped(
-      ShapedRecipeBuilder.shaped(RecipeCategory.REDSTONE, TinkerSmeltery.scorchedDuct)
+    ShapedRetexturedRecipeBuilder.shaped(TinkerSmeltery.scorchedDuct).category(RecipeCategory.REDSTONE)
         .define('#', TinkerTags.Items.FOUNDRY_BRICKS)
         .define('C', Tags.Items.INGOTS_GOLD)
         .pattern("C#C")
-        .unlockedBy("has_item", has(TinkerTags.Items.FOUNDRY_BRICKS)))
-      .setSource('#')
-      .build(consumer, location(folder + "duct_retextured"));
+        .unlockedBy("has_item", has(TinkerTags.Items.FOUNDRY_BRICKS))
+      .source('#')
+      .save(consumer, location(folder + "duct_retextured"));
 
     // controllers
     Ingredient similarTanks = NoContainerIngredient.of(TinkerSmeltery.scorchedTank.get(TankType.INGOT_GAUGE), TinkerSmeltery.scorchedTank.get(TankType.FUEL_GAUGE));
@@ -1087,7 +1074,7 @@ public class SmelteryRecipeProvider extends BaseRecipeProvider implements ISmelt
                               .save(consumer, location(folder + "filling/tipped_arrow"));
     ItemCastingRecipeBuilder.tableRecipe(Items.ARROW)
       .setCast(PotionDisplayIngredient.of(Items.TIPPED_ARROW), true)
-      .setFluid(MantleTags.Fluids.WATER, FluidValues.BOTTLE / 5)
+      .setFluid(FluidTags.WATER, FluidValues.BOTTLE / 5)
       .setCoolingTime(1)
       .save(consumer, location(folder + "filling/tipped_arrow_clean"));
     // tank filling - seared
@@ -1196,18 +1183,18 @@ public class SmelteryRecipeProvider extends BaseRecipeProvider implements ISmelt
                             .setFluidAndTime(new FluidStack(Fluids.WATER, FluidValues.BOTTLE))
                             .setCast(BlockTagIngredient.of(BlockTags.CONVERTABLE_TO_MUD), true)
                             .save(consumer, location(waterFolder + "mud"));
-    ItemCastingRecipeBuilder.tableRecipe(ItemOutput.fromStack(PotionUtils.setPotion(new ItemStack(Items.POTION), Potions.WATER)))
-                            .setFluid(MantleTags.Fluids.WATER, FluidValues.BOTTLE * 2)
+    ItemCastingRecipeBuilder.tableRecipe(ItemOutput.fromStack(PotionContents.createItemStack(Items.POTION, Potions.WATER)))
+                            .setFluid(FluidTags.WATER, FluidValues.BOTTLE * 2)
                             .setCoolingTime(1)
                             .setCast(Items.GLASS_BOTTLE, true)
                             .save(consumer, location(waterFolder + "bottle"));
-    ItemCastingRecipeBuilder.tableRecipe(ItemOutput.fromStack(PotionUtils.setPotion(new ItemStack(Items.SPLASH_POTION), Potions.WATER)))
-                            .setFluid(MantleTags.Fluids.WATER, FluidValues.BOTTLE * 2)
+    ItemCastingRecipeBuilder.tableRecipe(ItemOutput.fromStack(PotionContents.createItemStack(Items.SPLASH_POTION, Potions.WATER)))
+                            .setFluid(FluidTags.WATER, FluidValues.BOTTLE * 2)
                             .setCoolingTime(1)
                             .setCast(MantleTags.Items.SPLASH_BOTTLE, true)
                             .save(consumer, location(waterFolder + "splash"));
-    ItemCastingRecipeBuilder.tableRecipe(ItemOutput.fromStack(PotionUtils.setPotion(new ItemStack(Items.LINGERING_POTION), Potions.WATER)))
-                            .setFluid(MantleTags.Fluids.WATER, FluidValues.BOTTLE * 2)
+    ItemCastingRecipeBuilder.tableRecipe(ItemOutput.fromStack(PotionContents.createItemStack(Items.LINGERING_POTION, Potions.WATER)))
+                            .setFluid(FluidTags.WATER, FluidValues.BOTTLE * 2)
                             .setCoolingTime(1)
                             .setCast(MantleTags.Items.LINGERING_BOTTLE, true)
                             .save(consumer, location(waterFolder + "lingering"));
@@ -2136,7 +2123,7 @@ public class SmelteryRecipeProvider extends BaseRecipeProvider implements ISmelt
     EntityMeltingRecipeBuilder.melting(EntityIngredient.of(TinkerTags.EntityTypes.PHANTOMS), PotionFluidType.potionResult(Potions.SLOW_FALLING, FluidValues.BOTTLE / 5), 4)
                               .save(consumer, location(folder + "phantom"));
     // its not quite levitation, but close enough
-    EntityMeltingRecipeBuilder.melting(EntityIngredient.of(TinkerTags.EntityTypes.SHULKERS), PotionFluidType.potionResult(TinkerEffects.levitationPotion.get(PotionType.NORMAL), FluidValues.BOTTLE / 5), 3)
+    EntityMeltingRecipeBuilder.melting(EntityIngredient.of(TinkerTags.EntityTypes.SHULKERS), PotionFluidType.potionResult(TinkerEffects.levitationPotion.getHolder(PotionType.NORMAL), FluidValues.BOTTLE / 5), 3)
                               .save(consumer, location(folder + "shulker"));
     // frogs leap too
     EntityMeltingRecipeBuilder.melting(EntityIngredient.of(TinkerTags.EntityTypes.FROGS), PotionFluidType.potionResult(Potions.LEAPING, FluidValues.BOTTLE / 5), 2)
@@ -2347,7 +2334,7 @@ public class SmelteryRecipeProvider extends BaseRecipeProvider implements ISmelt
   private void addCompatRecipes(RecipeOutput consumer) {
     String folder = "compat/";
     // create - cast andesite alloy
-    ItemOutput andesiteAlloy = ItemNameOutput.fromName(ResourceLocation.fromNamespaceAndPath("create", "andesite_alloy"));
+    ItemOutput andesiteAlloy = ItemOutput.fromItem(FakeRegistryEntry.item(ResourceLocation.fromNamespaceAndPath("create", "andesite_alloy")));
     RecipeOutput createConsumer = consumer.withConditions(new ModLoadedCondition("create"));
     ItemCastingRecipeBuilder.basinRecipe(andesiteAlloy)
                             .setCast(Blocks.ANDESITE, true)
@@ -2369,9 +2356,9 @@ public class SmelteryRecipeProvider extends BaseRecipeProvider implements ISmelt
 
     // farmers delight - cast dough with a small discount to make numbers work out nicer
     ResourceLocation dough = ResourceLocation.fromNamespaceAndPath("farmersdelight", "wheat_dough");
-    ItemCastingRecipeBuilder.tableRecipe(ItemNameOutput.fromName(dough))
+    ItemCastingRecipeBuilder.tableRecipe(ItemOutput.fromItem(FakeRegistryEntry.item(dough)))
       .setCast(Items.WHEAT, true)
-      .setFluid(MantleTags.Fluids.WATER, 250)
+      .setFluid(FluidTags.WATER, 250)
       .setCoolingTime(50)
       .save(consumer.withConditions(new ItemExistsCondition(dough)), location(folder + "wheat_dough"));
 
@@ -2391,7 +2378,7 @@ public class SmelteryRecipeProvider extends BaseRecipeProvider implements ISmelt
     Function<String,ResourceLocation> ceramicsId = name -> ResourceLocation.fromNamespaceAndPath(ceramics, name);
     Function<String,Ingredient> ceramicsItem = name -> ItemNameIngredient.from(ResourceLocation.fromNamespaceAndPath(ceramics, name));
     Function<String,Ingredient> ceramicsTag = name -> Ingredient.of(ItemTags.create(ResourceLocation.fromNamespaceAndPath(ceramics, name)));
-    Function<String,ItemOutput> ceramicsOutput = name -> ItemNameOutput.fromName(ResourceLocation.fromNamespaceAndPath(ceramics, name));
+    Function<String,ItemOutput> ceramicsOutput = name -> ItemOutput.fromItem(FakeRegistryEntry.item(ResourceLocation.fromNamespaceAndPath(ceramics, name)));
     RecipeOutput ceramicsConsumer = consumer.withConditions(new ModLoadedCondition(ceramics));
 
     // fill clay and cracked clay buckets
@@ -2524,7 +2511,7 @@ public class SmelteryRecipeProvider extends BaseRecipeProvider implements ISmelt
     // casting bricks
     String castingFolder = ceramicsFolder + "casting/";
     castingWithCast(ceramicsConsumer, TinkerFluids.moltenPorcelain, FluidValues.BRICK, TinkerSmeltery.ingotCast, ceramicsOutput.apply("porcelain_brick"), castingFolder + "porcelain_brick");
-    ItemCastingRecipeBuilder.basinRecipe(ItemNameOutput.fromName(ceramicsId.apply("white_porcelain")))
+    ItemCastingRecipeBuilder.basinRecipe(ItemOutput.fromItem(FakeRegistryEntry.item(ceramicsId.apply("white_porcelain"))))
       .setFluidAndTime(TinkerFluids.moltenPorcelain, FluidValues.SLIME_CONGEALED)
       .save(ceramicsConsumer, location(castingFolder + "porcelain"));
 
@@ -2585,7 +2572,8 @@ public class SmelteryRecipeProvider extends BaseRecipeProvider implements ISmelt
   /** Creates an ingredient from a list of tags */
   @SafeVarargs
   private static EntityIngredient entityTags(TagKey<EntityType<?>>... tags) {
-    return EntityIngredient.of(Arrays.stream(tags).map(EntityIngredient::of).toArray(EntityIngredient[]::new));
+    // PORT (DJ3 1.21.1): entity ingredients wrap a holder set, combine the tags with an or set
+    return EntityIngredient.of(new OrHolderSet<>(Arrays.stream(tags).map(tag -> IngredientHelper.tagSet(BuiltInRegistries.ENTITY_TYPE, tag)).toList()));
   }
 
 
