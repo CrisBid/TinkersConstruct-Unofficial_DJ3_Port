@@ -135,8 +135,8 @@ public class CopperCanItem extends Item {
     CompoundTag nbt = TinkerItemData.getTag(stack);
     if (nbt != null && nbt.contains(TAG_FLUID, Tag.TAG_STRING)) {
       ResourceLocation location = ResourceLocation.tryParse(nbt.getString(TAG_FLUID));
-      if (location != null && ForgeRegistries.FLUIDS.containsKey(location)) {
-        Fluid fluid = ForgeRegistries.FLUIDS.getValue(location);
+      if (location != null && BuiltInRegistries.FLUID.containsKey(location)) {
+        Fluid fluid = BuiltInRegistries.FLUID.get(location);
         if (fluid != null) {
           return fluid;
         }
@@ -152,7 +152,7 @@ public class CopperCanItem extends Item {
       Fluid fluid = holder.get();
       return fluid.isSource(fluid.defaultFluidState()) && !holder.is(TinkerTags.Fluids.HIDE_IN_CREATIVE_TANKS);
     }).forEachOrdered(holder -> {
-      output.accept(CopperCanItem.setFluid(new ItemStack(TinkerSmeltery.copperCan), holder.key().location(), null));
+      output.accept(CopperCanItem.setFluid(new ItemStack(TinkerSmeltery.copperCan.asItem()), holder.key().location(), null));
     });
   }
 

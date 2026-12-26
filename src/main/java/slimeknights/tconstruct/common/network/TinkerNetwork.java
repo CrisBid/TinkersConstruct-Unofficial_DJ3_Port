@@ -6,6 +6,7 @@ import net.minecraft.network.RegistryFriendlyByteBuf;
 import net.minecraft.network.codec.StreamCodec;
 import net.minecraft.network.protocol.Packet;
 import net.minecraft.network.protocol.common.custom.CustomPacketPayload;
+import net.minecraft.network.protocol.common.custom.CustomPacketPayload.Type;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.server.players.PlayerList;
@@ -125,7 +126,7 @@ public class TinkerNetwork {
     if (TYPES.putIfAbsent(clazz, type) != null) {
       throw new IllegalArgumentException("Duplicate packet registration for " + clazz);
     }
-    registrations.add(new Registration<>(type, StreamCodec.of((buf, packet) -> packet.encode(buf), decoder::apply), direction));
+    registrations.add(new Registration<>(type, StreamCodec.<RegistryFriendlyByteBuf, T>of((buf, packet) -> packet.encode(buf), decoder::apply), direction));
   }
 
   /** Registers all packets with NeoForge */

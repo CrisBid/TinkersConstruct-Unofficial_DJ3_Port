@@ -26,7 +26,7 @@ import java.util.function.Supplier;
 import java.util.function.ToIntFunction;
 
 /** Item object for geode related blocks. Main methods represent the block */
-public class GeodeItemObject extends ItemObject<Item> {
+public class GeodeItemObject extends ItemObject<Item,Item> { // PORT (DJ3 1.21.1): Mantle ItemObject takes registry and value types
   private final Supplier<? extends Block> block;
   private final Supplier<? extends Block> budding;
   private final Supplier<? extends Block> cluster;
@@ -34,7 +34,7 @@ public class GeodeItemObject extends ItemObject<Item> {
   private final Supplier<? extends Block> mediumBud;
   private final Supplier<? extends Block> largeBud;
   public GeodeItemObject(DeferredHolder<Item, ? extends Item> shard, BlockDeferredRegister register, MapColor color, SoundType blockSound, SoundEvent chimeSound, Map<BudSize,SoundType> clusterSounds, int baseLight, Properties props) {
-    super(shard);
+    super((net.minecraft.core.Holder<Item>) shard);
     // allow the crystals to glow optionally
     IntFunction<ToIntFunction<BlockState>> light = extra -> {
       int calculated = Math.min(extra + baseLight, 15);

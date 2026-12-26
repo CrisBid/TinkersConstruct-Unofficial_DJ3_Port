@@ -7,6 +7,8 @@ import net.minecraft.resources.ResourceLocation;
 import net.minecraft.tags.TagKey;
 import net.minecraft.world.item.Item;
 import slimeknights.mantle.registration.object.ItemObject;
+import net.minecraft.core.Holder;
+import net.neoforged.neoforge.registries.DeferredHolder;
 
 import java.util.Arrays;
 import java.util.List;
@@ -33,6 +35,16 @@ public class CastItemObject extends ItemObject<Item,Item> { // PORT (DJ3 1.21.1)
     this.name = name;
     this.sand = () -> sand;
     this.redSand = () -> redSand;
+    this.singleUseTag = makeTag("single_use");
+    this.multiUseTag = makeTag("multi_use");
+  }
+
+  /** PORT (DJ3 1.21.1): Mantle item registers now return NeoForge deferred holders */
+  public CastItemObject(ResourceLocation name, DeferredHolder<Item,? extends Item> gold, Supplier<? extends Item> sand, Supplier<? extends Item> redSand) {
+    super((Holder<Item>) gold);
+    this.name = name;
+    this.sand = sand;
+    this.redSand = redSand;
     this.singleUseTag = makeTag("single_use");
     this.multiUseTag = makeTag("multi_use");
   }

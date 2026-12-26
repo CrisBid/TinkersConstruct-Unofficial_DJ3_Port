@@ -1,5 +1,7 @@
 package slimeknights.tconstruct.smeltery.block;
 
+import net.minecraft.world.item.ItemStack;
+
 import com.google.common.collect.ImmutableMap;
 import com.google.common.collect.Maps;
 import net.minecraft.core.BlockPos;
@@ -77,7 +79,7 @@ public class FaucetBlock extends Block implements EntityBlock {
 
   @SuppressWarnings("deprecation")
   @Override
-  public boolean isPathfindable(BlockState state, BlockGetter worldIn, BlockPos pos, PathComputationType type) {
+  protected boolean isPathfindable(BlockState state, PathComputationType type) {
     return false;
   }
 
@@ -97,8 +99,8 @@ public class FaucetBlock extends Block implements EntityBlock {
   }
 
   @SuppressWarnings("deprecation")
-  @Override
-  public InteractionResult use(BlockState state, Level world, BlockPos pos, Player player, InteractionHand handIn, BlockHitResult hit) {
+  /** PORT (DJ3 1.21.1): 1.20 use logic, see {@link slimeknights.tconstruct.library.utils.LegacyBlockUse} */
+  protected InteractionResult useLegacy(BlockState state, Level world, BlockPos pos, Player player, InteractionHand handIn, BlockHitResult hit) {
     if (player.isShiftKeyDown()) {
       return InteractionResult.PASS;
     }
@@ -106,6 +108,11 @@ public class FaucetBlock extends Block implements EntityBlock {
       faucet.activate();
     }
     return InteractionResult.SUCCESS;
+  }
+
+  @Override
+  protected net.minecraft.world.ItemInteractionResult useItemOn(ItemStack stack, BlockState state, Level world, BlockPos pos, Player player, InteractionHand handIn, BlockHitResult hit) {
+    return slimeknights.tconstruct.library.utils.LegacyBlockUse.toItemResult(useLegacy(state, world, pos, player, handIn, hit));
   }
 
   @SuppressWarnings("deprecation")

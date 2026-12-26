@@ -143,7 +143,7 @@ public class PartStatsModule extends MaterialStatsModule implements ToolPartsHoo
     }
 
     /** Adds parts to the builder from the passed object */
-    public ArmorBuilder part(EnumObject<ArmorItem.Type, ? extends IToolPart> parts, float scale) {
+    public ArmorBuilder part(EnumObject<ArmorItem.Type,? extends IToolPart> parts, float scale) {
       for (ArmorItem.Type slotType : slotTypes) {
         getBuilder(slotType).part(parts.get(slotType), scale);
       }

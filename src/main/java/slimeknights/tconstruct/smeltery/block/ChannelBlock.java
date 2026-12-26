@@ -151,7 +151,7 @@ public class ChannelBlock extends Block implements EntityBlock {
 	}
 
   @Override
-  public boolean isPathfindable(BlockState state, BlockGetter worldIn, BlockPos pos, PathComputationType type) {
+  protected boolean isPathfindable(BlockState state, PathComputationType type) {
     return false;
   }
 
@@ -286,8 +286,8 @@ public class ChannelBlock extends Block implements EntityBlock {
 	}
 
 	@SuppressWarnings("deprecation")
-	@Override
-	public InteractionResult use(BlockState state, Level world, BlockPos pos, Player player, InteractionHand hand, BlockHitResult hit) {
+	/** PORT (DJ3 1.21.1): 1.20 use logic, see {@link slimeknights.tconstruct.library.utils.LegacyBlockUse} */
+  protected InteractionResult useLegacy(BlockState state, Level world, BlockPos pos, Player player, InteractionHand hand, BlockHitResult hit) {
 		Direction hitFace = hit.getDirection();
 		if (world.getBlockState(pos.relative(hitFace)).canBeReplaced()) {
 			// if the player is holding a channel, skip unless we clicked the top
@@ -345,6 +345,11 @@ public class ChannelBlock extends Block implements EntityBlock {
 
 		return InteractionResult.PASS;
 	}
+
+  @Override
+  protected net.minecraft.world.ItemInteractionResult useItemOn(ItemStack stack, BlockState state, Level world, BlockPos pos, Player player, InteractionHand hand, BlockHitResult hit) {
+    return slimeknights.tconstruct.library.utils.LegacyBlockUse.toItemResult(useLegacy(state, world, pos, player, hand, hit));
+  }
 
 	@SuppressWarnings("deprecation")
 	@Override

@@ -27,7 +27,7 @@ public class DefaultEntityMeltingRecipe extends EntityMeltingRecipe {
   private static EntityIngredient getEntityList(List<EntityMeltingRecipe> recipes) {
     Set<EntityType<?>> unusedTypes = new LinkedHashSet<>();
     typeLoop:
-    for (EntityType<?> type : ForgeRegistries.ENTITY_TYPES) {
+    for (EntityType<?> type : BuiltInRegistries.ENTITY_TYPE) {
       // use tag overrides for default recipe
       if (type.is(TinkerTags.EntityTypes.MELTING_HIDE)) continue;
       if (type.getCategory() == MobCategory.MISC && !type.is(TinkerTags.EntityTypes.MELTING_SHOW)) continue;

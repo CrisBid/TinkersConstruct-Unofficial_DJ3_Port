@@ -51,8 +51,7 @@ public class BlockEntityTypeTagProvider extends IntrinsicHolderTagsProvider<Bloc
     ironchest(sideInventories, "obsidian");
     ironchest(sideInventories, "dirt");
 
-    // these block entities don't fully sync the fluid to client, so show simplified information
-    tag(MantleTags.BlockEntities.HIDES_GAUGE_AMOUNT).add(TinkerSmeltery.faucet.get(), TinkerSmeltery.channel.get());
+    // PORT (DJ3 1.21.1): Mantle's hides_gauge_amount is now a block tag, see BlockTagProvider
   }
 
   @Override

@@ -1,5 +1,7 @@
 package slimeknights.tconstruct.common.data.model;
 
+import net.neoforged.neoforge.registries.DeferredItem;
+
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.data.PackOutput;
 import net.minecraft.resources.ResourceLocation;
@@ -10,7 +12,6 @@ import net.neoforged.neoforge.client.model.generators.ItemModelBuilder;
 import net.neoforged.neoforge.client.model.generators.ItemModelProvider;
 import net.neoforged.neoforge.client.model.generators.ModelFile.UncheckedModelFile;
 import net.neoforged.neoforge.common.data.ExistingFileHelper;
-import slimeknights.mantle.registration.object.ItemObject;
 import slimeknights.tconstruct.TConstruct;
 import slimeknights.tconstruct.common.registration.CastItemObject;
 import slimeknights.tconstruct.gadgets.TinkerGadgets;
@@ -183,12 +184,12 @@ public class TinkerItemModelProvider extends ItemModelProvider {
   }
 
   /** Creates a part model with the given texture */
-  private MaterialModelBuilder<ItemModelBuilder> part(ItemObject<? extends MaterialItem> part, String texture) {
+  private MaterialModelBuilder<ItemModelBuilder> part(DeferredItem<? extends MaterialItem> part, String texture) {
     return part(part.getId(), texture);
   }
 
   /** Creates a part model in the parts folder */
-  private void part(ItemObject<? extends MaterialItem> part) {
+  private void part(DeferredItem<? extends MaterialItem> part) {
     part(part, "parts/" + part.getId().getPath());
   }
 
@@ -196,7 +197,7 @@ public class TinkerItemModelProvider extends ItemModelProvider {
   /** Creates models for the given cast object */
   private void cast(CastItemObject cast) {
     String name = cast.getName().getPath();
-    basicItem(cast.getId(), "cast/" + name);
+    basicItem(cast.id(), "cast/" + name);
     basicItem(cast.getSand(), "sand_cast/" + name);
     basicItem(cast.getRedSand(), "red_sand_cast/" + name);
   }

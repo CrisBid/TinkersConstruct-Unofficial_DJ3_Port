@@ -47,15 +47,11 @@ public class InventorySlotSyncPacket implements IThreadsafePacket {
     private static void handle(InventorySlotSyncPacket packet) {
       Level world = Minecraft.getInstance().level;
       if (world != null) {
-        BlockEntity te = world.getBlockEntity(packet.pos);
-        if (te != null) {
-          te.getCapability(Capabilities.ITEM_HANDLER)
-            .filter(cap -> cap instanceof IItemHandlerModifiable)
-            .ifPresent(cap -> {
-              ((IItemHandlerModifiable)cap).setStackInSlot(packet.slot, packet.itemStack);
-              //noinspection ConstantConditions
-              Minecraft.getInstance().levelRenderer.blockChanged(null, packet.pos, null, null, 0);
-            });
+        // PORT (DJ3 1.21.1): block capabilities are queried from the level
+        if (world.getCapability(Capabilities.ItemHandler.BLOCK, packet.pos, null) instanceof IItemHandlerModifiable cap) {
+          cap.setStackInSlot(packet.slot, packet.itemStack);
+          //noinspection ConstantConditions
+          Minecraft.getInstance().levelRenderer.blockChanged(null, packet.pos, null, null, 0);
         }
       }
     }

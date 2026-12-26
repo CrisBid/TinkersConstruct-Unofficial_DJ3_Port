@@ -27,6 +27,11 @@ public record ToolStackItemPredicate(IJsonPredicate<IToolStackView> predicate) i
     return ItemPredicate.Builder.item().withSubPredicate(TYPE, new ToolStackItemPredicate(predicate)).build();
   }
 
+  /** PORT (DJ3 1.21.1): builder form, for vanilla predicates that now take builders (e.g. equipment) */
+  public static ItemPredicate.Builder toolBuilder(IJsonPredicate<IToolStackView> predicate) {
+    return ItemPredicate.Builder.item().withSubPredicate(TYPE, new ToolStackItemPredicate(predicate));
+  }
+
   /** Creates an item predicate matching the given tool context predicate */
   public static ItemPredicate ofContext(IJsonPredicate<IToolContext> predicate) {
     return ofTool(ToolStackPredicate.context(predicate));

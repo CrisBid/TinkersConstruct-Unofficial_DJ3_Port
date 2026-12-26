@@ -29,7 +29,7 @@ public class DoubleJumpHandler {
   @SubscribeEvent
   static void onJump(LivingJumpEvent event) {
     LivingEntity living = event.getEntity();
-    if (living.onGround() || (living.verticalCollision && !living.verticalCollisionBelow && living.getAttributeValue(NeoForgeMod.ENTITY_GRAVITY.get()) < 0)) {
+    if (living.onGround() || (living.verticalCollision && !living.verticalCollisionBelow && living.getAttributeValue(net.minecraft.world.entity.ai.attributes.Attributes.GRAVITY) < 0)) {
       PersistentDataCapability.get(living).ifPresent(data -> data.remove(JUMPS));
     }
   }

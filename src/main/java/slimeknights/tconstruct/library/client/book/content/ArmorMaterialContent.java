@@ -1,5 +1,6 @@
 package slimeknights.tconstruct.library.client.book.content;
 
+import slimeknights.tconstruct.library.tools.part.ToolPartItem;
 import com.google.common.collect.Lists;
 import joptsimple.internal.Strings;
 import net.minecraft.ChatFormatting;
@@ -115,9 +116,9 @@ public class ArmorMaterialContent extends AbstractMaterialContent {
 
   /** Gets the tool to display for the given stat type, just hardcoding to plate armor for simplicity */
   private static void addPlatingItem(MaterialStatsId statType, List<ItemStack> stacks, MaterialVariantId variant) {
-    for (ArmorItem.Type slotType : ArmorItem.Type.values()) {
+    for (ArmorItem.Type slotType : slimeknights.tconstruct.library.utils.ArmorTypes.values()) {
       if (statType.equals(PlatingMaterialStats.TYPES.get(slotType.ordinal()).getId())) {
-        stacks.add(TinkerToolParts.plating.get(slotType).withMaterialForDisplay(variant));
+        stacks.add(((ToolPartItem) TinkerToolParts.plating.get(slotType)).withMaterialForDisplay(variant));
         return;
       }
     }

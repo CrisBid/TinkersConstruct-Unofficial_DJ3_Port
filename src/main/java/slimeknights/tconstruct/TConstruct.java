@@ -178,10 +178,12 @@ public class TConstruct {
     generator.addProvider(server, new DamageTypeTagProvider(packOutput, datapackRegistryProvider.getRegistryProvider(), existingFileHelper));
 
     // other datagen
-    generator.addProvider(server, new TConstructLootTableProvider(packOutput));
-    generator.addProvider(server, new AdvancementsProvider(packOutput));
-    generator.addProvider(server, new GlobalLootModifiersProvider(packOutput));
-    generator.addProvider(server, new LootTableInjectionProvider(packOutput));
+    // PORT (DJ3 1.21.1): loot and advancements reference datapack registries (enchantments), use the lookup including our entries
+    CompletableFuture<Provider> datapackLookup = datapackRegistryProvider.getRegistryProvider();
+    generator.addProvider(server, new TConstructLootTableProvider(packOutput, datapackLookup));
+    generator.addProvider(server, new AdvancementsProvider(packOutput, datapackLookup));
+    generator.addProvider(server, new GlobalLootModifiersProvider(packOutput, datapackLookup));
+    generator.addProvider(server, new LootTableInjectionProvider(packOutput, datapackLookup));
     generator.addProvider(server, new ConfigurationDataProvider(packOutput));
     generator.addProvider(server, new FunctionProvider(packOutput));
   }

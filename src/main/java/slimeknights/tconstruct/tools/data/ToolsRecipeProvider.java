@@ -65,8 +65,8 @@ import slimeknights.tconstruct.world.TinkerWorld;
 import java.util.function.Function;
 
 public class ToolsRecipeProvider extends BaseRecipeProvider implements IMaterialRecipeHelper, IToolRecipeHelper {
-  public ToolsRecipeProvider(PackOutput packOutput) {
-    super(packOutput);
+  public ToolsRecipeProvider(PackOutput packOutput, java.util.concurrent.CompletableFuture<net.minecraft.core.HolderLookup.Provider> registries) {
+    super(packOutput, registries);
   }
 
   @Override
@@ -149,36 +149,36 @@ public class ToolsRecipeProvider extends BaseRecipeProvider implements IMaterial
                        .pattern(" I ")
                        .pattern(" W ")
                        .define('C', TinkerWorld.skyGeode)
-                       .define('W', TinkerWorld.skyroot.getLogItemTag())
+                       .define('W', TinkerWorld.skyroot.getLogTag().item())
                        .define('I', TinkerMaterials.roseGold.getIngotTag())
-                       .unlockedBy("has_wood", has(TinkerWorld.skyroot.getLogItemTag()))
+                       .unlockedBy("has_wood", has(TinkerWorld.skyroot.getLogTag().item()))
                        .save(consumer, prefix(TinkerTools.skyStaff, folder));
     ShapedRecipeBuilder.shaped(RecipeCategory.TOOLS, TinkerTools.earthStaff)
                        .pattern("CWC")
                        .pattern(" I ")
                        .pattern(" W ")
                        .define('C', TinkerWorld.earthGeode)
-                       .define('W', TinkerWorld.greenheart.getLogItemTag())
+                       .define('W', TinkerWorld.greenheart.getLogTag().item())
                        .define('I', TinkerMaterials.cobalt.getIngotTag())
-                       .unlockedBy("has_wood", has(TinkerWorld.greenheart.getLogItemTag()))
+                       .unlockedBy("has_wood", has(TinkerWorld.greenheart.getLogTag().item()))
                        .save(consumer, prefix(TinkerTools.earthStaff, folder));
     ShapedRecipeBuilder.shaped(RecipeCategory.TOOLS, TinkerTools.ichorStaff)
                        .pattern("CWC")
                        .pattern(" I ")
                        .pattern(" W ")
                        .define('C', TinkerWorld.ichorGeode)
-                       .define('W', TinkerWorld.bloodshroom.getLogItemTag())
+                       .define('W', TinkerWorld.bloodshroom.getLogTag().item())
                        .define('I', TinkerMaterials.queensSlime.getIngotTag())
-                       .unlockedBy("has_wood", has(TinkerWorld.bloodshroom.getLogItemTag()))
+                       .unlockedBy("has_wood", has(TinkerWorld.bloodshroom.getLogTag().item()))
                        .save(consumer, prefix(TinkerTools.ichorStaff, folder));
     ShapedRecipeBuilder.shaped(RecipeCategory.TOOLS, TinkerTools.enderStaff)
                        .pattern("CWC")
                        .pattern(" I ")
                        .pattern(" W ")
                        .define('C', TinkerWorld.enderGeode)
-                       .define('W', TinkerWorld.enderbark.getLogItemTag())
+                       .define('W', TinkerWorld.enderbark.getLogTag().item())
                        .define('I', Tags.Items.INGOTS_NETHERITE)
-                       .unlockedBy("has_wood", has(TinkerWorld.enderbark.getLogItemTag()))
+                       .unlockedBy("has_wood", has(TinkerWorld.enderbark.getLogTag().item()))
                        .save(consumer, prefix(TinkerTools.enderStaff, folder));
 
     // travelers gear
@@ -206,7 +206,7 @@ public class ToolsRecipeProvider extends BaseRecipeProvider implements IMaterial
       .pattern("lcl")
       .define('c', travelersMaterial.apply(PlatingMaterialStats.CHESTPLATE.getId()))
       .define('l', cuirass)
-      .define('s', Tags.Items.STRING)
+      .define('s', Tags.Items.STRINGS)
       .unlockedBy("has_item", has(Tags.Items.INGOTS_COPPER))
       .save(shapedMaterial, location(travelersFolder + "chestplate"));
     ShapedRecipeBuilder.shaped(RecipeCategory.COMBAT, TinkerTools.travelersGear.get(ArmorItem.Type.LEGGINGS))
@@ -224,7 +224,7 @@ public class ToolsRecipeProvider extends BaseRecipeProvider implements IMaterial
       .pattern("l l")
       .define('c', travelersMaterial.apply(PlatingMaterialStats.BOOTS.getId()))
       .define('l', cuirass)
-      .define('s', Tags.Items.STRING)
+      .define('s', Tags.Items.STRINGS)
       .unlockedBy("has_item", has(Tags.Items.INGOTS_COPPER))
       .save(shapedMaterial, location(travelersFolder + "boots"));
     // shield needs no special ingots, no compat shield cores exist
@@ -234,7 +234,7 @@ public class ToolsRecipeProvider extends BaseRecipeProvider implements IMaterial
       .define('l', cuirass)
       .define('c', MaterialValueIngredient.of(new MaterialStatTypePredicate(StatlessMaterialStats.SHIELD_CORE.getIdentifier()), 1))
       .define('s', Tags.Items.RODS_WOODEN)
-      .unlockedBy("has_item", has(Tags.Items.LEATHER))
+      .unlockedBy("has_item", has(Tags.Items.LEATHERS))
       .save(shapedMaterial, location(travelersFolder + "shield"));
 
     // travelers part swapping - cuirass casting
@@ -376,7 +376,7 @@ public class ToolsRecipeProvider extends BaseRecipeProvider implements IMaterial
       .save(consumer, location(folder + "plate_shield"));
 
     // slimesuit recycling
-    for (ArmorItem.Type type : ArmorItem.Type.values()) {
+    for (ArmorItem.Type type : slimeknights.tconstruct.library.utils.ArmorTypes.values()) {
       PartBuilderToolRecycleBuilder.tool(TinkerTools.slimesuit.get(type))
         // different parts for index 0
         .part(switch (type) {

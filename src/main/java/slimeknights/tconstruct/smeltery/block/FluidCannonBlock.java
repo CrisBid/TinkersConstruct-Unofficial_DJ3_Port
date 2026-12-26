@@ -1,5 +1,7 @@
 package slimeknights.tconstruct.smeltery.block;
 
+import net.minecraft.world.item.ItemStack;
+
 import lombok.Getter;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
@@ -58,8 +60,8 @@ public class FluidCannonBlock extends SearedTankBlock implements IFluidCannon, E
   }
 
   @Deprecated
-  @Override
-  public InteractionResult use(BlockState state, Level world, BlockPos pos, Player player, InteractionHand hand, BlockHitResult hit) {
+  /** PORT (DJ3 1.21.1): 1.20 use logic, see {@link slimeknights.tconstruct.library.utils.LegacyBlockUse} */
+  protected InteractionResult useLegacy(BlockState state, Level world, BlockPos pos, Player player, InteractionHand hand, BlockHitResult hit) {
     if (world.getBlockEntity(pos) instanceof FluidCannonBlockEntity cannon) {
       Vec3 location = hit.getLocation();
       boolean clickedTank = location.y - pos.getY() > 0.5;
@@ -72,6 +74,11 @@ public class FluidCannonBlock extends SearedTankBlock implements IFluidCannon, E
       cannon.interact(player, hand, clickedTank);
     }
     return InteractionResult.SUCCESS;
+  }
+
+  @Override
+  protected net.minecraft.world.ItemInteractionResult useItemOn(ItemStack stack, BlockState state, Level world, BlockPos pos, Player player, InteractionHand hand, BlockHitResult hit) {
+    return slimeknights.tconstruct.library.utils.LegacyBlockUse.toItemResult(useLegacy(state, world, pos, player, hand, hit));
   }
 
   @Deprecated

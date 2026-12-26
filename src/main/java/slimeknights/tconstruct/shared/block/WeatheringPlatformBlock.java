@@ -40,7 +40,7 @@ public class WeatheringPlatformBlock extends PlatformBlock implements Weathering
 
   @Override
   public void randomTick(BlockState pState, ServerLevel pLevel, BlockPos pPos, RandomSource pRandom) {
-    this.onRandomTick(pState, pLevel, pPos, pRandom);
+    this.changeOverTime(pState, pLevel, pPos, pRandom);
   }
 
   /** Gets the next state for weathering */
@@ -88,8 +88,8 @@ public class WeatheringPlatformBlock extends PlatformBlock implements Weathering
     return null;
   }
 
-  @Override
-  public InteractionResult use(BlockState state, Level level, BlockPos pos, Player player, InteractionHand hand, BlockHitResult hit) {
+  /** PORT (DJ3 1.21.1): 1.20 use logic, see {@link slimeknights.tconstruct.library.utils.LegacyBlockUse} */
+  protected InteractionResult useLegacy(BlockState state, Level level, BlockPos pos, Player player, InteractionHand hand, BlockHitResult hit) {
     ItemStack stack = player.getItemInHand(hand);
     if (stack.getItem() == Items.HONEYCOMB) {
       if (player instanceof ServerPlayer serverPlayer) {
@@ -103,5 +103,10 @@ public class WeatheringPlatformBlock extends PlatformBlock implements Weathering
       return InteractionResult.sidedSuccess(level.isClientSide);
     }
     return InteractionResult.PASS;
+  }
+
+  @Override
+  protected net.minecraft.world.ItemInteractionResult useItemOn(ItemStack stack, BlockState state, Level level, BlockPos pos, Player player, InteractionHand hand, BlockHitResult hit) {
+    return slimeknights.tconstruct.library.utils.LegacyBlockUse.toItemResult(useLegacy(state, level, pos, player, hand, hit));
   }
 }

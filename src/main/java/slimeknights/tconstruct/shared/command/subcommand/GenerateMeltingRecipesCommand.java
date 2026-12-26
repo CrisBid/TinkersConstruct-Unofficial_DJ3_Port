@@ -22,7 +22,12 @@ import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.packs.PackType;
 import net.minecraft.server.packs.resources.Resource;
 import net.minecraft.tags.TagKey;
-import net.minecraft.world.Container;
+import net.minecraft.world.item.crafting.RecipeInput;
+import net.minecraft.world.item.crafting.RecipeHolder;
+import net.minecraft.advancements.AdvancementHolder;
+import net.minecraft.advancements.Advancement;
+import net.neoforged.neoforge.common.conditions.ICondition;
+import com.mojang.serialization.JsonOps;
 import net.minecraft.world.item.BucketItem;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
@@ -95,7 +100,7 @@ public class GenerateMeltingRecipesCommand {
 
   /** Runs the command */
   @SuppressWarnings({"unchecked", "removal"})  // not like we are using the generics at all
-  private static <C extends Container, T extends Recipe<C>> int run(CommandContext<CommandSourceStack> context) throws CommandSyntaxException {
+  private static <C extends RecipeInput, T extends Recipe<C>> int run(CommandContext<CommandSourceStack> context) throws CommandSyntaxException {
     long startTime = System.nanoTime();
     Holder<RecipeType<?>> recipeType = ResourceArgument.getResource(context, "recipe_type", Registries.RECIPE_TYPE);
 
@@ -134,11 +139,23 @@ public class GenerateMeltingRecipesCommand {
     Comparator<MeltingResult> nameComparator = Comparator.<MeltingResult,ResourceLocation>comparing(r -> Loadables.FLUID.getKey(r.fluid.getFluid())).reversed();
     MutableInt successes = new MutableInt(0);
     Path data = pack.resolve(PackType.SERVER_DATA.getDirectory());
-    RecipeOutput consumer = recipe -> {
-      ResourceLocation id = recipe.getId();
-      Path path = data.resolve(id.getNamespace() + "/recipes/" + id.getPath() + ".json");
-      if (GeneratePackHelper.saveJson(recipe.serializeRecipe(), path)) {
-        successes.increment();
+    // PORT (DJ3 1.21.1): RecipeOutput is no longer a functional interface, recipes serialize through Recipe.CODEC
+    RecipeOutput consumer = new RecipeOutput() {
+      @Override
+      public Advancement.Builder advancement() {
+        return Advancement.Builder.recipeAdvancement();
+      }
+
+      @Override
+      public void accept(ResourceLocation id, Recipe<?> recipe, @Nullable AdvancementHolder advancement, ICondition... conditions) {
+        Path path = data.resolve(id.getNamespace() + "/recipe/" + id.getPath() + ".json");
+        Recipe.CODEC.encodeStart(access.createSerializationContext(JsonOps.INSTANCE), recipe)
+          .resultOrPartial(error -> TConstruct.LOG.error("Failed to serialize recipe {}: {}", id, error))
+          .ifPresent(json -> {
+            if (GeneratePackHelper.saveJson(json, path)) {
+              successes.increment();
+            }
+          });
       }
     };
 
@@ -148,9 +165,10 @@ public class GenerateMeltingRecipesCommand {
 
     // iterate all recipes and try adding a melting recipe
     MeltingCache cache = new MeltingCache();
-    for (Recipe<?> recipe : level.getRecipeManager().getAllRecipesFor((RecipeType<T>) recipeType.get())) {
+    for (RecipeHolder<T> holder : level.getRecipeManager().getAllRecipesFor((RecipeType<T>) recipeType.value())) {
+      Recipe<?> recipe = holder.value();
       // skip any recipes that are specifically blacklisted
-      if (skipRecipes.contains(recipe.getId())) {
+      if (skipRecipes.contains(holder.id())) {
         continue;
       }
       ItemStack resultStack = recipe.getResultItem(access);
@@ -297,7 +315,7 @@ public class GenerateMeltingRecipesCommand {
       if (fluid.isEmpty()) {
         return EMPTY;
       }
-      return new MeltingResult(fluid, output.getTag(), meltingFluid.temperature());
+      return new MeltingResult(fluid, output.getValueOrTag().right().orElse(null), meltingFluid.temperature());
     }
 
     /** Creates a transfer from a fluid stack instance */
@@ -318,7 +336,7 @@ public class GenerateMeltingRecipesCommand {
     /** Creates a fluid output for this object */
     public FluidOutput toOutput() {
       if (tag != null) {
-        return FluidOutput.fromTag(tag, fluid.getAmount(), fluid.getTag());
+        return FluidOutput.fromTag(tag, fluid.getAmount(), fluid.getComponentsPatch());
       }
       return FluidOutput.fromStack(fluid);
     }
@@ -431,14 +449,14 @@ public class GenerateMeltingRecipesCommand {
       }
       // handle buckets directly as its faster
       if (item instanceof BucketItem bucket) {
-        Fluid fluid = bucket.getFluid();
+        Fluid fluid = bucket.content;
         if (fluid != Fluids.EMPTY) {
           return MeltingResult.from(new FluidStack(fluid, FluidType.BUCKET_VOLUME));
         }
       }
       // fluid capability check
       try {
-        IFluidHandlerItem capability = stack.getCapability(Capabilities.FLUID_HANDLER_ITEM).orElse(null);
+        IFluidHandlerItem capability = stack.getCapability(Capabilities.FluidHandler.ITEM);
         if (capability != null) {
           FluidStack contained = capability.getFluidInTank(0);
           if (!contained.isEmpty()) {

@@ -79,7 +79,7 @@ public class TinkerBlockStateProvider extends BlockStateProvider {
     ResourceLocation clearStainedGlass = getResource("block/clear_stained_glass");
     RenderType translucent = RenderType.translucent();
     for (GlassColor color : GlassColor.values()) {
-      glassBlock(TinkerCommons.clearStainedGlass.get(color), TinkerCommons.clearStainedGlassPane.get(color), "clear_glass/" + color.getSerializedName() + "/", clearStainedGlass, 0xFF000000 | color.getColor(), false, translucent);
+      glassBlock(TinkerCommons.clearStainedGlass.get(color), (IronBarsBlock) TinkerCommons.clearStainedGlassPane.get(color), "clear_glass/" + color.getSerializedName() + "/", clearStainedGlass, 0xFF000000 | color.getColor(), false, translucent);
     }
     glassBlock(TinkerCommons.soulGlass.get(), TinkerCommons.soulGlassPane.get(), "soul_glass/", getResource("block/soul_glass"), -1, false, translucent);
     // smeltery glass - share a common top texture
@@ -142,7 +142,7 @@ public class TinkerBlockStateProvider extends BlockStateProvider {
 
   /** Creates all models for the given wood block object */
   protected void addWood(WoodBlockObject wood, boolean trapdoorOrientable, RenderType doorRenderType) {
-    String plankPath = wood.getId().getPath();
+    String plankPath = wood.id().getPath();
     String name = plankPath.substring(0, plankPath.length() - "_planks".length());
     String folder = "block/wood/" + name + "/"; // forge model providers do not prefix with block if you have / in the path
     // helper to get textures for wood, since we put them in a nice folder

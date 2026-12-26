@@ -84,13 +84,18 @@ public class CastingTankBlock extends InventoryBlock implements ITankBlock, Enti
   }
 
   @Deprecated
-  @Override
-  public InteractionResult use(BlockState state, Level world, BlockPos pos, Player player, InteractionHand hand, BlockHitResult hit) {
+  /** PORT (DJ3 1.21.1): 1.20 use logic, see {@link slimeknights.tconstruct.library.utils.LegacyBlockUse} */
+  protected InteractionResult useLegacy(BlockState state, Level world, BlockPos pos, Player player, InteractionHand hand, BlockHitResult hit) {
     if (world.getBlockEntity(pos) instanceof CastingTankBlockEntity tank) {
       tank.interact(player, hand, hit.getLocation().y - pos.getY() < 0.6875);
       return InteractionResult.SUCCESS;
     }
     return InteractionResult.FAIL;
+  }
+
+  @Override
+  protected net.minecraft.world.ItemInteractionResult useItemOn(ItemStack stack, BlockState state, Level world, BlockPos pos, Player player, InteractionHand hand, BlockHitResult hit) {
+    return slimeknights.tconstruct.library.utils.LegacyBlockUse.toItemResult(useLegacy(state, world, pos, player, hand, hit));
   }
 
   @Override

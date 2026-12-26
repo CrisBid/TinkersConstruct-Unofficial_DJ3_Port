@@ -12,8 +12,8 @@ import slimeknights.tconstruct.TConstruct;
  * Shared logic for each module's recipe provider
  */
 public abstract class BaseRecipeProvider extends RecipeProvider implements IConditionBuilder, IRecipeHelper {
-  public BaseRecipeProvider(PackOutput generator) {
-    super(generator);
+  public BaseRecipeProvider(PackOutput generator, java.util.concurrent.CompletableFuture<net.minecraft.core.HolderLookup.Provider> registries) {
+    super(generator, registries); // PORT (DJ3 1.21.1): recipe providers need the registry lookup
     TConstruct.sealTinkersClass(this, "BaseRecipeProvider", "BaseRecipeProvider is trivial to recreate and directly extending can lead to addon recipes polluting our namespace.");
   }
 

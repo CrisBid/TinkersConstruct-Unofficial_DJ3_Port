@@ -57,7 +57,7 @@ public class ModifiableArmorMaterial implements IdAwareObject {
 
   /** Creates a modifiable armor material, creates tool definition for all four armor slots */
   public static ModifiableArmorMaterial create(ResourceLocation id, SoundEvent equipSound) {
-    return create(id, equipSound, ArmorItem.Type.values());
+    return create(id, equipSound, slimeknights.tconstruct.library.utils.ArmorTypes.values());
   }
 
   /**

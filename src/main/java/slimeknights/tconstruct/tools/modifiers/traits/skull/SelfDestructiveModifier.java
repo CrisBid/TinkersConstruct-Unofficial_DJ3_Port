@@ -59,12 +59,12 @@ public class SelfDestructiveModifier extends SingleLevelModifier implements Keyb
     }
 
     @Override
-    public boolean isDurationEffectTick(int duration, int amplifier) {
+    public boolean shouldApplyEffectTickThisTick(int duration, int amplifier) {
       return duration == 1;
     }
 
     @Override
-    public void applyEffectTick(LivingEntity living, int amplifier) {
+    public boolean applyEffectTick(LivingEntity living, int amplifier) {
       // effect level is the explosion radius
       Level level = living.level();
       if (!level.isClientSide) {
@@ -72,6 +72,7 @@ public class SelfDestructiveModifier extends SingleLevelModifier implements Keyb
         level.explode(living, living.getX(), living.getY(), living.getZ(), amplifier + 1, ExplosionInteraction.MOB);
         living.hurt(TinkerDamageTypes.source(level.registryAccess(), TinkerDamageTypes.SELF_DESTRUCT), 99999);
       }
+      return true; // PORT (DJ3 1.21.1): false would remove the effect
     }
   }
 }

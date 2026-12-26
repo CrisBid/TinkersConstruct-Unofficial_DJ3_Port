@@ -46,8 +46,8 @@ public class FoodCakeBlock extends CakeBlock {
     ContainerFoodItem.addEffectTooltip(food, tooltip);
   }
 
-  @Override
-  public InteractionResult use(BlockState state, Level world, BlockPos pos, Player player, InteractionHand handIn, BlockHitResult hit) {
+  /** PORT (DJ3 1.21.1): 1.20 use logic, see {@link slimeknights.tconstruct.library.utils.LegacyBlockUse} */
+  protected InteractionResult useLegacy(BlockState state, Level world, BlockPos pos, Player player, InteractionHand handIn, BlockHitResult hit) {
     InteractionResult result = this.eatSlice(world, pos, state, player);
     if (result.consumesAction()) {
       return result;
@@ -56,6 +56,11 @@ public class FoodCakeBlock extends CakeBlock {
       return InteractionResult.CONSUME;
     }
     return InteractionResult.PASS;
+  }
+
+  @Override
+  protected net.minecraft.world.ItemInteractionResult useItemOn(ItemStack stack, BlockState state, Level world, BlockPos pos, Player player, InteractionHand handIn, BlockHitResult hit) {
+    return slimeknights.tconstruct.library.utils.LegacyBlockUse.toItemResult(useLegacy(state, world, pos, player, handIn, hit));
   }
 
   /** Checks if the given player has all potion effects from the food */

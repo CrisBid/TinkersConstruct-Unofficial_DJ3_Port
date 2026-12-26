@@ -29,7 +29,7 @@ public class GeneratePartTexturesPacket implements IThreadsafePacket {
 
   @Override
   public void handleThreadsafe(Context context) {
-    context.enqueueWork(() -> ClientGeneratePartTexturesCommand.generateTextures(operation, modId, materialPath));
+    ClientGeneratePartTexturesCommand.generateTextures(operation, modId, materialPath);
   }
 
   public enum Operation { ALL, MISSING }

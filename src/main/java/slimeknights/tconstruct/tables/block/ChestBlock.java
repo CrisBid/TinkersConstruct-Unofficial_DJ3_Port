@@ -77,9 +77,8 @@ public class ChestBlock extends TabbedTableBlock {
   }
 
   @SuppressWarnings("deprecation")
-  @Override
-  @Deprecated
-  public InteractionResult use(BlockState state, Level worldIn, BlockPos pos, Player player, InteractionHand handIn, BlockHitResult hit) {
+  /** PORT (DJ3 1.21.1): 1.20 use logic, see {@link slimeknights.tconstruct.library.utils.LegacyBlockUse} */
+  protected InteractionResult useLegacy(BlockState state, Level worldIn, BlockPos pos, Player player, InteractionHand handIn, BlockHitResult hit) {
     BlockEntity te = worldIn.getBlockEntity(pos);
     Inventory playerInventory = player.getInventory();
     ItemStack heldItem = playerInventory.getSelected();
@@ -93,7 +92,12 @@ public class ChestBlock extends TabbedTableBlock {
       }
     }
 
-    return super.use(state, worldIn, pos, player, handIn, hit);
+    return super.useWithoutItem(state, worldIn, pos, player, hit);
+  }
+
+  @Override
+  protected net.minecraft.world.ItemInteractionResult useItemOn(ItemStack stack, BlockState state, Level worldIn, BlockPos pos, Player player, InteractionHand handIn, BlockHitResult hit) {
+    return slimeknights.tconstruct.library.utils.LegacyBlockUse.toItemResult(useLegacy(state, worldIn, pos, player, handIn, hit));
   }
 
   @Override
