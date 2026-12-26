@@ -1,5 +1,8 @@
 package slimeknights.tconstruct.library.recipe.modifiers.adding;
 
+import net.minecraft.core.HolderLookup;
+import slimeknights.mantle.data.loadable.Loadables;
+import slimeknights.tconstruct.library.recipe.TinkerRecipeId;
 import com.google.common.collect.ImmutableList;
 import com.google.common.math.IntMath;
 import net.minecraft.core.RegistryAccess;
@@ -10,9 +13,6 @@ import net.minecraft.world.item.crafting.Ingredient;
 import net.minecraft.world.item.crafting.RecipeSerializer;
 import net.minecraft.world.level.Level;
 import net.neoforged.neoforge.common.util.Lazy;
-import net.neoforged.neoforge.items.ItemHandlerHelper;
-import slimeknights.mantle.data.loadable.common.IngredientLoadable;
-import slimeknights.mantle.data.loadable.field.ContextKey;
 import slimeknights.mantle.data.loadable.field.LoadableField;
 import slimeknights.mantle.data.loadable.primitive.IntLoadable;
 import slimeknights.mantle.data.loadable.record.RecordLoadable;
@@ -36,12 +36,12 @@ import java.util.stream.Collectors;
 
 /** Modifier that incrementally fills the entry, allowing partial application. */
 public class IncrementalModifierRecipe extends AbstractModifierRecipe {
-  protected static final LoadableField<Ingredient,IncrementalModifierRecipe> INPUT_FIELD = IngredientLoadable.DISALLOW_EMPTY.requiredField("input", r -> r.input);
+  protected static final LoadableField<Ingredient,IncrementalModifierRecipe> INPUT_FIELD = Loadables.ITEM_INGREDIENT_NONEMPTY.requiredField("input", r -> r.input);
   protected static final LoadableField<Integer,IncrementalModifierRecipe> AMOUNT_FIELD = IntLoadable.FROM_ONE.defaultField("amount_per_item", 1, true, r -> r.amountPerInput);
   protected static final LoadableField<Integer,IncrementalModifierRecipe> NEEDED_FIELD = IntLoadable.FROM_ONE.requiredField("needed_per_level", r -> r.neededPerLevel);
-  protected static final LoadableField<ItemOutput,IncrementalModifierRecipe> LEFTOVER_FIELD = ItemOutput.Loadable.OPTIONAL_STACK.emptyField("leftover", r -> r.leftover);
+  protected static final LoadableField<ItemOutput,IncrementalModifierRecipe> LEFTOVER_FIELD = ItemOutput.OPTIONAL_STACK_LOADABLE.defaultField("leftover", ItemOutput.EMPTY, r -> r.leftover);
   public static final RecordLoadable<IncrementalModifierRecipe> LOADER = RecordLoadable.create(
-    ContextKey.ID.requiredField(), INPUT_FIELD, AMOUNT_FIELD, NEEDED_FIELD,
+    TinkerRecipeId.FIELD, INPUT_FIELD, AMOUNT_FIELD, NEEDED_FIELD,
     TOOLS_FIELD, MAX_TOOL_SIZE_FIELD, RESULT_FIELD, LEVEL_FIELD, SLOTS_FIELD,
     LEFTOVER_FIELD, ALLOW_CRYSTAL_FIELD, CHECK_TRAIT_LEVEL_FIELD,
     IncrementalModifierRecipe::new);
@@ -74,7 +74,7 @@ public class IncrementalModifierRecipe extends AbstractModifierRecipe {
   }
 
   @Override
-  public RecipeResult<LazyToolStack> getValidatedResult(ITinkerStationContainer inv, RegistryAccess access) {
+  public RecipeResult<LazyToolStack> getValidatedResult(ITinkerStationContainer inv, HolderLookup.Provider access) {
     ToolStack tool = inv.getTinkerable();
 
     // fetch the amount from the modifier, will be 0 if we have a full level
@@ -185,7 +185,7 @@ public class IncrementalModifierRecipe extends AbstractModifierRecipe {
       if (neededPerLevel % amountPerInput > 0) {
         needed++;
       }
-      Lazy<List<ItemStack>> fullSize = Lazy.of(() -> items.stream().map(stack -> ItemHandlerHelper.copyStackWithSize(stack, maxStackSize)).collect(Collectors.toList()));
+      Lazy<List<ItemStack>> fullSize = Lazy.of(() -> items.stream().map(stack -> stack.copyWithCount(maxStackSize)).collect(Collectors.toList()));
       while (needed > maxStackSize) {
         builder.add(fullSize.get());
         needed -= maxStackSize;
@@ -193,7 +193,7 @@ public class IncrementalModifierRecipe extends AbstractModifierRecipe {
       // set proper stack size on remaining
       if (needed > 0) {
         int remaining = needed;
-        builder.add(items.stream().map(stack -> ItemHandlerHelper.copyStackWithSize(stack, remaining)).collect(Collectors.toList()));
+        builder.add(items.stream().map(stack -> stack.copyWithCount(remaining)).collect(Collectors.toList()));
       }
       slotCache = builder.build();
     }
@@ -274,7 +274,7 @@ public class IncrementalModifierRecipe extends AbstractModifierRecipe {
       if (!leftover.isEmpty()) {
         // leftoverAmount refers to how many we need to that is does not fit cleanly into amountPerInput
         // but we want to return the amount we did not use, hence the subtraction
-        inv.giveItem(ItemHandlerHelper.copyStackWithSize(leftover, (amountPerInput - leftoverAmount) * leftover.getCount()));
+        inv.giveItem(leftover.copyWithCount((amountPerInput - leftoverAmount) * leftover.getCount()));
       }
     }
     for (int i = 0; i < inv.getInputCount(); i++) {

@@ -1,5 +1,10 @@
 package slimeknights.tconstruct.library.recipe.casting;
 
+import net.minecraft.world.item.alchemy.PotionContents;
+import net.minecraft.core.component.DataComponents;
+import net.minecraft.core.Holder;
+import net.minecraft.core.HolderLookup;
+import slimeknights.tconstruct.library.recipe.TinkerRecipeId;
 import lombok.Getter;
 import net.minecraft.core.NonNullList;
 import net.minecraft.core.RegistryAccess;
@@ -9,23 +14,19 @@ import net.minecraft.world.Container;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.alchemy.Potion;
-import net.minecraft.world.item.alchemy.PotionUtils;
-import net.minecraft.world.item.alchemy.Potions;
 import net.minecraft.world.item.crafting.Ingredient;
 import net.minecraft.world.item.crafting.RecipeType;
 import net.minecraft.world.level.Level;
 import net.neoforged.neoforge.fluids.FluidStack;
 import net.minecraft.core.registries.BuiltInRegistries;
 import slimeknights.mantle.data.loadable.Loadables;
-import slimeknights.mantle.data.loadable.common.IngredientLoadable;
-import slimeknights.mantle.data.loadable.field.ContextKey;
 import slimeknights.mantle.data.loadable.field.LoadableField;
 import slimeknights.mantle.data.loadable.primitive.IntLoadable;
 import slimeknights.mantle.data.loadable.record.RecordLoadable;
-import slimeknights.mantle.recipe.IMultiRecipe;
+import slimeknights.tconstruct.library.recipe.IMultiRecipe;
 import slimeknights.mantle.recipe.helper.LoadableRecipeSerializer;
-import slimeknights.mantle.recipe.helper.TypeAwareRecipeSerializer;
-import net.neoforged.neoforge.fluids.crafting.FluidIngredient;
+import slimeknights.tconstruct.library.recipe.TypeAwareRecipeSerializer;
+import slimeknights.tconstruct.library.recipe.ingredient.FluidIngredient;
 
 import java.util.ArrayList;
 import java.util.Collection;
@@ -40,8 +41,8 @@ public class PotionCastingRecipe implements ICastingRecipe, IMultiRecipe<IDispla
   protected static final LoadableField<FluidIngredient, PotionCastingRecipe> FLUID_FIELD = FluidIngredient.LOADABLE.requiredField("fluid", r -> r.fluid);
   protected static final LoadableField<Integer, PotionCastingRecipe> COOLING_TIME_FIELD = IntLoadable.FROM_ONE.defaultField("cooling_time", 5, r -> r.coolingTime);
   public static final RecordLoadable<PotionCastingRecipe> LOADER = RecordLoadable.create(
-    LoadableRecipeSerializer.TYPED_SERIALIZER.requiredField(), ContextKey.ID.requiredField(), LoadableRecipeSerializer.RECIPE_GROUP,
-    IngredientLoadable.DISALLOW_EMPTY.requiredField("bottle", r -> r.bottle),
+    TypeAwareRecipeSerializer.TYPED_SERIALIZER, TinkerRecipeId.FIELD, LoadableRecipeSerializer.RECIPE_GROUP,
+    Loadables.ITEM_INGREDIENT_NONEMPTY.requiredField("bottle", r -> r.bottle),
     FLUID_FIELD,
     Loadables.ITEM.requiredField("result", r -> r.result),
     COOLING_TIME_FIELD,
@@ -104,9 +105,10 @@ public class PotionCastingRecipe implements ICastingRecipe, IMultiRecipe<IDispla
   }
 
   @Override
-  public ItemStack assemble(ICastingContainer inv, RegistryAccess access) {
+  public ItemStack assemble(ICastingContainer inv, HolderLookup.Provider access) {
     ItemStack result = new ItemStack(this.result);
-    TinkerItemData.setTag(result, inv.getFluidTag());
+    // PORT (DJ3 1.21.1): potion fluids and items both store the potion as a data component
+    result.applyComponents(inv.getFluidComponents());
     return result;
   }
 
@@ -118,12 +120,11 @@ public class PotionCastingRecipe implements ICastingRecipe, IMultiRecipe<IDispla
   @Override
   public List<IDisplayableCastingRecipe> getRecipes(RegistryAccess access) {
     if (displayRecipes == null) {
-      Collection<Potion> potions = ForgeRegistries.POTIONS.getValues();
+      List<Holder.Reference<Potion>> potions = BuiltInRegistries.POTION.holders().toList();
       List<ItemStack> results = new ArrayList<>(potions.size());
       // first, make all the potion items
-      for (Potion potion : potions) {
-        if (potion == Potions.EMPTY) continue;
-        results.add(PotionUtils.setPotion(new ItemStack(this.result), potion));
+      for (Holder<Potion> potion : potions) {
+        results.add(PotionContents.createItemStack(this.result, potion));
       }
       // next, it's time to do the fluids
       // we want an order of Mod 1 Potion 1, Mod 1 Potion 2, ..., Mod 2 Potion 1, ...
@@ -135,7 +136,9 @@ public class PotionCastingRecipe implements ICastingRecipe, IMultiRecipe<IDispla
       for (FluidStack fluid : potionFluids) {
         displayResults.addAll(results);
         for (ItemStack result : results) {
-          displayFluids.add(new FluidStack(fluid.getFluid(), fluid.getAmount(), TinkerItemData.getTag(result)));
+          FluidStack display = fluid.copy();
+          display.set(DataComponents.POTION_CONTENTS, result.get(DataComponents.POTION_CONTENTS));
+          displayFluids.add(display);
         }
       }
       this.displayRecipes = List.of(DisplayCastingRecipe.from(this)
@@ -159,7 +162,7 @@ public class PotionCastingRecipe implements ICastingRecipe, IMultiRecipe<IDispla
   /** @deprecated use {@link #assemble(Container, RegistryAccess)} */
   @Deprecated
   @Override
-  public ItemStack getResultItem(RegistryAccess access) {
+  public ItemStack getResultItem(HolderLookup.Provider access) {
     return new ItemStack(this.result);
   }
 
@@ -170,7 +173,6 @@ public class PotionCastingRecipe implements ICastingRecipe, IMultiRecipe<IDispla
   @SuppressWarnings("deprecation")
   public static List<String> getPotionIds() {
     return BuiltInRegistries.POTION.holders()
-      .filter(holder -> !holder.is(Potions.EMPTY_ID))
       .map(holder -> holder.key().location().toString())
       .toList();
   }

@@ -1,5 +1,7 @@
 package slimeknights.tconstruct.library.recipe.tinkerstation;
 
+import net.minecraft.resources.ResourceLocation;
+import net.minecraft.core.HolderLookup;
 import net.minecraft.core.NonNullList;
 import net.minecraft.core.RegistryAccess;
 import net.minecraft.world.item.ItemStack;
@@ -16,6 +18,9 @@ import slimeknights.tconstruct.library.tools.nbt.ToolStack;
  * Main interface for all recipes in the Tinker Station
  */
 public interface ITinkerStationRecipe extends ICommonRecipe<ITinkerStationContainer> {
+  /** PORT (DJ3 1.21.1): vanilla recipes lost getId, Tinkers recipes keep it (see {@link slimeknights.tconstruct.library.recipe.TinkerRecipeId}) */
+  ResourceLocation getId();
+
   /** Max number of tools in the tinker station slot, if the stack size is larger than this, only some of the tool is consumed */
   int DEFAULT_TOOL_STACK_SIZE = 16;
 
@@ -34,7 +39,7 @@ public interface ITinkerStationRecipe extends ICommonRecipe<ITinkerStationContai
    * Gets the recipe result, or an object containing an error message if the recipe matches but cannot be applied.
    * @return Validated result
    */
-  RecipeResult<LazyToolStack> getValidatedResult(ITinkerStationContainer inv, RegistryAccess access);
+  RecipeResult<LazyToolStack> getValidatedResult(ITinkerStationContainer inv, HolderLookup.Provider access);
 
   /** Gets the number to shrink the tool slot by, perfectly valid for this to be higher than the contained number of tools */
   default int shrinkToolSlotBy() {
@@ -65,14 +70,14 @@ public interface ITinkerStationRecipe extends ICommonRecipe<ITinkerStationContai
   /** @deprecated use {@link #getValidatedResult(ITinkerStationContainer, RegistryAccess)}*/
   @Deprecated
   @Override
-  default ItemStack getResultItem(RegistryAccess pRegistryAccess) {
+  default ItemStack getResultItem(HolderLookup.Provider pRegistryAccess) {
     return ItemStack.EMPTY;
   }
 
   /** @deprecated use {@link #getValidatedResult(ITinkerStationContainer, RegistryAccess)}*/
   @Deprecated
   @Override
-  default ItemStack assemble(ITinkerStationContainer inv, RegistryAccess access) {
+  default ItemStack assemble(ITinkerStationContainer inv, HolderLookup.Provider access) {
     return getResultItem(access).copy();
   }
 

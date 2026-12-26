@@ -1,7 +1,7 @@
 package slimeknights.tconstruct.library.recipe.partbuilder;
 
 import net.minecraft.world.item.ItemStack;
-import slimeknights.mantle.recipe.container.ISingleStackContainer;
+import slimeknights.tconstruct.library.recipe.ISingleStackContainer;
 import slimeknights.tconstruct.library.recipe.material.IMaterialValue;
 
 import javax.annotation.Nullable;
@@ -48,7 +48,7 @@ public interface IPartBuilderContainer extends ISingleStackContainer {
   /** @deprecated always 2, not useful */
   @Deprecated
   @Override
-  default int getContainerSize() {
+  default int size() {
     return 2;
   }
 }

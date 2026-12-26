@@ -26,7 +26,7 @@ import slimeknights.mantle.data.GenericDataProvider;
 import slimeknights.mantle.data.predicate.IJsonPredicate;
 import slimeknights.mantle.data.predicate.entity.LivingEntityPredicate;
 import slimeknights.mantle.recipe.condition.TagFilledCondition;
-import net.neoforged.neoforge.fluids.crafting.FluidIngredient;
+import slimeknights.tconstruct.library.recipe.ingredient.FluidIngredient;
 import slimeknights.mantle.registration.object.FluidObject;
 import slimeknights.tconstruct.common.TinkerDamageTypes;
 import slimeknights.tconstruct.common.json.ConfigEnabledCondition;
@@ -113,7 +113,7 @@ public abstract class AbstractFluidEffectProvider extends GenericDataProvider {
 
   /** Creates a builder for a fluid object */
   protected Builder addFluid(FluidObject<?> fluid, int amount) {
-    return addFluid(fluid.getId().getPath(), fluid.ingredient(amount));
+    return addFluid(fluid.getId().getPath(), FluidIngredient.of(fluid, amount));
   }
 
 

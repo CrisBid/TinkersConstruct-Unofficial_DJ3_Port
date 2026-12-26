@@ -1,49 +1,22 @@
 package slimeknights.tconstruct.library.data.recipe;
 
-import com.google.gson.JsonObject;
-import net.minecraft.data.recipes.FinishedRecipe;
-import net.minecraft.nbt.CompoundTag;
-import net.minecraft.resources.ResourceLocation;
-import net.minecraft.util.GsonHelper;
-import net.minecraft.world.item.crafting.RecipeSerializer;
-import slimeknights.mantle.data.loadable.common.NBTLoadable;
+import net.minecraft.core.RegistryAccess;
+import net.minecraft.core.component.DataComponentPatch;
+import net.minecraft.data.recipes.RecipeOutput;
 
-import javax.annotation.Nullable;
-import java.util.function.Consumer;
+/**
+ * Recipe output adding data to the result of crafting recipes.
+ * PORT (DJ3 1.21.1): NBT is now a data component patch, applied directly to the result stack of the recipe.
+ */
+public final class CraftingNBTWrapper {
+  private CraftingNBTWrapper() {}
 
-/** Helper to add NBT to vanilla recipes. Forge adds support but not the builders */
-public record CraftingNBTWrapper(FinishedRecipe recipe, CompoundTag nbt) implements FinishedRecipe {
-  @Override
-  public void serializeRecipeData(JsonObject json) {
-    recipe.serializeRecipeData(json);
-    JsonObject result = GsonHelper.getAsJsonObject(json, "result");
-    result.add("nbt", NBTLoadable.DISALLOW_STRING.serialize(nbt));
-  }
-
-  @Override
-  public ResourceLocation getId() {
-    return recipe.getId();
-  }
-
-  @Override
-  public RecipeSerializer<?> getType() {
-    return recipe.getType();
-  }
-
-  @Nullable
-  @Override
-  public JsonObject serializeAdvancement() {
-    return recipe.serializeAdvancement();
-  }
-
-  @Nullable
-  @Override
-  public ResourceLocation getAdvancementId() {
-    return recipe.getAdvancementId();
-  }
-
-  /** Creates a wrapped consumer, adding the given NBT */
-  public static Consumer<FinishedRecipe> wrap(Consumer<FinishedRecipe> base, CompoundTag nbt) {
-    return recipe -> base.accept(new CraftingNBTWrapper(recipe, nbt));
+  /** Wraps the given output to add components to the result */
+  public static RecipeOutput wrap(RecipeOutput base, DataComponentPatch components) {
+    return new MappingRecipeOutput(base, (id, recipe) -> {
+      // vanilla crafting recipes return their actual result stack, so modifying it updates the recipe
+      recipe.getResultItem(RegistryAccess.EMPTY).applyComponents(components);
+      return recipe;
+    });
   }
 }

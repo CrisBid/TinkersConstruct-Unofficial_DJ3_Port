@@ -1,14 +1,14 @@
 package slimeknights.tconstruct.tools.recipe;
 
+import slimeknights.tconstruct.library.recipe.TinkerRecipeId;
 import net.minecraft.nbt.ListTag;
 import net.minecraft.nbt.StringTag;
 import net.minecraft.network.chat.Component;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.world.item.crafting.Ingredient;
 import net.minecraft.world.item.crafting.RecipeSerializer;
-import slimeknights.mantle.data.loadable.field.ContextKey;
 import slimeknights.mantle.data.loadable.record.RecordLoadable;
-import net.neoforged.neoforge.common.crafting.SizedIngredient;
+import slimeknights.tconstruct.library.recipe.ingredient.SizedIngredient;
 import slimeknights.tconstruct.TConstruct;
 import slimeknights.tconstruct.common.TinkerTags;
 import slimeknights.tconstruct.library.modifiers.ModifierEntry;
@@ -41,7 +41,7 @@ public class ToggleInteractionWorktableRecipe extends AbstractWorktableRecipe {
   private static final Component DESCRIPTION = TConstruct.makeTranslation("recipe", "toggle_interaction.description");
   private static final Predicate<ModifierEntry> FILTER = entry -> ModifierManager.isInTag(entry.getId(), TinkerTags.Modifiers.DUAL_INTERACTION);
   /** Loader instance */
-  public static final RecordLoadable<ToggleInteractionWorktableRecipe> LOADER = RecordLoadable.create(ContextKey.ID.requiredField(), TOOL_FIELD, INPUTS_FIELD, ToggleInteractionWorktableRecipe::new);
+  public static final RecordLoadable<ToggleInteractionWorktableRecipe> LOADER = RecordLoadable.create(TinkerRecipeId.FIELD, TOOL_FIELD, INPUTS_FIELD, ToggleInteractionWorktableRecipe::new);
 
   /** Cached list of modifiers shown in JEI */
   private List<ModifierEntry> filteredModifiers = null;

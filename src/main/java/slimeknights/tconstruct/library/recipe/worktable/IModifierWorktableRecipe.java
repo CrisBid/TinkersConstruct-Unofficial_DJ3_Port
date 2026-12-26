@@ -1,6 +1,7 @@
 package slimeknights.tconstruct.library.recipe.worktable;
 
-import net.minecraft.core.RegistryAccess;
+import net.minecraft.resources.ResourceLocation;
+import net.minecraft.core.HolderLookup;
 import net.minecraft.network.chat.Component;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.crafting.RecipeType;
@@ -20,6 +21,9 @@ import java.util.List;
  * Main interface for all recipes in the Modifier Worktable
  */
 public interface IModifierWorktableRecipe extends ICommonRecipe<ITinkerableContainer> {
+  /** PORT (DJ3 1.21.1): vanilla recipes lost getId, Tinkers recipes keep it (see {@link slimeknights.tconstruct.library.recipe.TinkerRecipeId}) */
+  ResourceLocation getId();
+
   @Override
   default RecipeType<?> getType() {
     return TinkerRecipeTypes.MODIFIER_WORKTABLE.get();
@@ -104,13 +108,13 @@ public interface IModifierWorktableRecipe extends ICommonRecipe<ITinkerableConta
 
   @Override
   @Deprecated
-  default ItemStack getResultItem(RegistryAccess access) {
+  default ItemStack getResultItem(HolderLookup.Provider access) {
     return ItemStack.EMPTY;
   }
 
   @Deprecated
   @Override
-  default ItemStack assemble(ITinkerableContainer inv, RegistryAccess access) {
+  default ItemStack assemble(ITinkerableContainer inv, HolderLookup.Provider access) {
     return ItemStack.EMPTY;
   }
 }

@@ -1,5 +1,6 @@
 package slimeknights.tconstruct.library.recipe.alloying;
 
+import slimeknights.tconstruct.library.recipe.TinkerRecipeId;
 import lombok.Getter;
 import lombok.RequiredArgsConstructor;
 import net.minecraft.resources.ResourceLocation;
@@ -7,13 +8,12 @@ import net.minecraft.world.item.crafting.RecipeSerializer;
 import net.minecraft.world.item.crafting.RecipeType;
 import net.minecraft.world.level.Level;
 import net.neoforged.neoforge.fluids.FluidStack;
-import slimeknights.mantle.data.loadable.field.ContextKey;
 import slimeknights.mantle.data.loadable.primitive.BooleanLoadable;
 import slimeknights.mantle.data.loadable.primitive.IntLoadable;
 import slimeknights.mantle.data.loadable.record.RecordLoadable;
 import slimeknights.mantle.recipe.ICustomOutputRecipe;
 import slimeknights.mantle.recipe.helper.FluidOutput;
-import net.neoforged.neoforge.fluids.crafting.FluidIngredient;
+import slimeknights.tconstruct.library.recipe.ingredient.FluidIngredient;
 import slimeknights.tconstruct.TConstruct;
 import slimeknights.tconstruct.library.recipe.TinkerRecipeTypes;
 import slimeknights.tconstruct.smeltery.TinkerSmeltery;
@@ -27,7 +27,7 @@ import java.util.List;
 @RequiredArgsConstructor
 public class AlloyRecipe implements ICustomOutputRecipe<IAlloyTank> {
   public static final RecordLoadable<AlloyRecipe> LOADER = RecordLoadable.create(
-    ContextKey.ID.requiredField(),
+    TinkerRecipeId.FIELD,
     AlloyIngredient.LOADABLE.list(2).requiredField("inputs", r -> r.inputs),
     FluidOutput.Loadable.REQUIRED.requiredField("result", r -> r.output),
     IntLoadable.FROM_ONE.requiredField("temperature", r -> r.temperature),
@@ -166,7 +166,7 @@ public class AlloyRecipe implements ICustomOutputRecipe<IAlloyTank> {
         fluid = inv.getFluidInTank(index);
         int amount = ingredient.fluid.getAmount(fluid.getFluid());
         drainAmount += amount;
-        drainFluids[index] = new FluidStack(fluid, amount);
+        drainFluids[index] = fluid.copyWithAmount(amount);
       }
     }
 

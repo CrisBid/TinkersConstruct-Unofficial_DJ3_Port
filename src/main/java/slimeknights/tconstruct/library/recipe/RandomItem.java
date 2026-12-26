@@ -5,10 +5,9 @@ import com.google.gson.JsonObject;
 import com.google.gson.JsonSyntaxException;
 import io.netty.handler.codec.DecoderException;
 import lombok.RequiredArgsConstructor;
-import net.minecraft.network.FriendlyByteBuf;
+import net.minecraft.network.RegistryFriendlyByteBuf;
 import net.minecraft.util.GsonHelper;
 import net.minecraft.world.item.ItemStack;
-import net.neoforged.neoforge.items.ItemHandlerHelper;
 import slimeknights.mantle.recipe.helper.ItemOutput;
 
 import java.util.Random;
@@ -66,7 +65,7 @@ public abstract class RandomItem {
   public abstract JsonElement serialize();
 
   /** Writes this object to the packet buffer */
-  public abstract void write(FriendlyByteBuf buffer);
+  public abstract void write(RegistryFriendlyByteBuf buffer);
 
   /**
    * Reads a random item from JSON
@@ -106,8 +105,8 @@ public abstract class RandomItem {
   }
 
   /** Reads the object from the packet buffer */
-  public static RandomItem read(FriendlyByteBuf buffer) {
-    ItemOutput result = ItemOutput.read(buffer);
+  public static RandomItem read(RegistryFriendlyByteBuf buffer) {
+    ItemOutput result = ItemOutput.REQUIRED_STREAM_CODEC.decode(buffer);
     RandomType type = buffer.readEnum(RandomType.class);
     switch (type) {
       case RANGE -> {
@@ -141,12 +140,12 @@ public abstract class RandomItem {
           return ItemStack.EMPTY;
         }
       }
-      return ItemHandlerHelper.copyStackWithSize(result, newCount);
+      return result.copyWithCount(newCount);
     }
 
     @Override
     public JsonElement serialize() {
-      JsonElement resultElement = this.result.serialize(true);
+      JsonElement resultElement = ItemOutput.REQUIRED_STACK_LOADABLE.serialize(this.result);
       JsonObject object;
       // if a primitive, that means its just an item name, so build an object around it
       if (resultElement.isJsonPrimitive()) {
@@ -162,8 +161,8 @@ public abstract class RandomItem {
     }
 
     @Override
-    public void write(FriendlyByteBuf buffer) {
-      result.write(buffer);
+    public void write(RegistryFriendlyByteBuf buffer) {
+      ItemOutput.REQUIRED_STREAM_CODEC.encode(buffer, result);
       buffer.writeEnum(RandomType.RANGE);
       buffer.writeVarInt(minCount);
     }
@@ -187,7 +186,7 @@ public abstract class RandomItem {
 
     @Override
     public JsonElement serialize() {
-      JsonElement resultElement = this.result.serialize(true);
+      JsonElement resultElement = ItemOutput.REQUIRED_STACK_LOADABLE.serialize(this.result);
       // no chance means raw item object is enough
       if (chance >= 1.0f) {
         return resultElement;
@@ -205,8 +204,8 @@ public abstract class RandomItem {
     }
 
     @Override
-    public void write(FriendlyByteBuf buffer) {
-      result.write(buffer);
+    public void write(RegistryFriendlyByteBuf buffer) {
+      ItemOutput.REQUIRED_STREAM_CODEC.encode(buffer, result);
       buffer.writeEnum(RandomType.CHANCE);
       buffer.writeFloat(chance);
     }

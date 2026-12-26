@@ -1,5 +1,6 @@
 package slimeknights.tconstruct.library.recipe.melting;
 
+import net.minecraft.resources.ResourceLocation;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.crafting.RecipeType;
 import net.minecraft.world.level.material.Fluid;
@@ -15,6 +16,9 @@ import slimeknights.tconstruct.smeltery.TinkerSmeltery;
  * Common interface for all melting recipes
  */
 public interface IMeltingRecipe extends ICustomOutputRecipe<IMeltingContainer> {
+  /** PORT (DJ3 1.21.1): vanilla recipes lost getId, Tinkers recipes keep it (see {@link slimeknights.tconstruct.library.recipe.TinkerRecipeId}) */
+  ResourceLocation getId();
+
   /**
    * Gets a new instance of the output stack for this recipe
    * @param inv  Input inventory

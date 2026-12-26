@@ -1,8 +1,10 @@
 package slimeknights.tconstruct.library.recipe.casting;
 
-import net.minecraft.nbt.CompoundTag;
+import net.minecraft.world.item.alchemy.PotionContents;
+import net.minecraft.core.component.DataComponents;
+import net.minecraft.core.component.DataComponentPatch;
 import net.minecraft.world.level.material.Fluid;
-import slimeknights.mantle.recipe.container.ISingleStackContainer;
+import slimeknights.tconstruct.library.recipe.ISingleStackContainer;
 
 import javax.annotation.Nullable;
 
@@ -20,8 +22,20 @@ public interface ICastingContainer extends ISingleStackContainer {
    * Gets the NBT for the contained fluid
    * @return  Fluid's NBT
    */
+  /** PORT (DJ3 1.21.1): fluid NBT became data components */
+  default DataComponentPatch getFluidComponents() {
+    return DataComponentPatch.EMPTY;
+  }
+
+  /** Gets the potion contained in the fluid, if any */
   @Nullable
-  default CompoundTag getFluidTag() {
-    return null;
+  default String getFluidPotionId() {
+    // patch entries are null when unset and empty when removed
+    java.util.Optional<? extends PotionContents> entry = getFluidComponents().get(DataComponents.POTION_CONTENTS);
+    if (entry == null || entry.isEmpty()) {
+      return null;
+    }
+    PotionContents contents = entry.get();
+    return contents.potion().flatMap(holder -> holder.unwrapKey()).map(key -> key.location().toString()).orElse(null);
   }
 }

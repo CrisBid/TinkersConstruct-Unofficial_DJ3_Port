@@ -1,21 +1,22 @@
 package slimeknights.tconstruct.library.recipe.casting;
 
+import net.minecraft.core.registries.BuiltInRegistries;
+import net.minecraft.world.item.alchemy.PotionContents;
+import net.minecraft.core.component.DataComponents;
+import net.minecraft.core.HolderLookup;
+import slimeknights.tconstruct.library.recipe.TinkerRecipeId;
 import net.minecraft.core.RegistryAccess;
-import net.minecraft.nbt.CompoundTag;
-import net.minecraft.nbt.Tag;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
-import net.minecraft.world.item.alchemy.PotionUtils;
 import net.minecraft.world.item.crafting.Ingredient;
 import net.minecraft.world.level.Level;
 import net.neoforged.neoforge.fluids.FluidStack;
-import slimeknights.mantle.data.loadable.field.ContextKey;
 import slimeknights.mantle.data.loadable.field.LoadableField;
 import slimeknights.mantle.data.loadable.record.RecordLoadable;
 import slimeknights.mantle.recipe.helper.LoadableRecipeSerializer;
-import slimeknights.mantle.recipe.helper.TypeAwareRecipeSerializer;
-import net.neoforged.neoforge.fluids.crafting.FluidIngredient;
+import slimeknights.tconstruct.library.recipe.TypeAwareRecipeSerializer;
+import slimeknights.tconstruct.library.recipe.ingredient.FluidIngredient;
 import slimeknights.tconstruct.library.modifiers.ModifierId;
 import slimeknights.tconstruct.library.recipe.casting.potion.ModifierPotionCastingRecipe;
 import slimeknights.tconstruct.library.tools.helper.ModifierUtil;
@@ -32,7 +33,7 @@ import java.util.List;
 public class TippingCastingRecipe extends ModifierPotionCastingRecipe {
   protected static final LoadableField<Ingredient, ModifierPotionCastingRecipe> TOOL_FIELD = ModifierPotionCastingRecipe.TOOL_FIELD;
   public static final RecordLoadable<TippingCastingRecipe> LOADER = RecordLoadable.create(
-    LoadableRecipeSerializer.TYPED_SERIALIZER.requiredField(), ContextKey.ID.requiredField(), LoadableRecipeSerializer.RECIPE_GROUP,
+    TypeAwareRecipeSerializer.TYPED_SERIALIZER, TinkerRecipeId.FIELD, LoadableRecipeSerializer.RECIPE_GROUP,
     TOOL_FIELD, FLUID_FIELD, COOLING_TIME_FIELD, MODIFIER_FIELD, TippingCastingRecipe::new);
 
   public TippingCastingRecipe(TypeAwareRecipeSerializer<?> serializer, ResourceLocation id, String group, Ingredient tool, FluidIngredient fluid, int coolingTime, ModifierId modifier) {
@@ -45,19 +46,18 @@ public class TippingCastingRecipe extends ModifierPotionCastingRecipe {
     if (super.matches(inv, level)) {
       // must also have a specific potion, it's what we are going to copy
       // but it can't match what is already on the stack
-      CompoundTag fluidTag = inv.getFluidTag();
-      return fluidTag != null && fluidTag.contains(PotionUtils.TAG_POTION, Tag.TAG_STRING)
-        && !ModifierUtil.getPersistentString(inv.getStack(), modifier).equals(fluidTag.getString(PotionUtils.TAG_POTION));
+      String potion = inv.getFluidPotionId();
+      return potion != null && !ModifierUtil.getPersistentString(inv.getStack(), modifier).equals(potion);
     }
     return false;
   }
 
   @Override
-  public ItemStack assemble(ICastingContainer inv, RegistryAccess access) {
+  public ItemStack assemble(ICastingContainer inv, HolderLookup.Provider access) {
     ItemStack result = inv.getStack().copy();
-    CompoundTag tag = inv.getFluidTag();
-    if (tag != null) {
-      ToolStack.from(result).getPersistentData().putString(modifier, tag.getString(PotionUtils.TAG_POTION));
+    String potion = inv.getFluidPotionId();
+    if (potion != null) {
+      ToolStack.from(result).getPersistentData().putString(modifier, potion);
     }
     return result;
   }
@@ -70,16 +70,16 @@ public class TippingCastingRecipe extends ModifierPotionCastingRecipe {
     if (displayRecipes == null) {
       // first, get a list of potion IDs
       List<String> potions = getPotionIds();
-      List<CompoundTag> potionNBT = potions.stream().map(id -> {
-        CompoundTag fluidNBT = new CompoundTag();
-        fluidNBT.putString(PotionUtils.TAG_POTION, id);
-        return fluidNBT;
-      }).toList();
+      List<PotionContents> potionNBT = potions.stream().map(id -> BuiltInRegistries.POTION.getHolder(ResourceLocation.parse(id)).map(PotionContents::new).orElse(PotionContents.EMPTY)).toList();
 
       // next, make 1 copy of the potion fluid with NBT list per potion fluid
       List<FluidStack> basePotions = this.fluid.getFluids();
       List<FluidStack> fluids = basePotions.stream()
-        .flatMap(fluid -> potionNBT.stream().map(nbt -> new FluidStack(fluid.getFluid(), fluid.getAmount(), nbt)))
+        .flatMap(fluid -> potionNBT.stream().map(contents -> {
+          FluidStack copy = fluid.copy();
+          copy.set(DataComponents.POTION_CONTENTS, contents);
+          return copy;
+        }))
         .toList();
 
       // finally, create 1 recipe per input tool

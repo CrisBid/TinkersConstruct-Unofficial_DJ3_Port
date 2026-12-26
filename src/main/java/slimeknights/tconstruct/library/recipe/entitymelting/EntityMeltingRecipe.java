@@ -1,5 +1,6 @@
 package slimeknights.tconstruct.library.recipe.entitymelting;
 
+import slimeknights.tconstruct.library.recipe.TinkerRecipeId;
 import lombok.Getter;
 import lombok.RequiredArgsConstructor;
 import net.minecraft.resources.ResourceLocation;
@@ -9,11 +10,10 @@ import net.minecraft.world.item.crafting.RecipeSerializer;
 import net.minecraft.world.item.crafting.RecipeType;
 import net.minecraft.world.level.Level;
 import net.neoforged.neoforge.fluids.FluidStack;
-import slimeknights.mantle.data.loadable.field.ContextKey;
 import slimeknights.mantle.data.loadable.primitive.IntLoadable;
 import slimeknights.mantle.data.loadable.record.RecordLoadable;
 import slimeknights.mantle.recipe.ICustomOutputRecipe;
-import slimeknights.mantle.recipe.container.IEmptyContainer;
+import slimeknights.mantle.recipe.input.NoItemInput;
 import slimeknights.mantle.recipe.helper.FluidOutput;
 import slimeknights.mantle.recipe.ingredient.EntityIngredient;
 import slimeknights.tconstruct.library.recipe.TinkerRecipeTypes;
@@ -25,9 +25,9 @@ import java.util.Collection;
  * Recipe to melt an entity into a fluid
  */
 @RequiredArgsConstructor
-public class EntityMeltingRecipe implements ICustomOutputRecipe<IEmptyContainer> {
+public class EntityMeltingRecipe implements ICustomOutputRecipe<NoItemInput> {
   public static final RecordLoadable<EntityMeltingRecipe> LOADER = RecordLoadable.create(
-    ContextKey.ID.requiredField(),
+    TinkerRecipeId.FIELD,
     EntityIngredient.LOADABLE.requiredField("entity", r -> r.ingredient),
     FluidOutput.Loadable.REQUIRED.requiredField("result", r -> r.output),
     IntLoadable.FROM_ONE.defaultField("damage", 2, true, r -> r.damage),
@@ -85,7 +85,7 @@ public class EntityMeltingRecipe implements ICustomOutputRecipe<IEmptyContainer>
   /** @deprecated use {@link #matches(EntityType)}*/
   @Deprecated
   @Override
-  public boolean matches(IEmptyContainer inv, Level worldIn) {
+  public boolean matches(NoItemInput inv, Level worldIn) {
     return false;
   }
 }

@@ -1,5 +1,6 @@
 package slimeknights.tconstruct.library.recipe.casting;
 
+import net.minecraft.resources.ResourceLocation;
 import net.minecraft.world.item.ItemStack;
 import net.neoforged.neoforge.fluids.FluidStack;
 import slimeknights.mantle.recipe.ICommonRecipe;
@@ -13,9 +14,12 @@ import static slimeknights.tconstruct.library.recipe.melting.IMeltingRecipe.getT
  * Base interface for all casting recipes
  */
 public interface ICastingRecipe extends ICommonRecipe<ICastingContainer> {
+  /** PORT (DJ3 1.21.1): vanilla recipes lost getId, Tinkers recipes keep it (see {@link slimeknights.tconstruct.library.recipe.TinkerRecipeId}) */
+  ResourceLocation getId();
+
   @Override
   default ItemStack getToastSymbol() {
-    return new ItemStack(getType() == TinkerRecipeTypes.CASTING_TABLE.get() ? TinkerSmeltery.searedTable : TinkerSmeltery.searedBasin);
+    return new ItemStack((net.minecraft.world.level.ItemLike) (getType() == TinkerRecipeTypes.CASTING_TABLE.get() ? TinkerSmeltery.searedTable : TinkerSmeltery.searedBasin));
   }
 
   /**

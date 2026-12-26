@@ -102,6 +102,7 @@ public abstract class TinkerModule {
     CREATIVE_TABS.register(bus);
     DATA_COMPONENTS.register(bus);
     slimeknights.tconstruct.library.utils.TinkerItemData.REGISTER.register(bus);
+    slimeknights.tconstruct.library.recipe.ingredient.TinkerIngredients.register(bus);
     // gameplay instance
     BLOCK_ENTITIES.register(bus);
     ENTITIES.register(bus);

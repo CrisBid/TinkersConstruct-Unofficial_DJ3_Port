@@ -8,7 +8,7 @@ import net.neoforged.neoforge.fluids.FluidStack;
 import slimeknights.mantle.data.loadable.field.LoadableField;
 import slimeknights.mantle.data.loadable.primitive.IntLoadable;
 import slimeknights.mantle.data.predicate.IJsonPredicate;
-import slimeknights.mantle.recipe.helper.TypeAwareRecipeSerializer;
+import slimeknights.tconstruct.library.recipe.TypeAwareRecipeSerializer;
 import slimeknights.tconstruct.library.json.predicate.material.MaterialPredicate;
 import slimeknights.tconstruct.library.materials.definition.MaterialVariantId;
 import slimeknights.tconstruct.library.recipe.casting.AbstractCastingRecipe;
@@ -66,7 +66,7 @@ public abstract class AbstractMaterialCastingRecipe extends AbstractCastingRecip
     if (itemCost == 1) {
       return fluid;
     }
-    return new FluidStack(fluid, itemCost * fluid.getAmount());
+    return fluid.copyWithAmount(itemCost * fluid.getAmount());
   }
 
   /** Resizes the list of the fluids with respect to the item cost */

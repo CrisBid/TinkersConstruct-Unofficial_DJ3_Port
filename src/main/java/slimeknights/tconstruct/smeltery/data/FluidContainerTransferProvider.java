@@ -1,5 +1,6 @@
 package slimeknights.tconstruct.smeltery.data;
 
+import slimeknights.tconstruct.library.recipe.ingredient.FluidIngredient;
 import net.minecraft.data.PackOutput;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.world.item.Items;
@@ -43,7 +44,7 @@ public class FluidContainerTransferProvider extends AbstractFluidContainerTransf
 
   /** Adds a recipe for a bottle that fills with 250mb of fluid, emptying is assumed handled */
   protected void addBottleFill(String name, ItemLike output, FluidObject<?> fluid) {
-    addTransfer(name, new FillFluidContainerTransfer(Ingredient.of(Items.GLASS_BOTTLE), ItemOutput.fromItem(output), fluid.ingredient(FluidValues.BOTTLE)));
+    addTransfer(name, new FillFluidContainerTransfer(Ingredient.of(Items.GLASS_BOTTLE), ItemOutput.fromItem(output), FluidIngredient.of(fluid, FluidValues.BOTTLE)));
   }
 
   /** Adds a recipe to empty an item, returning no container */

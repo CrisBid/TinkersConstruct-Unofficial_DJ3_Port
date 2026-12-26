@@ -8,7 +8,7 @@ import net.minecraft.world.level.Level;
 import net.minecraftforge.network.NetworkEvent.Context;
 import slimeknights.mantle.network.BlockEntityPacket;
 import slimeknights.mantle.network.packet.IThreadsafePacket;
-import slimeknights.mantle.recipe.helper.RecipeHelper;
+import slimeknights.tconstruct.library.recipe.RecipeHelper;
 import slimeknights.tconstruct.TConstruct;
 import slimeknights.tconstruct.library.recipe.tinkerstation.ITinkerStationRecipe;
 import slimeknights.tconstruct.tables.block.entity.table.TinkerStationBlockEntity;
