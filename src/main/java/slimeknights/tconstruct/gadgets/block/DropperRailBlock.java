@@ -23,17 +23,18 @@ public class DropperRailBlock extends RailBlock {
 
   @Override
   public void onMinecartPass(BlockState state, Level world, BlockPos pos, AbstractMinecart cart) {
-    if (!cart.getCapability(Capabilities.ITEM_HANDLER, Direction.DOWN).isPresent() || !(cart instanceof Hopper)) {
+    // PORT (DJ3 1.21.1): capabilities sem LazyOptional; carrinho via ENTITY_AUTOMATION, bloco abaixo via BLOCK
+    if (!(cart instanceof Hopper)) {
       return;
     }
-    BlockEntity tileEntity = world.getBlockEntity(pos.below());
-    if (tileEntity == null || !tileEntity.getCapability(Capabilities.ITEM_HANDLER, Direction.DOWN).isPresent()) {
+    IItemHandler itemHandlerCart = cart.getCapability(Capabilities.ItemHandler.ENTITY_AUTOMATION, Direction.DOWN);
+    if (itemHandlerCart == null) {
       return;
     }
-
-    // todo: fix this optional usage
-    IItemHandler itemHandlerCart = cart.getCapability(Capabilities.ITEM_HANDLER, Direction.UP).orElse(EmptyItemHandler.INSTANCE);
-    IItemHandler itemHandlerTE = tileEntity.getCapability(Capabilities.ITEM_HANDLER, Direction.UP).orElse(EmptyItemHandler.INSTANCE);
+    IItemHandler itemHandlerTE = world.getCapability(Capabilities.ItemHandler.BLOCK, pos.below(), Direction.UP);
+    if (itemHandlerTE == null) {
+      return;
+    }
 
     for (int i = 0; i < itemHandlerCart.getSlots(); i++) {
       ItemStack itemStack = itemHandlerCart.extractItem(i, 1, true);

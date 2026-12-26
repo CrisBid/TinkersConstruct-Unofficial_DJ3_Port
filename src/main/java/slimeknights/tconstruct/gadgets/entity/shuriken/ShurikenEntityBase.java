@@ -14,8 +14,6 @@ import net.minecraft.world.phys.BlockHitResult;
 import net.minecraft.world.phys.EntityHitResult;
 import net.minecraft.world.phys.HitResult;
 import net.minecraft.world.phys.Vec3;
-import net.minecraftforge.entity.IEntityAdditionalSpawnData;
-import net.minecraftforge.network.NetworkHooks;
 import slimeknights.tconstruct.tools.entity.ThrownShuriken;
 import slimeknights.tconstruct.tools.entity.ToolProjectile;
 
@@ -23,7 +21,7 @@ import javax.annotation.Nonnull;
 
 /** @deprecated use {@link ThrownShuriken} */
 @Deprecated
-public abstract class ShurikenEntityBase extends ThrowableItemProjectile implements IEntityAdditionalSpawnData, ToolProjectile {
+public abstract class ShurikenEntityBase extends ThrowableItemProjectile implements ToolProjectile {
 
   public ShurikenEntityBase(EntityType<? extends ShurikenEntityBase> type, Level worldIn) {
     super(type, worldIn);
@@ -86,19 +84,5 @@ public abstract class ShurikenEntityBase extends ThrowableItemProjectile impleme
     return getItem();
   }
 
-  @Override
-  public void writeSpawnData(FriendlyByteBuf buffer) {
-    BufferHelper.writeItem(buffer, this.getItemRaw());
-  }
-
-  @Override
-  public void readSpawnData(FriendlyByteBuf additionalData) {
-    this.setItem(BufferHelper.readItem(additionalData));
-  }
-
-  @Nonnull
-  @Override
-  public Packet<ClientGamePacketListener> getAddEntityPacket() {
-    return NetworkHooks.getEntitySpawningPacket(this);
-  }
+  // PORT (DJ3 1.21.1): o item do ThrowableItemProjectile ja e sincronizado (synched data); spawn data e NetworkHooks removidos
 }

@@ -86,7 +86,10 @@ public class TerracubeEntity extends ArmoredSlimeEntity {
         Item item = armorQuality == 5 ? Items.TURTLE_HELMET : getEquipmentForSlot(EquipmentSlot.HEAD, armorQuality);
         if (item != null) {
           this.setItemSlot(EquipmentSlot.HEAD, new ItemStack(item));
-          this.enchantSpawnedArmor(random, multiplier, EquipmentSlot.HEAD);
+          // PORT (DJ3 1.21.1): encantamento de armadura agora usa o registro do nivel
+          if (this.level() instanceof net.minecraft.world.level.ServerLevelAccessor serverLevel) {
+            this.enchantSpawnedArmor(serverLevel, random, EquipmentSlot.HEAD, difficulty);
+          }
         }
       }
     }

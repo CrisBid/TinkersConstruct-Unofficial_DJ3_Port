@@ -6,7 +6,6 @@ import net.minecraft.world.entity.EquipmentSlot;
 import net.minecraft.world.item.Items;
 import net.neoforged.neoforge.common.conditions.ModLoadedCondition;
 import slimeknights.mantle.data.predicate.item.ItemPredicate;
-import slimeknights.mantle.recipe.data.ItemNameOutput;
 import slimeknights.tconstruct.TConstruct;
 import slimeknights.tconstruct.common.TinkerTags;
 import slimeknights.tconstruct.common.data.FakeRegistryEntry;
@@ -59,7 +58,7 @@ public class MobEquipmentProvider extends AbstractMobEquipmentProvider {
     String tf = "twilightforest";
     equip(FakeRegistryEntry.entity(ResourceLocation.fromNamespaceAndPath(tf, "minotaur")), new ModLoadedCondition(tf))
       .slot(EquipmentSlot.MAINHAND)
-      .tool(ItemNameOutput.fromName(TinkerTools.minotaurAxe.getId()))
+      .tool(TinkerTools.minotaurAxe)
       .material(random, random, random);
   }
 

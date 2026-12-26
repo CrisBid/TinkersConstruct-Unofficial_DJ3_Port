@@ -32,4 +32,15 @@ public final class LootingHelper {
       .map(stack::getEnchantmentLevel)
       .orElse(0);
   }
+
+  /** PORT (DJ3 1.21.1): nivel de looting de quem causou o dano */
+  public static int getLooting(net.minecraft.server.level.ServerLevel level, net.minecraft.world.damagesource.DamageSource source) {
+    if (source.getEntity() instanceof LivingEntity living) {
+      return level.registryAccess().lookup(Registries.ENCHANTMENT)
+        .flatMap(lookup -> lookup.get(Enchantments.LOOTING))
+        .map(holder -> EnchantmentHelper.getEnchantmentLevel(holder, living))
+        .orElse(0);
+    }
+    return 0;
+  }
 }

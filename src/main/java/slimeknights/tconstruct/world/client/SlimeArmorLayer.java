@@ -28,7 +28,10 @@ import net.minecraft.world.entity.EquipmentSlot;
 import net.minecraft.world.entity.monster.Slime;
 import net.minecraft.world.item.ArmorItem;
 import net.minecraft.world.item.BlockItem;
-import net.minecraft.world.item.DyeableLeatherItem;
+import net.minecraft.world.item.ArmorMaterial;
+import net.minecraft.world.item.component.ResolvableProfile;
+import net.minecraft.core.component.DataComponents;
+import net.neoforged.neoforge.client.extensions.common.IClientItemExtensions;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemDisplayContext;
 import net.minecraft.world.item.ItemStack;
@@ -78,15 +81,16 @@ public class SlimeArmorLayer<T extends Slime, M extends HierarchicalModel<T>, A 
         //noinspection UnstableApiUsage  I am reimplementing vanilla stuff, I will call vanilla hooks
         Model model = ClientHooks.getArmorModel(entity, helmet, EquipmentSlot.HEAD, armorModel);
         boolean enchanted = helmet.hasFoil();
-        if (armor instanceof DyeableLeatherItem dyeable) {
-          int color = dyeable.getColor(helmet);
-          float red = (color >> 16 & 255) / 255.0F;
-          float green = (color >> 8 & 255) / 255.0F;
-          float blue = (color & 255) / 255.0F;
-          renderModel(matrices, buffer, packedLight, enchanted, model, red, green, blue, getArmorResource(entity, helmet, armor, ""));
-          renderModel(matrices, buffer, packedLight, enchanted, model, 1.0F, 1.0F, 1.0F, getArmorResource(entity, helmet, armor, "_overlay"));
-        } else {
-          renderModel(matrices, buffer, packedLight, enchanted, model, 1.0F, 1.0F, 1.0F, getArmorResource(entity, helmet, armor, ""));
+        // PORT (DJ3 1.21.1): materiais de armadura agora tem camadas com cor; mesmo fluxo do HumanoidArmorLayer
+        ArmorMaterial material = armor.getMaterial().value();
+        IClientItemExtensions extensions = IClientItemExtensions.of(helmet);
+        int fallbackColor = extensions.getDefaultDyeColor(helmet);
+        for (int layerIdx = 0; layerIdx < material.layers().size(); layerIdx++) {
+          ArmorMaterial.Layer layer = material.layers().get(layerIdx);
+          int color = extensions.getArmorLayerTintColor(helmet, entity, layer, layerIdx, fallbackColor);
+          if (color != 0) {
+            renderModel(matrices, buffer, packedLight, enchanted, model, color, ClientHooks.getArmorTexture(entity, helmet, layer, false, EquipmentSlot.HEAD));
+          }
         }
       } else {
         // block model renderer, based on custom head layer
@@ -94,11 +98,8 @@ public class SlimeArmorLayer<T extends Slime, M extends HierarchicalModel<T>, A 
         // skull block rendering
         if (item instanceof BlockItem block && block.getBlock() instanceof AbstractSkullBlock skullBlock) {
           matrices.scale(1.1875F, -1.1875F, -1.1875F);
-          GameProfile gameprofile = null;
-          CompoundTag tag = TinkerItemData.getTag(helmet);
-          if (tag != null && tag.contains("SkullOwner", Tag.TAG_COMPOUND)) {
-            gameprofile = NbtUtils.readGameProfile(tag.getCompound("SkullOwner"));
-          }
+          // PORT (DJ3 1.21.1): dono da cabeca no data component PROFILE
+          ResolvableProfile gameprofile = helmet.get(DataComponents.PROFILE);
           matrices.translate(-0.5, 0.0, -0.5);
           SkullBlock.Type type = skullBlock.getType();
           SkullModelBase skullModel = this.skullModels.get(type);
@@ -114,37 +115,8 @@ public class SlimeArmorLayer<T extends Slime, M extends HierarchicalModel<T>, A 
     }
   }
 
-  private static void renderModel(PoseStack matrices, MultiBufferSource buffer, int packedLight, boolean enchanted, Model model, float red, float green, float blue, ResourceLocation texture) {
+  private static void renderModel(PoseStack matrices, MultiBufferSource buffer, int packedLight, boolean enchanted, Model model, int color, ResourceLocation texture) {
     VertexConsumer vertexconsumer = ItemRenderer.getArmorFoilBuffer(buffer, RenderType.armorCutoutNoCull(texture), enchanted);
-    model.renderToBuffer(matrices, vertexconsumer, packedLight, OverlayTexture.NO_OVERLAY, red, green, blue, 1.0F);
-  }
-
-  /**
-   * More generic ForgeHook version of the above function, it allows for Items to have more control over what texture they provide.
-   *
-   * @param entity Entity wearing the armor
-   * @param stack ItemStack for the armor
-   * @param armor Armor item instance
-   * @param type Subtype, can be null or "overlay"
-   * @return ResourceLocation pointing at the armor's texture
-   */
-  @SuppressWarnings("removal")
-  public static ResourceLocation getArmorResource(Entity entity, ItemStack stack, ArmorItem armor, String type) {
-    String texture = armor.getMaterial().getName();
-    String domain = "minecraft";
-    int idx = texture.indexOf(':');
-    if (idx != -1) {
-      domain = texture.substring(0, idx);
-      texture = texture.substring(idx + 1);
-    }
-    String path = String.format(java.util.Locale.ROOT, "%s:textures/models/armor/%s_layer_1%s.png", domain, texture, type);
-    path = ClientHooks.getArmorTexture(entity, stack, path, EquipmentSlot.HEAD, type);
-    ResourceLocation location = HumanoidArmorLayer.ARMOR_LOCATION_CACHE.get(path);
-    if (location == null) {
-      location = ResourceLocation.parse(path);
-      HumanoidArmorLayer.ARMOR_LOCATION_CACHE.put(path, location);
-    }
-
-    return location;
+    model.renderToBuffer(matrices, vertexconsumer, packedLight, OverlayTexture.NO_OVERLAY, color);
   }
 }

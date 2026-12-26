@@ -21,13 +21,11 @@ import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.phys.HitResult;
-import net.minecraftforge.entity.IEntityAdditionalSpawnData;
-import net.minecraftforge.network.NetworkHooks;
 import slimeknights.tconstruct.common.Sounds;
 import slimeknights.tconstruct.gadgets.TinkerGadgets;
 import slimeknights.tconstruct.library.utils.Util;
 
-public class FancyItemFrameEntity extends ItemFrame implements IEntityAdditionalSpawnData {
+public class FancyItemFrameEntity extends ItemFrame {
   private static final int DIAMOND_TIMER = 300;
   private static final EntityDataAccessor<Integer> VARIANT = SynchedEntityData.defineId(FancyItemFrameEntity.class, EntityDataSerializers.INT);
   private static final String TAG_VARIANT = "Variant";
@@ -62,9 +60,17 @@ public class FancyItemFrameEntity extends ItemFrame implements IEntityAdditional
       Level level = level();
       BlockState state = level.getBlockState(behind);
       if (!state.isAir()) {
-        InteractionResult result = state.use(level, player, hand, Util.createTraceResult(behind, direction, false));
-        if (result.consumesAction()) {
-          return result;
+        // PORT (DJ3 1.21.1): BlockState.use virou useItemOn + useWithoutItem
+        net.minecraft.world.phys.BlockHitResult hit = Util.createTraceResult(behind, direction, false);
+        net.minecraft.world.ItemInteractionResult itemResult = state.useItemOn(player.getItemInHand(hand), level, player, hand, hit);
+        if (itemResult.consumesAction()) {
+          return itemResult.result();
+        }
+        if (itemResult == net.minecraft.world.ItemInteractionResult.PASS_TO_DEFAULT_BLOCK_INTERACTION && hand == InteractionHand.MAIN_HAND) {
+          InteractionResult result = state.useWithoutItem(level, player, hit);
+          if (result.consumesAction()) {
+            return result;
+          }
         }
       }
     }
@@ -196,8 +202,8 @@ public class FancyItemFrameEntity extends ItemFrame implements IEntityAdditional
   }
 
   @Override
-  public boolean ignoreExplosion() {
-    return super.ignoreExplosion() || getFrameId() == FrameType.NETHERITE.getId();
+  public boolean ignoreExplosion(net.minecraft.world.level.Explosion explosion) {
+    return super.ignoreExplosion(explosion) || getFrameId() == FrameType.NETHERITE.getId();
   }
 
   @Override
@@ -234,24 +240,7 @@ public class FancyItemFrameEntity extends ItemFrame implements IEntityAdditional
     }
   }
 
-  @Override
-  public Packet<ClientGamePacketListener> getAddEntityPacket() {
-    return NetworkHooks.getEntitySpawningPacket(this);
-  }
-
-  @Override
-  public void writeSpawnData(FriendlyByteBuf buffer) {
-    buffer.writeVarInt(this.getFrameId());
-    buffer.writeBlockPos(this.pos);
-    buffer.writeVarInt(this.direction.get3DDataValue());
-  }
-
-  @Override
-  public void readSpawnData(FriendlyByteBuf buffer) {
-    this.entityData.set(VARIANT, buffer.readVarInt());
-    this.pos = buffer.readBlockPos();
-    this.setDirection(Direction.from3DDataValue(buffer.readVarInt()));
-  }
+  // PORT (DJ3 1.21.1): o pacote vanilla do ItemFrame ja leva direcao e posicao; a variante vai por synched data
 
 
   @Override

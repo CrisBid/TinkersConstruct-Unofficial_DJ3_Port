@@ -12,15 +12,25 @@ import net.minecraft.world.level.block.BushBlock;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.phys.shapes.CollisionContext;
 import net.minecraft.world.phys.shapes.VoxelShape;
-import net.minecraftforge.common.IForgeShearable;
-import net.minecraftforge.common.PlantType;
+import net.neoforged.neoforge.common.IShearable;
 import slimeknights.tconstruct.world.TinkerWorld;
 
 import javax.annotation.Nonnull;
 import javax.annotation.Nullable;
 import java.util.List;
 
-public class SlimeTallGrassBlock extends BushBlock implements IForgeShearable {
+public class SlimeTallGrassBlock extends BushBlock implements IShearable {
+
+  /** PORT (DJ3 1.21.1): blocos precisam de codec */
+  public static final com.mojang.serialization.MapCodec<SlimeTallGrassBlock> CODEC = com.mojang.serialization.codecs.RecordCodecBuilder.mapCodec(inst -> inst.group(
+    propertiesCodec(),
+    net.minecraft.util.StringRepresentable.fromEnum(FoliageType::values).fieldOf("foliage_type").forGetter(SlimeTallGrassBlock::getFoliageType)
+  ).apply(inst, SlimeTallGrassBlock::new));
+
+  @Override
+  protected com.mojang.serialization.MapCodec<? extends BushBlock> codec() {
+    return CODEC;
+  }
 
   private static final VoxelShape SHAPE = Block.box(2.0D, 0.0D, 2.0D, 14.0D, 13.0D, 14.0D);
 
@@ -40,13 +50,7 @@ public class SlimeTallGrassBlock extends BushBlock implements IForgeShearable {
   /* Forge/MC callbacks */
   @Nonnull
   @Override
-  public PlantType getPlantType(BlockGetter world, BlockPos pos) {
-    return TinkerWorld.SLIME_PLANT_TYPE;
-  }
-
-  @Nonnull
-  @Override
-  public List<ItemStack> onSheared(@Nullable Player player, ItemStack item, Level world, BlockPos pos, int fortune) {
+  public List<ItemStack> onSheared(@Nullable Player player, ItemStack item, Level world, BlockPos pos) {
     return Lists.newArrayList(new ItemStack(this, 1));
   }
 

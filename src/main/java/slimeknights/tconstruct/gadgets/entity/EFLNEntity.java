@@ -11,15 +11,13 @@ import net.minecraft.world.item.Item;
 import net.minecraft.world.level.Explosion.BlockInteraction;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.phys.HitResult;
-import net.minecraftforge.entity.IEntityAdditionalSpawnData;
-import net.minecraftforge.network.NetworkHooks;
 import slimeknights.tconstruct.gadgets.TinkerGadgets;
 
 import javax.annotation.Nonnull;
 
 /** @deprecated use {@link slimeknights.tconstruct.tools.entity.ThrownShuriken} */
 @Deprecated
-public class EFLNEntity extends ThrowableItemProjectile implements IEntityAdditionalSpawnData {
+public class EFLNEntity extends ThrowableItemProjectile {
   public EFLNEntity(EntityType<? extends EFLNEntity> type, Level level) {
     super(type, level);
   }
@@ -46,19 +44,5 @@ public class EFLNEntity extends ThrowableItemProjectile implements IEntityAdditi
     }
   }
 
-  @Override
-  public void writeSpawnData(FriendlyByteBuf buffer) {
-    BufferHelper.writeItem(buffer, this.getItemRaw());
-  }
-
-  @Override
-  public void readSpawnData(FriendlyByteBuf additionalData) {
-    this.setItem(BufferHelper.readItem(additionalData));
-  }
-
-  @Nonnull
-  @Override
-  public Packet<ClientGamePacketListener> getAddEntityPacket() {
-    return NetworkHooks.getEntitySpawningPacket(this);
-  }
+  // PORT (DJ3 1.21.1): o item do ThrowableItemProjectile ja e sincronizado (synched data); spawn data e NetworkHooks removidos
 }

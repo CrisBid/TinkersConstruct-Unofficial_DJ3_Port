@@ -14,8 +14,6 @@ import net.minecraft.world.level.Level;
 import net.minecraft.world.phys.BlockHitResult;
 import net.minecraft.world.phys.EntityHitResult;
 import net.minecraft.world.phys.HitResult;
-import net.minecraftforge.entity.IEntityAdditionalSpawnData;
-import net.minecraftforge.network.NetworkHooks;
 import slimeknights.tconstruct.gadgets.TinkerGadgets;
 import slimeknights.tconstruct.shared.TinkerCommons;
 
@@ -23,7 +21,7 @@ import javax.annotation.Nonnull;
 
 /** @deprecated use {@link slimeknights.tconstruct.tools.entity.ThrownShuriken} */
 @Deprecated
-public class GlowballEntity extends ThrowableItemProjectile implements IEntityAdditionalSpawnData {
+public class GlowballEntity extends ThrowableItemProjectile {
   public GlowballEntity(EntityType<? extends GlowballEntity> p_i50159_1_, Level p_i50159_2_) {
     super(p_i50159_1_, p_i50159_2_);
   }
@@ -70,19 +68,5 @@ public class GlowballEntity extends ThrowableItemProjectile implements IEntityAd
     }
   }
 
-  @Override
-  public void writeSpawnData(FriendlyByteBuf buffer) {
-    BufferHelper.writeItem(buffer, this.getItemRaw());
-  }
-
-  @Override
-  public void readSpawnData(FriendlyByteBuf additionalData) {
-    this.setItem(BufferHelper.readItem(additionalData));
-  }
-
-  @Nonnull
-  @Override
-  public Packet<ClientGamePacketListener> getAddEntityPacket() {
-    return NetworkHooks.getEntitySpawningPacket(this);
-  }
+  // PORT (DJ3 1.21.1): o item do ThrowableItemProjectile ja e sincronizado (synched data); spawn data e NetworkHooks removidos
 }

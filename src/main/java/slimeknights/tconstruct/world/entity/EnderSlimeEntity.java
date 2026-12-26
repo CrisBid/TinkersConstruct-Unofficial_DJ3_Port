@@ -26,11 +26,18 @@ public class EnderSlimeEntity extends TravelersPlateSlimeEntity {
     return TinkerWorld.enderSlimeParticle.get();
   }
 
+  /** PORT (DJ3 1.21.1): doEnchantDamageEffects saiu; copia do Slime#dealDamage com o teleporte depois do acerto */
   @Override
-  public void doEnchantDamageEffects(LivingEntity slime, Entity target) {
-    super.doEnchantDamageEffects(slime, target);
-    if (target instanceof LivingEntity) {
-      TeleportHelper.randomNearbyTeleport((LivingEntity) target, teleportPredicate);
+  protected void dealDamage(LivingEntity target) {
+    if (this.isAlive() && this.isWithinMeleeAttackRange(target) && this.hasLineOfSight(target)) {
+      net.minecraft.world.damagesource.DamageSource source = this.damageSources().mobAttack(this);
+      if (target.hurt(source, this.getAttackDamage())) {
+        this.playSound(net.minecraft.sounds.SoundEvents.SLIME_ATTACK, 1.0F, (this.random.nextFloat() - this.random.nextFloat()) * 0.2F + 1.0F);
+        if (this.level() instanceof net.minecraft.server.level.ServerLevel serverLevel) {
+          net.minecraft.world.item.enchantment.EnchantmentHelper.doPostAttackEffects(serverLevel, target, source);
+        }
+        TeleportHelper.randomNearbyTeleport(target, teleportPredicate);
+      }
     }
   }
 

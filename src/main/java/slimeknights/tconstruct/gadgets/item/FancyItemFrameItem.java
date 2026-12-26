@@ -50,9 +50,10 @@ public class FancyItemFrameItem extends Item {
 
     Level world = context.getLevel();
     HangingEntity frame = this.entityProvider.apply(world, placeLocation, facing);
-    CompoundTag tag = TinkerItemData.getTag(stack);
-    if (tag != null) {
-      EntityType.updateCustomEntityTag(world, player, frame, tag);
+    // PORT (DJ3 1.21.1): dados da entidade no componente ENTITY_DATA
+    net.minecraft.world.item.component.CustomData entityData = stack.getOrDefault(net.minecraft.core.component.DataComponents.ENTITY_DATA, net.minecraft.world.item.component.CustomData.EMPTY);
+    if (!entityData.isEmpty()) {
+      EntityType.updateCustomEntityTag(world, player, frame, entityData);
     }
 
     if (frame.survives()) {

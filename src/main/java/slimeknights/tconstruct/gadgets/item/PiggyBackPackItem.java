@@ -153,14 +153,14 @@ public class PiggyBackPackItem extends TooltipItem {
   public void inventoryTick(ItemStack stack, Level worldIn, Entity entityIn, int itemSlot, boolean isSelected) {
     if (entityIn instanceof LivingEntity livingEntity && livingEntity.getItemBySlot(EquipmentSlot.CHEST) == stack && entityIn.isVehicle()) {
       int amplifier = this.getEntitiesCarriedCount(livingEntity) - 1;
-      livingEntity.addEffect(new MobEffectInstance(TinkerGadgets.carryEffect.get(), 2, amplifier, true, false, true));
+      livingEntity.addEffect(new MobEffectInstance(TinkerGadgets.carryEffect, 2, amplifier, true, false, true));
     }
   }
 
   @SuppressWarnings("deprecation")
   @Override
-  public Multimap<Holder<Attribute>,AttributeModifier> getDefaultAttributeModifiers(EquipmentSlot equipmentSlot) {
-    return ImmutableMultimap.of(); // no attributes, the potion effect handles them
+  public net.minecraft.world.item.component.ItemAttributeModifiers getDefaultAttributeModifiers() {
+    return net.minecraft.world.item.component.ItemAttributeModifiers.EMPTY; // no attributes, the potion effect handles them
   }
 
   public static class CarryPotionEffect extends TinkerEffect {
@@ -185,7 +185,7 @@ public class PiggyBackPackItem extends TooltipItem {
       } else {
         TinkerGadgets.piggyBackpack.get().matchCarriedEntitiesToCount(livingEntityIn, chestArmor.getCount());
         if (!livingEntityIn.getCommandSenderWorld().isClientSide) {
-          livingEntityIn.getCapability(PiggybackCapability.PIGGYBACK, null).ifPresent(PiggybackHandler::updatePassengers);
+          if (livingEntityIn instanceof Player player) { PiggybackCapability.get(player).updatePassengers(); }
         }
       }
       return true; // PORT (DJ3 1.21.1): false would remove the effect
