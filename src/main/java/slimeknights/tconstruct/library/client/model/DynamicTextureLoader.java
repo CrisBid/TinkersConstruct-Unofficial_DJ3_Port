@@ -1,6 +1,7 @@
 package slimeknights.tconstruct.library.client.model;
 
 import lombok.extern.log4j.Log4j2;
+import net.minecraft.client.Minecraft;
 import net.minecraft.client.renderer.texture.MissingTextureAtlasSprite;
 import net.minecraft.client.renderer.texture.TextureAtlasSprite;
 import net.minecraft.client.resources.model.Material;
@@ -12,6 +13,8 @@ import net.neoforged.neoforge.client.event.RegisterClientReloadListenersEvent;
 import slimeknights.mantle.data.listener.ResourceValidator;
 import slimeknights.tconstruct.common.config.Config;
 
+import javax.annotation.Nullable;
+import java.util.Set;
 import java.util.concurrent.CompletableFuture;
 import java.util.concurrent.Executor;
 import java.util.function.Function;
@@ -27,21 +30,48 @@ public class DynamicTextureLoader extends ResourceValidator {
   /** Instance to register with the loader */
   private static final DynamicTextureLoader INSTANCE = new DynamicTextureLoader();
 
+  /**
+   * PORT (DJ3 1.21.1): in Mantle 1.21 {@link ResourceValidator#onReloadSafe} only clears the list, and this listener runs
+   * after models bake, so the list was always empty and the validator fell back to the logging path for every missing
+   * modifier texture (e.g. the "broken" variants). The list is now read on demand from the client resource manager
+   * while baking and dropped when the reload finishes.
+   */
+  @Nullable
+  private static volatile Set<ResourceLocation> itemTextures = null;
+
+  /** Textures under textures/item, loaded on demand */
+  private static Set<ResourceLocation> getItemTextures() {
+    Set<ResourceLocation> textures = itemTextures;
+    if (textures == null) {
+      synchronized (DynamicTextureLoader.class) {
+        textures = itemTextures;
+        if (textures == null) {
+          textures = Minecraft.getInstance().getResourceManager()
+            .listResources("textures/item", loc -> loc.getPath().endsWith(".png")).keySet().stream()
+            .map(loc -> loc.withPath(loc.getPath().substring("textures/".length(), loc.getPath().length() - ".png".length())))
+            .collect(java.util.stream.Collectors.toUnmodifiableSet());
+          itemTextures = textures;
+        }
+      }
+    }
+    return textures;
+  }
+
   private DynamicTextureLoader() {
     super("textures/item", "textures", ".png");
   }
 
   @Override
   public void onReloadSafe(ResourceManager manager) {
-    // if we are logging missing textures we can use the vanilla validator instead of needing our own
-    if (!Config.CLIENT.logMissingModifierTextures.get()) {
-      super.onReloadSafe(manager);
-    }
+    // PORT (DJ3 1.21.1): the list is loaded on demand in getItemTextures
   }
 
   @Override
   public CompletableFuture<Void> reload(PreparationBarrier stage, ResourceManager resourceManager, ProfilerFiller preparationsProfiler, ProfilerFiller reloadProfiler, Executor backgroundExecutor, Executor gameExecutor) {
-    return super.reload(stage, resourceManager, preparationsProfiler, reloadProfiler, backgroundExecutor, gameExecutor).thenRunAsync(this::clear);
+    return super.reload(stage, resourceManager, preparationsProfiler, reloadProfiler, backgroundExecutor, gameExecutor).thenRunAsync(() -> {
+      clear();
+      itemTextures = null;
+    });
   }
 
   /** Registers this manager */
@@ -57,7 +87,7 @@ public class DynamicTextureLoader extends ResourceValidator {
    * @return  Texture consumer
    */
   public static Predicate<Material> getTextureValidator(Function<Material,TextureAtlasSprite> spriteGetter, boolean logMissingTextures) {
-    if (logMissingTextures || INSTANCE.resources.isEmpty()) {
+    if (logMissingTextures) {
       // this logs due to the vanilla sprite getter logging
       return mat -> !MissingTextureAtlasSprite.getLocation().equals(spriteGetter.apply(mat).contents().name());
     } else {
@@ -66,7 +96,7 @@ public class DynamicTextureLoader extends ResourceValidator {
         if (InventoryMenu.BLOCK_ATLAS.equals(mat.atlasLocation())) {
           ResourceLocation texture = mat.texture();
           if (texture.getPath().startsWith("item/")) {
-            return INSTANCE.test(mat.texture());
+            return getItemTextures().contains(texture);
           }
         }
         // failed preconditions? can't stop logging even if the boolean says to
