@@ -56,3 +56,8 @@ options.txt
 /ops.json
 /whitelist.json
 src/generated/resources/.cache/*
+
+# jars de mods de terceiros usados só para compilar e testar
+libs/
+.vscode/
+run/
