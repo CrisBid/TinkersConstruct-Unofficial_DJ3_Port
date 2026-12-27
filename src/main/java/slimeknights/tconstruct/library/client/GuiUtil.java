@@ -80,8 +80,8 @@ public final class GuiUtil {
    * @param height    Tank height
    * @param depth     Tank depth
    */
-  public static void renderFluidTank(PoseStack matrices, AbstractContainerScreen<?> screen, FluidStack stack, int capacity, int x, int y, int width, int height, int depth) {
-    renderFluidTank(matrices, screen, stack, stack.getAmount(), capacity, x, y, width, height, depth);
+  public static void renderFluidTank(GuiGraphics graphics, AbstractContainerScreen<?> screen, FluidStack stack, int capacity, int x, int y, int width, int height, int depth) {
+    renderFluidTank(graphics, screen, stack, stack.getAmount(), capacity, x, y, width, height, depth);
   }
 
   /**
@@ -95,11 +95,11 @@ public final class GuiUtil {
    * @param height    Tank height
    * @param depth     Tank depth
    */
-  public static void renderFluidTank(PoseStack matrices, AbstractContainerScreen<?> screen, FluidStack stack, int amount, int capacity, int x, int y, int width, int height, int depth) {
+  public static void renderFluidTank(GuiGraphics graphics, AbstractContainerScreen<?> screen, FluidStack stack, int amount, int capacity, int x, int y, int width, int height, int depth) {
     if(!stack.isEmpty() && capacity > 0) {
       int maxY = y + height;
       int fluidHeight = Math.min(height * amount / capacity, height);
-      renderTiledFluid(matrices, screen, stack, x, maxY - fluidHeight, width, fluidHeight, depth);
+      renderTiledFluid(graphics, screen, stack, x, maxY - fluidHeight, width, fluidHeight, depth);
     }
   }
 
@@ -114,91 +114,59 @@ public final class GuiUtil {
    * @param height  Fluid height
    * @param depth   Fluid depth
    */
-  public static void renderTiledFluid(PoseStack matrices, AbstractContainerScreen<?> screen, FluidStack stack, int x, int y, int width, int height, int depth) {
+  public static void renderTiledFluid(GuiGraphics graphics, AbstractContainerScreen<?> screen, FluidStack stack, int x, int y, int width, int height, int depth) {
     if (!stack.isEmpty()) {
       IClientFluidTypeExtensions clientFluid = IClientFluidTypeExtensions.of(stack.getFluid());
       TextureAtlasSprite fluidSprite = screen.getMinecraft().getTextureAtlas(InventoryMenu.BLOCK_ATLAS).apply(clientFluid.getStillTexture(stack));
-      RenderUtils.setColorRGBA(clientFluid.getTintColor(stack));
-      renderTiledTextureAtlas(matrices, screen, fluidSprite, x, y, width, height, depth, stack.getFluid().getFluidType().isLighterThanAir());
-      RenderSystem.setShaderColor(1.0f, 1.0f, 1.0f, 1.0f);
+      int color = clientFluid.getTintColor(stack);
+      // PORT (DJ3 1.21.1): use GuiGraphics so the color and batched buffers stay in sync with the rest of the screen
+      graphics.flush();
+      RenderSystem.enableBlend();
+      graphics.setColor(((color >> 16) & 0xFF) / 255f, ((color >> 8) & 0xFF) / 255f, (color & 0xFF) / 255f, ((color >> 24) & 0xFF) / 255f);
+      renderTiledTextureAtlas(graphics, screen, fluidSprite, x, y, width, height, depth, stack.getFluid().getFluidType().isLighterThanAir());
+      graphics.setColor(1.0f, 1.0f, 1.0f, 1.0f);
+      RenderSystem.disableBlend();
     }
   }
 
   /**
    * Renders a texture atlas sprite tiled over the given area
-   * @param matrices    Matrix instance
+   * @param graphics    Graphics instance
    * @param screen      Parent screen
    * @param sprite      Sprite to render
-   * @param x           X position to render
-   * @param y           Y position to render
+   * @param x           X position to render, relative to the screen
+   * @param y           Y position to render, relative to the screen
    * @param width       Render width
    * @param height      Render height
    * @param depth       Render depth
    * @param upsideDown  If true, flips the sprite
    */
-  public static void renderTiledTextureAtlas(PoseStack matrices, AbstractContainerScreen<?> screen, TextureAtlasSprite sprite, int x, int y, int width, int height, int depth, boolean upsideDown) {
-    // start drawing sprites
-    RenderUtils.bindTexture(sprite.atlasLocation());
-    BufferBuilder builder = Tesselator.getInstance().begin(Mode.QUADS, DefaultVertexFormat.POSITION_TEX);
-
-    // tile vertically
-    float u1 = sprite.getU0();
-    float v1 = sprite.getV0();
+  public static void renderTiledTextureAtlas(GuiGraphics graphics, AbstractContainerScreen<?> screen, TextureAtlasSprite sprite, int x, int y, int width, int height, int depth, boolean upsideDown) {
+    float u0 = sprite.getU0();
+    float v0 = sprite.getV0();
     int spriteHeight = sprite.contents().height();
     int spriteWidth = sprite.contents().width();
     int startX = x + screen.leftPos;
     int startY = y + screen.topPos;
-    do {
+    while (height > 0) {
       int renderHeight = Math.min(spriteHeight, height);
       height -= renderHeight;
-      float v2 = sprite.getV((float) renderHeight / spriteHeight);
-
-      // we need to draw the quads per width too
+      float v1 = sprite.getV((float) renderHeight / spriteHeight);
       int x2 = startX;
       int widthLeft = width;
-      Matrix4f matrix = matrices.last().pose();
-      // tile horizontally
-      do {
+      while (widthLeft > 0) {
         int renderWidth = Math.min(spriteWidth, widthLeft);
         widthLeft -= renderWidth;
-
-        float u2 = sprite.getU((float) renderWidth / spriteWidth);
-        if(upsideDown) {
-          // FIXME: I think this causes tiling errors, look into it
-          buildSquare(matrix, builder, x2, x2 + renderWidth, startY, startY + renderHeight, depth, u1, u2, v2, v1);
+        float u1 = sprite.getU((float) renderWidth / spriteWidth);
+        if (upsideDown) {
+          graphics.innerBlit(sprite.atlasLocation(), x2, x2 + renderWidth, startY, startY + renderHeight, depth, u0, u1, v1, v0);
         } else {
-          buildSquare(matrix, builder, x2, x2 + renderWidth, startY, startY + renderHeight, depth, u1, u2, v1, v2);
+          graphics.innerBlit(sprite.atlasLocation(), x2, x2 + renderWidth, startY, startY + renderHeight, depth, u0, u1, v0, v1);
         }
         x2 += renderWidth;
-      } while(widthLeft > 0);
-
+      }
       startY += renderHeight;
-    } while(height > 0);
-
-    // finish drawing sprites
-    BufferUploader.drawWithShader(builder.buildOrThrow());
-    // RenderSystem.enableAlphaTest();
-    RenderSystem.enableDepthTest();
-  }
-
-  /**
-   * Adds a square of texture to a buffer builder
-   * @param builder  Builder instance
-   * @param x1       X start
-   * @param x2       X end
-   * @param y1       Y start
-   * @param y2       Y end
-   * @param z        Depth
-   * @param u1       Texture U start
-   * @param u2       Texture U end
-   * @param v1       Texture V start
-   * @param v2       Texture V end
-   */
-  private static void buildSquare(Matrix4f matrix, BufferBuilder builder, int x1, int x2, int y1, int y2, int z, float u1, float u2, float v1, float v2) {
-    builder.addVertex(matrix, x1, y2, z).setUv(u1, v2);
-    builder.addVertex(matrix, x2, y2, z).setUv(u2, v2);
-    builder.addVertex(matrix, x2, y1, z).setUv(u2, v1);
-    builder.addVertex(matrix, x1, y1, z).setUv(u1, v1);
+    }
   }
 
   /**

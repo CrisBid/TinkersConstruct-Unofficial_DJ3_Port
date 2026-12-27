@@ -100,7 +100,8 @@ public class ScaledFluidTank extends FluidTank {
     fluid.setAmount(fluid.getAmount() / scale);
     // PORT (DJ3 1.21.1): saving an empty FluidStack throws
     if (!fluid.isEmpty()) {
-      fluid.save(registries, nbt);
+      // save returns a new tag rather than writing into the passed one
+      nbt.merge((CompoundTag) fluid.save(registries, new CompoundTag()));
     }
     return nbt;
   }

@@ -108,7 +108,7 @@ public record GoldenAttributeModule(String unique, TinkerDataKey<TotalGold> data
   public void onEquip(IToolStackView tool, ModifierEntry modifier, EquipmentChangeContext context) {
     // adding armor? activate bonus
     EquipmentSlot slot = context.getChangedSlot();
-    if (context.getChangedSlot().isArmor()) {
+    if ((context.getChangedSlot().getType() == net.minecraft.world.entity.EquipmentSlot.Type.HUMANOID_ARMOR)) {
       TinkerDataCapability.Holder data = context.getDataHolder();
       if (data != null) {
         TotalGold gold = data.get(dataKey);
@@ -126,7 +126,7 @@ public record GoldenAttributeModule(String unique, TinkerDataKey<TotalGold> data
 
   @Override
   public void onUnequip(IToolStackView tool, ModifierEntry modifier, EquipmentChangeContext context) {
-    if (context.getChangedSlot().isArmor()) {
+    if ((context.getChangedSlot().getType() == net.minecraft.world.entity.EquipmentSlot.Type.HUMANOID_ARMOR)) {
       IToolStackView newTool = context.getReplacementTool();
       // when replacing with a helmet that lacks this modifier, remove bonus
       if (newTool == null || newTool.getModifierLevel(modifier.getId()) == 0) {
@@ -148,7 +148,7 @@ public record GoldenAttributeModule(String unique, TinkerDataKey<TotalGold> data
   public void onEquipmentChange(IToolStackView tool, ModifierEntry modifier, EquipmentChangeContext context, EquipmentSlot slotType) {
     // adding a helmet? activate bonus
     EquipmentSlot changed = context.getChangedSlot();
-    if (slotType.isArmor() && changed.isArmor()) {
+    if ((slotType.getType() == net.minecraft.world.entity.EquipmentSlot.Type.HUMANOID_ARMOR) && (changed.getType() == net.minecraft.world.entity.EquipmentSlot.Type.HUMANOID_ARMOR)) {
       TinkerDataCapability.Holder data = context.getDataHolder();
       if (data != null) {
         TotalGold gold = data.get(dataKey);
@@ -204,7 +204,7 @@ public record GoldenAttributeModule(String unique, TinkerDataKey<TotalGold> data
      * @return true if the amount of gold changed.
      */
     public boolean setGold(EquipmentSlot slotType, boolean value) {
-      if (slotType.isArmor()) {
+      if ((slotType.getType() == net.minecraft.world.entity.EquipmentSlot.Type.HUMANOID_ARMOR)) {
         int index = slotType.getIndex();
         if (hasGold[index] != value) {
           hasGold[index] = value;

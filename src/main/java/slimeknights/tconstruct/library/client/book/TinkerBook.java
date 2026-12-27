@@ -140,6 +140,8 @@ public class TinkerBook extends BookData {
     // add transformers that load modifiers from tags
     ToolSectionTransformer armorTransformer = new ToolSectionTransformer("armor");
     for (BookData book : ALL_BOOKS) {
+      // PORT (DJ3 1.21.1): must be first, see BookErrorReporter.FONT
+      book.addTransformer(BookErrorReporter.FONT);
       book.addTransformer(ToolTagInjectorTransformer.INSTANCE);
       book.addTransformer(ModifierTagInjectorTransformer.INSTANCE);
       book.addTransformer(armorTransformer);
@@ -195,6 +197,8 @@ public class TinkerBook extends BookData {
 
     // padding needs to be last to ensure page counts are right
     book.addTransformer(BookTransformer.paddingTransformer());
+    // PORT (DJ3 1.21.1): must be last, see the class
+    book.addTransformer(BookErrorReporter.INSTANCE);
   }
 
   /**

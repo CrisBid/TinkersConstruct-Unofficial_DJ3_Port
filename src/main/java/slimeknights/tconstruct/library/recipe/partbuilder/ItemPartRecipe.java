@@ -37,7 +37,7 @@ public class ItemPartRecipe implements IDisplayPartBuilderRecipe {
     Pattern.PARSER.requiredField("pattern", ItemPartRecipe::getPattern),
     Loadables.ITEM_INGREDIENT_NONEMPTY.defaultField("pattern_item", DEFAULT_PATTERNS, r -> r.patternItem),
     IntLoadable.FROM_ZERO.defaultField("cost", 0, ItemPartRecipe::getCost),
-    ItemOutput.Loadable.REQUIRED_STACK.requiredField("result", r -> r.result),
+    slimeknights.tconstruct.library.recipe.ItemOutputLoadables.REQUIRED_STACK.requiredField("result", r -> r.result),
     ResourceLocationLoadable.DEFAULT.nullableField("title_key", r -> r.titleKey),
     ItemPartRecipe::new).validate((recipe, error) -> {
       if (recipe.cost == 0 && !recipe.material.isEmpty()) {

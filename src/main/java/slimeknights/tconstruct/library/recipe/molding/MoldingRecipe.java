@@ -26,7 +26,7 @@ public class MoldingRecipe implements ICommonRecipe<IMoldingContainer> {
     Loadables.ITEM_INGREDIENT_NONEMPTY.requiredField("material", MoldingRecipe::getMaterial),
     Loadables.ITEM_INGREDIENT.defaultField("pattern", Ingredient.EMPTY, MoldingRecipe::getPattern),
     BooleanLoadable.INSTANCE.defaultField("pattern_consumed", false, false, MoldingRecipe::isPatternConsumed),
-    ItemOutput.Loadable.REQUIRED_ITEM.requiredField("result", r -> r.recipeOutput),
+    slimeknights.tconstruct.library.recipe.ItemOutputLoadables.REQUIRED_ITEM.requiredField("result", r -> r.recipeOutput),
     MoldingRecipe::new);
 
   @Getter

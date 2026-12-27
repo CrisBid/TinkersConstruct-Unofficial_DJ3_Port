@@ -243,7 +243,7 @@ public class MaterialStatsManager extends MergingJsonDataLoader<Map<ResourceLoca
             : "This likely indicates a broken mod or datapack.");
           continue;
         }
-        builder.put(statType, type.getLoadable().deserialize(json, TypedMapBuilder.builder()
+        builder.put(statType, type.getLoadable().deserialize(json, slimeknights.tconstruct.library.utils.ReloadRegistryContext.with(TypedMapBuilder.builder())
           .put(ContextKey.ID, id)
           .put(ContextKey.DEBUG, "Material Stats for " + id)
           .put(MaterialStatType.CONTEXT_KEY, type)

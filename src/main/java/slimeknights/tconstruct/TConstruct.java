@@ -106,6 +106,8 @@ public class TConstruct {
 
     Config.init();
     TinkerItemDisplays.init();
+    slimeknights.tconstruct.library.utils.ReloadRegistryContext.init();
+    slimeknights.tconstruct.library.recipe.RecipeSyncValidator.init();
     MaterialRegistry.init();
 
     // initialize modules, done this way rather than with annotations to give us control over the order

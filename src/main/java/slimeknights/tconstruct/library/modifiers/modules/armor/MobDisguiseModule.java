@@ -32,14 +32,14 @@ public record MobDisguiseModule(EntityType<?> entity) implements EquipmentChange
 
   @Override
   public void onEquip(IToolStackView tool, ModifierEntry modifier, EquipmentChangeContext context) {
-    if (context.getChangedSlot().isArmor()) {
+    if ((context.getChangedSlot().getType() == net.minecraft.world.entity.EquipmentSlot.Type.HUMANOID_ARMOR)) {
       context.getTinkerData().ifPresent(data -> data.computeIfAbsent(DISGUISES).add(entity, modifier.getLevel()));
     }
   }
 
   @Override
   public void onUnequip(IToolStackView tool, ModifierEntry modifier, EquipmentChangeContext context) {
-    if (context.getChangedSlot().isArmor()) {
+    if ((context.getChangedSlot().getType() == net.minecraft.world.entity.EquipmentSlot.Type.HUMANOID_ARMOR)) {
       context.getTinkerData().ifPresent(data -> {
         Multiset<EntityType<?>> disguises = data.get(DISGUISES);
         if (disguises != null) {

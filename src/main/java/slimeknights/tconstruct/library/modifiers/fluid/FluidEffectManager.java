@@ -87,7 +87,7 @@ public class FluidEffectManager extends SimpleJsonResourceReloadListener {
         if (!JsonHelper.processConditions(json, "conditions", conditionContext)) {
           continue;
         }
-        fluids.add(new FluidEffects.Entry(key, FluidEffects.LOADABLE.deserialize(json, contextBuilder(key).put(ContextKey.CONDITION_CONTEXT, conditionContext).build())));
+        fluids.add(new FluidEffects.Entry(key, FluidEffects.LOADABLE.deserialize(json, slimeknights.tconstruct.library.utils.ReloadRegistryContext.with(contextBuilder(key)).put(ContextKey.CONDITION_CONTEXT, conditionContext).build())));
       } catch (JsonSyntaxException e) {
         TConstruct.LOG.error("Failed to load fluid effect {}", key, e);
       }

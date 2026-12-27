@@ -110,8 +110,14 @@ public class ToolModel implements IUnbakedGeometry<ToolModel> {
     SMALL_TOOL_TYPES.set(type.ordinal());
   }
 
-  /** Color handler instance for all tools, handles both material and modifier colors */
-  public static final ItemColor COLOR_HANDLER = (stack, index) -> {
+  /**
+   * Color handler instance for all tools, handles both material and modifier colors.
+   * PORT (DJ3 1.21.1): item tints use the alpha channel in 1.21, modifier tints are RGB so force them opaque as 1.20 ignored alpha.
+   */
+  public static final ItemColor COLOR_HANDLER = (stack, index) -> net.minecraft.util.FastColor.ARGB32.opaque(ToolModel.rawColor(stack, index));
+
+  /** Tool color logic, may return colors without alpha */
+  private static int rawColor(net.minecraft.world.item.ItemStack stack, int index) {
     // TODO: reconsider material item colors, is there a usecase for dynamic colors as opposed to just an animated texture?
     if (index >= 0) {
       // for modifiers, we need the overrides instance to properly process
@@ -171,7 +177,7 @@ public class ToolModel implements IUnbakedGeometry<ToolModel> {
       }
     }
     return -1;
-  };
+  }
 
   /**
    * Registers an item color handler for a part item

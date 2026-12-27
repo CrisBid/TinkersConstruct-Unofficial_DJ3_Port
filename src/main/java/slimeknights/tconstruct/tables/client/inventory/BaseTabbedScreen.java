@@ -25,6 +25,27 @@ import java.util.List;
 import java.util.Objects;
 
 public class BaseTabbedScreen<TILE extends BlockEntity, CONTAINER extends TabbedContainerMenu<TILE>> extends MultiModuleScreen<CONTAINER> {
+  /* PORT (DJ3 1.21.1): Mantle's MultiModuleScreen.render calls renderBackground before super.render, but in 1.21 Screen.render
+   * already calls it, so the background (and fluids) were drawn twice, the first time offset by the side modules.
+   * Skip the early call, keeping the one made inside super.render where leftPos/topPos are correct. */
+  private boolean skipNextBackground = false;
+
+  @Override
+  public void render(net.minecraft.client.gui.GuiGraphics graphics, int mouseX, int mouseY, float partialTicks) {
+    skipNextBackground = true;
+    super.render(graphics, mouseX, mouseY, partialTicks);
+    skipNextBackground = false;
+  }
+
+  @Override
+  public void renderBackground(net.minecraft.client.gui.GuiGraphics graphics, int mouseX, int mouseY, float partialTicks) {
+    if (skipNextBackground) {
+      skipNextBackground = false;
+      return;
+    }
+    super.renderBackground(graphics, mouseX, mouseY, partialTicks);
+  }
+
   protected static final Component COMPONENT_WARNING = TConstruct.makeTranslation("gui", "warning");
   protected static final Component COMPONENT_ERROR = TConstruct.makeTranslation("gui", "error");
 

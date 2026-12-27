@@ -26,9 +26,9 @@
     "extraData": { "tconstruct:material_tier": { "type": "tconstruct:melee_harvest", "tier": 3, "predicate": { "type": "mantle:inverted", "inverted_type": "mantle:tag", "tag": "tconstruct:book/distant" }}},
     "icon": {
       "item": {
-        "type": "forge:nbt",
-        "item": "tconstruct:hammer_head",
-        "nbt": { "Material": "tconstruct:slimesteel" }
+        "type": "neoforge:components",
+        "items": "tconstruct:hammer_head",
+        "components": { "tconstruct:data": { "Material": "tconstruct:slimesteel" } }
       }
     }
   },
@@ -38,9 +38,9 @@
     "extraData": { "tconstruct:material_tier": { "type": "tconstruct:ranged", "tier": 3, "predicate": { "type": "mantle:inverted", "inverted_type": "mantle:tag", "tag": "tconstruct:book/distant" }}},
     "icon": {
       "item": {
-        "type": "forge:nbt",
-        "item": "tconstruct:bow_limb",
-        "nbt": { "Material": "tconstruct:nahuatl" }
+        "type": "neoforge:components",
+        "items": "tconstruct:bow_limb",
+        "components": { "tconstruct:data": { "Material": "tconstruct:nahuatl" } }
       }
     }
   },
@@ -50,9 +50,9 @@
     "extraData": { "tconstruct:material_tier": { "type": "tconstruct:armor", "tier": 3, "predicate": { "type": "mantle:inverted", "inverted_type": "mantle:tag", "tag": "tconstruct:book/distant" }}},
     "icon": {
       "item": {
-        "type": "forge:nbt",
-        "item": "tconstruct:chestplate_plating",
-        "nbt": { "Material": "tconstruct:obsidian" }
+        "type": "neoforge:components",
+        "items": "tconstruct:chestplate_plating",
+        "components": { "tconstruct:data": { "Material": "tconstruct:obsidian" } }
       }
     }
   },
@@ -60,9 +60,9 @@
     "name": "tools",
     "icon": {
       "item": {
-        "type": "forge:nbt",
-        "item": "tconstruct:cleaver",
-        "nbt": {
+        "type": "neoforge:components",
+        "items": "tconstruct:cleaver",
+        "components": { "tconstruct:data": {
           "tic_broken": false,
           "tic_display": true,
           "Damage": 0,
@@ -72,7 +72,7 @@
             "tconstruct:ui_render#extra",
             "tconstruct:ui_render#large"
           ]
-        }
+        } }
       }
     },
     "data": "sections/tools.json"
@@ -83,7 +83,7 @@
       "item": "minecraft:diamond_chestplate"
     },
     "condition": {
-      "type": "tconstruct:tag_not_empty",
+      "type": "mantle:tag_filled",
       "registry": "minecraft:item",
       "tag": "tconstruct:modifiable/book_armor/mighty_smelting"
     },
@@ -97,11 +97,11 @@
     "data": "sections/abilities.json",
     "icon": {
       "item": {
-        "type": "forge:nbt",
-        "item": "tconstruct:creative_slot",
-        "nbt": {
+        "type": "neoforge:components",
+        "items": "tconstruct:creative_slot",
+        "components": { "tconstruct:data": {
           "slot": "abilities"
-        }
+        } }
       }
     }
   },
@@ -110,11 +110,11 @@
     "data": "sections/defense.json",
     "icon": {
       "item": {
-        "type": "forge:nbt",
-        "item": "tconstruct:creative_slot",
-        "nbt": {
+        "type": "neoforge:components",
+        "items": "tconstruct:creative_slot",
+        "components": { "tconstruct:data": {
           "slot": "defense"
-        }
+        } }
       }
     }
   }

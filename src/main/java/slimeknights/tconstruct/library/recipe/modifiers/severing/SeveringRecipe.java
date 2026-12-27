@@ -31,7 +31,7 @@ public class SeveringRecipe implements ICustomOutputRecipe<NoItemInput> {
   /** Loader instance */
   public static final RecordLoadable<SeveringRecipe> LOADER = RecordLoadable.create(
     TinkerRecipeId.FIELD, ENTITY_FIELD,
-    ItemOutput.Loadable.REQUIRED_STACK.requiredField("result", r -> r.output),
+    slimeknights.tconstruct.library.recipe.ItemOutputLoadables.REQUIRED_STACK.requiredField("result", r -> r.output),
     BASE_CHANCE_FIELD, LOOTING_BONUS_FIELD,
     SeveringRecipe::new);
 

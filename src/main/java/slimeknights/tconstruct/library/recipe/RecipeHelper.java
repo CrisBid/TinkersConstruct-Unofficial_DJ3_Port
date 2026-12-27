@@ -55,7 +55,8 @@ public final class RecipeHelper {
       })
       .filter(clazz::isInstance)
       .map(clazz::cast)
-      .toList();
+      // PORT (DJ3 1.21.1): callers add to the list (e.g. JEI default entity melting), Stream.toList is immutable
+      .collect(java.util.stream.Collectors.toCollection(java.util.ArrayList::new));
   }
 
   /** Gets a list of all recipes from the manager, expanding multi recipes. Intended for use in recipe display such as JEI */

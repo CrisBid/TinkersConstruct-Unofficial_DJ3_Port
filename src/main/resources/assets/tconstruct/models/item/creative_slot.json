@@ -1,9 +1,11 @@
 {
-  "loader": "mantle:nbt_key",
+  "loader": "mantle:item_key",
   "parent": "neoforge:item/default",
   "textures": {
     "default": "tconstruct:item/slot/default"
   },
-  "nbt_key": "slot",
+  "item_key": {
+    "type": "tconstruct:creative_slot"
+  },
   "extra_textures_key": "tconstruct:creative_slot"
 }

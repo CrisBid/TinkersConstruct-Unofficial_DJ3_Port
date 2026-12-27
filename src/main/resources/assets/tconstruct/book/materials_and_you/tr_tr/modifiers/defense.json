@@ -2,11 +2,11 @@
   "type": "tconstruct:showcase",
   "title": "Savunma Değiştiricileri",
   "item": {
-    "type": "forge:nbt",
-    "item": "tconstruct:creative_slot",
-    "nbt": {
+    "type": "neoforge:components",
+    "items": "tconstruct:creative_slot",
+    "components": { "tconstruct:data": {
       "slot": "defense"
-    }
+    } }
   },
   "tooltip": [ "Savunma Yuva İmgesi" ],
   "text": [

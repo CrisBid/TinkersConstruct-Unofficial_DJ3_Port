@@ -50,7 +50,7 @@ public class PartBuilderRecycle implements IPartBuilderRecipe, IMultiRecipe<IDis
     TinkerRecipeId.FIELD,
     Loadables.ITEM_INGREDIENT_NONEMPTY.requiredField("tool", r -> r.tool),
     Loadables.ITEM_INGREDIENT_NONEMPTY.requiredField("pattern", r -> r.pattern),
-    Pattern.PARSER.mapWithValues(ItemOutput.Loadable.REQUIRED_STACK).requiredField("results", r -> r.results),
+    Pattern.PARSER.mapWithValues(slimeknights.tconstruct.library.recipe.ItemOutputLoadables.REQUIRED_STACK).requiredField("results", r -> r.results),
     PartBuilderRecycle::new);
 
   @Getter

@@ -15,4 +15,6 @@ public final class LegacyTags {
   public static final TagKey<Item> DUSTS_PRISMARINE = ItemTags.create(ResourceLocation.fromNamespaceAndPath("c", "dusts/prismarine"));
   /** Forge's {@code forge:storage_blocks/quartz}, which held quartz blocks */
   public static final TagKey<Item> STORAGE_BLOCKS_QUARTZ = ItemTags.create(ResourceLocation.fromNamespaceAndPath("c", "storage_blocks/quartz"));
+  /** Forge's {@code forge:storage_blocks/amethyst}, which held amethyst blocks; NeoForge 1.21 has no equivalent but the amethyst block casting outputs it */
+  public static final TagKey<Item> STORAGE_BLOCKS_AMETHYST = ItemTags.create(ResourceLocation.fromNamespaceAndPath("c", "storage_blocks/amethyst"));
 }

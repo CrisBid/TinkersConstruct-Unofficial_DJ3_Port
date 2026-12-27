@@ -143,12 +143,12 @@ public final class ModifierUtil {
 
   /** Checks if the given slot may contain armor */
   public static boolean validArmorSlot(LivingEntity living, EquipmentSlot slot) {
-    return slot.isArmor() || living.getItemBySlot(slot).is(TinkerTags.Items.HELD);
+    return (slot.getType() == net.minecraft.world.entity.EquipmentSlot.Type.HUMANOID_ARMOR) || living.getItemBySlot(slot).is(TinkerTags.Items.HELD);
   }
 
   /** Checks if the given slot may contain armor */
   public static boolean validArmorSlot(IToolStackView tool, EquipmentSlot slot) {
-    return slot.isArmor() || tool.hasTag(TinkerTags.Items.HELD);
+    return (slot.getType() == net.minecraft.world.entity.EquipmentSlot.Type.HUMANOID_ARMOR) || tool.hasTag(TinkerTags.Items.HELD);
   }
 
   /** Shortcut to get a volatile flag when the tool stack is not needed otherwise */

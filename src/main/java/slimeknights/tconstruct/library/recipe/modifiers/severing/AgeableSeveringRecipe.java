@@ -15,7 +15,7 @@ public class AgeableSeveringRecipe extends SeveringRecipe {
   /** Loader instance */
   public static final RecordLoadable<AgeableSeveringRecipe> LOADER = RecordLoadable.create(
     TinkerRecipeId.FIELD, ENTITY_FIELD,
-    ItemOutput.Loadable.REQUIRED_STACK.requiredField("adult_result", r -> r.output),
+    slimeknights.tconstruct.library.recipe.ItemOutputLoadables.REQUIRED_STACK.requiredField("adult_result", r -> r.output),
     ItemOutput.OPTIONAL_STACK_LOADABLE.defaultField("child_result", ItemOutput.EMPTY, r -> r.childOutput),
     BASE_CHANCE_FIELD, LOOTING_BONUS_FIELD,
     AgeableSeveringRecipe::new);

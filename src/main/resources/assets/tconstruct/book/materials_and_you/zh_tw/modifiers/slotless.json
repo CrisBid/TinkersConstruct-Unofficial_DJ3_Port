@@ -2,11 +2,11 @@
   "type": "tconstruct:showcase",
   "title": "無槽位強化",
   "item": {
-    "type": "forge:nbt",
-    "item": "tconstruct:creative_slot",
-    "nbt": {
+    "type": "neoforge:components",
+    "items": "tconstruct:creative_slot",
+    "components": { "tconstruct:data": {
       "slot": "slotless"
-    }
+    } }
   },
   "tooltip": [ "無槽位強化圖示" ],
   "text": [

@@ -81,7 +81,7 @@ public record ArmorLevelModule(TinkerDataKey<Integer> key, boolean allowBroken, 
 
   /** Checks if the given slot is valid */
   public static boolean validSlot(IToolStackView tool, EquipmentSlot slot, @Nullable TagKey<Item> heldTag) {
-    return slot.isArmor() || heldTag != null && tool.hasTag(heldTag);
+    return (slot.getType() == net.minecraft.world.entity.EquipmentSlot.Type.HUMANOID_ARMOR) || heldTag != null && tool.hasTag(heldTag);
   }
 
   /**

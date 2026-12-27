@@ -27,6 +27,27 @@ import java.util.Objects;
 import java.util.Optional;
 
 public class HeatingStructureScreen extends MultiModuleScreen<HeatingStructureContainerMenu> implements IScreenWithFluidTank {
+  /* PORT (DJ3 1.21.1): Mantle's MultiModuleScreen.render calls renderBackground before super.render, but in 1.21 Screen.render
+   * already calls it, so the background (and fluids) were drawn twice, the first time offset by the side modules.
+   * Skip the early call, keeping the one made inside super.render where leftPos/topPos are correct. */
+  private boolean skipNextBackground = false;
+
+  @Override
+  public void render(net.minecraft.client.gui.GuiGraphics graphics, int mouseX, int mouseY, float partialTicks) {
+    skipNextBackground = true;
+    super.render(graphics, mouseX, mouseY, partialTicks);
+    skipNextBackground = false;
+  }
+
+  @Override
+  public void renderBackground(net.minecraft.client.gui.GuiGraphics graphics, int mouseX, int mouseY, float partialTicks) {
+    if (skipNextBackground) {
+      skipNextBackground = false;
+      return;
+    }
+    super.renderBackground(graphics, mouseX, mouseY, partialTicks);
+  }
+
   public static final ResourceLocation BACKGROUND = TConstruct.getResource("textures/gui/heating_structure.png");
   private static final ElementScreen SCALA = new ElementScreen(BACKGROUND, 176, 0, 80, 106, 256, 256);
   // slot modes
@@ -102,7 +123,7 @@ public class HeatingStructureScreen extends MultiModuleScreen<HeatingStructureCo
     super.renderBg(graphics, partialTicks, mouseX, mouseY);
 
     // render fluids
-    if (tank != null) tank.renderFluids(graphics.pose());
+    if (tank != null) tank.renderFluids(graphics);
   }
 
   /** Checks if the bucket button is hovered */

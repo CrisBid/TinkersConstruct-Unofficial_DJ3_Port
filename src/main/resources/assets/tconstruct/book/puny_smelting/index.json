@@ -39,9 +39,9 @@
     }}},
     "icon": {
       "item": {
-        "type": "forge:nbt",
-        "item": "tconstruct:small_axe_head",
-        "nbt": { "Material": "tconstruct:seared_stone" }
+        "type": "neoforge:components",
+        "items": "tconstruct:small_axe_head",
+        "components": { "tconstruct:data": { "Material": "tconstruct:seared_stone" } }
       }
     }
   },
@@ -51,9 +51,9 @@
     "extraData": { "tconstruct:material_tier": { "type": "tconstruct:ranged", "tier": 2, "predicate": { "type": "mantle:inverted", "inverted_type": "mantle:tag", "tag": "tconstruct:book/distant" }}},
     "icon": {
       "item": {
-        "type": "forge:nbt",
-        "item": "tconstruct:bow_grip",
-        "nbt": { "Material": "tconstruct:slimewood" }
+        "type": "neoforge:components",
+        "items": "tconstruct:bow_grip",
+        "components": { "tconstruct:data": { "Material": "tconstruct:slimewood" } }
       }
     }
   },
@@ -63,9 +63,9 @@
     "extraData": { "tconstruct:material_tier": { "type": "tconstruct:armor", "tier": { "min": 0, "max": 2 }, "predicate":  { "type": "mantle:inverted", "inverted_type": "mantle:tag", "tag": "tconstruct:book/distant" } } },
     "icon": {
       "item": {
-        "type": "forge:nbt",
-        "item": "tconstruct:leggings_plating",
-        "nbt": { "Material": "tconstruct:gold" }
+        "type": "neoforge:components",
+        "items": "tconstruct:leggings_plating",
+        "components": { "tconstruct:data": { "Material": "tconstruct:gold" } }
       }
     }
   },
@@ -73,20 +73,20 @@
     "name": "armor",
     "icon": {
       "item": {
-        "type": "forge:nbt",
-        "item": "tconstruct:travelers_chestplate",
-        "nbt": {
+        "type": "neoforge:components",
+        "items": "tconstruct:travelers_chestplate",
+        "components": { "tconstruct:data": {
           "tic_broken": false,
           "tic_display": true,
           "tic_materials": [
             "tconstruct:ui_render#extra_large",
             "tconstruct:ui_render#handle"
           ]
-        }
+        } }
       }
     },
     "condition": {
-      "type": "tconstruct:tag_not_empty",
+      "type": "mantle:tag_filled",
       "registry": "minecraft:item",
       "tag": "tconstruct:modifiable/book_armor/puny_smelting"
     },
@@ -100,11 +100,11 @@
     "data": "sections/upgrades.json",
     "icon": {
       "item": {
-        "type": "forge:nbt",
-        "item": "tconstruct:creative_slot",
-        "nbt": {
+        "type": "neoforge:components",
+        "items": "tconstruct:creative_slot",
+        "components": { "tconstruct:data": {
           "slot": "upgrades"
-        }
+        } }
       }
     }
   },
@@ -113,11 +113,11 @@
     "data": "sections/slotless.json",
     "icon": {
       "item": {
-        "type": "forge:nbt",
-        "item": "tconstruct:creative_slot",
-        "nbt": {
+        "type": "neoforge:components",
+        "items": "tconstruct:creative_slot",
+        "components": { "tconstruct:data": {
           "slot": "slotless"
-        }
+        } }
       }
     }
   },

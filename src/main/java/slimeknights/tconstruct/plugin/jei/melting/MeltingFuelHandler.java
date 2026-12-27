@@ -47,7 +47,9 @@ public class MeltingFuelHandler {
    * TODO 1.21: fix method name.
    * @param fuels  List of fuel recipes
    */
-  public static void setMeltngFuels(List<MeltingFuel> fuels) {
+  public static void setMeltngFuels(List<MeltingFuel> immutableFuels) {
+    // PORT (DJ3 1.21.1): the recipe list is immutable in 1.21, copy before sorting
+    List<MeltingFuel> fuels = new java.util.ArrayList<>(immutableFuels);
     // sort the fuels highest first
     fuels.sort(Comparator.comparingInt(MeltingFuel::getTemperature));
     // get a list of temperature to fuel

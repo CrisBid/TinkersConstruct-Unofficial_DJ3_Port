@@ -106,7 +106,7 @@ public abstract class RandomItem {
 
   /** Reads the object from the packet buffer */
   public static RandomItem read(RegistryFriendlyByteBuf buffer) {
-    ItemOutput result = ItemOutput.REQUIRED_STREAM_CODEC.decode(buffer);
+    ItemOutput result = ItemOutput.OPTIONAL_STREAM_CODEC.decode(buffer);
     RandomType type = buffer.readEnum(RandomType.class);
     switch (type) {
       case RANGE -> {
@@ -162,7 +162,7 @@ public abstract class RandomItem {
 
     @Override
     public void write(RegistryFriendlyByteBuf buffer) {
-      ItemOutput.REQUIRED_STREAM_CODEC.encode(buffer, result);
+      ItemOutput.OPTIONAL_STREAM_CODEC.encode(buffer, result);
       buffer.writeEnum(RandomType.RANGE);
       buffer.writeVarInt(minCount);
     }
@@ -205,7 +205,7 @@ public abstract class RandomItem {
 
     @Override
     public void write(RegistryFriendlyByteBuf buffer) {
-      ItemOutput.REQUIRED_STREAM_CODEC.encode(buffer, result);
+      ItemOutput.OPTIONAL_STREAM_CODEC.encode(buffer, result);
       buffer.writeEnum(RandomType.CHANCE);
       buffer.writeFloat(chance);
     }

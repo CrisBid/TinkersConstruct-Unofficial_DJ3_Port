@@ -2,11 +2,11 @@
   "type": "tconstruct:showcase",
   "title": "能力強化",
   "item": {
-    "type": "forge:nbt",
-    "item": "tconstruct:creative_slot",
-    "nbt": {
+    "type": "neoforge:components",
+    "items": "tconstruct:creative_slot",
+    "components": { "tconstruct:data": {
       "slot": "abilities"
-    }
+    } }
   },
   "tooltip": [ "能力槽圖示" ],
   "text": [

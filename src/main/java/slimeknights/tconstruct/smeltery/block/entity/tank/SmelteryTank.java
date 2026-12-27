@@ -295,9 +295,8 @@ public class SmelteryTank<T extends MantleBlockEntity & ISmelteryTankHandler> im
   public CompoundTag write(HolderLookup.Provider registries, CompoundTag nbt) {
     ListTag list = new ListTag();
     for (FluidStack liquid : fluids) {
-      CompoundTag fluidTag = new CompoundTag();
-      liquid.save(registries, fluidTag);
-      list.add(fluidTag);
+      // PORT (DJ3 1.21.1): save returns a new tag rather than writing into the passed one
+      list.add(liquid.save(registries));
     }
     nbt.put(TAG_FLUIDS, list);
     nbt.putInt(TAG_CAPACITY, capacity);

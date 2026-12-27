@@ -293,7 +293,8 @@ public class ToolClientEvents extends ClientEventBase {
     event.register((stack, index) -> {
       ModifierId modifier = ModifierCrystalItem.getModifier(stack);
       if (modifier != null) {
-        return ResourceColorManager.getColor(Util.makeTranslationKey("modifier", modifier));
+        // PORT (DJ3 1.21.1): item tints use the alpha channel in 1.21
+        return net.minecraft.util.FastColor.ARGB32.opaque(ResourceColorManager.getColor(Util.makeTranslationKey("modifier", modifier)));
       }
       return -1;
     }, TinkerModifiers.modifierCrystal);

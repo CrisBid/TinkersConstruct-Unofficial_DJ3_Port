@@ -75,7 +75,7 @@ public class GuiSmelteryTank implements IScreenWithFluidTank {
    * Renders the smeltery tank
    * @param matrices  Matrix stack instance
    */
-  public void renderFluids(PoseStack matrices) {
+  public void renderFluids(net.minecraft.client.gui.GuiGraphics matrices) {
     // draw liquids
     if (tank.getContained() > 0) {
       int[] heights = calcLiquidHeights(true);

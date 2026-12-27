@@ -18,7 +18,8 @@ public abstract class ClientEventBase {
    * @param block        Block to register
    */
   protected static void registerBlockItemColorAlias(BlockColors blockColors, ItemColors itemColors, Block block) {
-    itemColors.register((stack, index) -> blockColors.getColor(block.defaultBlockState(), null, null, index), block);
+    // PORT (DJ3 1.21.1): item tints use the alpha channel in 1.21, block colors are RGB
+    itemColors.register((stack, index) -> net.minecraft.util.FastColor.ARGB32.opaque(blockColors.getColor(block.defaultBlockState(), null, null, index)), block);
   }
 
   /**

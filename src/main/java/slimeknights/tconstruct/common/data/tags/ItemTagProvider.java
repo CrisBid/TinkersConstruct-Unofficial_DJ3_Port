@@ -147,6 +147,7 @@ public class ItemTagProvider extends ItemTagsProvider {
     // PORT (DJ3 1.21.1): common tags that NeoForge stopped providing, kept for 1.20 recipes
     this.tag(slimeknights.tconstruct.common.LegacyTags.DUSTS_PRISMARINE).add(Items.PRISMARINE_SHARD);
     this.tag(slimeknights.tconstruct.common.LegacyTags.STORAGE_BLOCKS_QUARTZ).add(Items.QUARTZ_BLOCK);
+    this.tag(slimeknights.tconstruct.common.LegacyTags.STORAGE_BLOCKS_AMETHYST).add(Items.AMETHYST_BLOCK);
     this.tag(TinkerTags.Items.TINKERS_GUIDES)
         .add(TinkerCommons.materialsAndYou.get(), TinkerCommons.tinkersGadgetry.get(),
              TinkerCommons.punySmelting.get(), TinkerCommons.mightySmelting.get(),

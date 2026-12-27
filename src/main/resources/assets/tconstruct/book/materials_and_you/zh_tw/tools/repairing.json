@@ -4,9 +4,9 @@
     "grid": [
       [
         {
-          "type": "forge:nbt",
-          "item": "tconstruct:pickaxe",
-          "nbt": {
+          "type": "neoforge:components",
+          "items": "tconstruct:pickaxe",
+          "components": { "tconstruct:data": {
             "tic_broken": false,
             "tic_display": true,
             "Damage": 70,
@@ -18,15 +18,15 @@
             "tic_stats": {
               "tconstruct:durability": 100
             }
-          }
+          } }
         },
         "tconstruct:repair_kit"
       ]
     ],
     "result": {
-      "type": "forge:nbt",
-      "item": "tconstruct:pickaxe",
-      "nbt": {
+      "type": "neoforge:components",
+      "items": "tconstruct:pickaxe",
+      "components": { "tconstruct:data": {
         "tic_broken": false,
         "tic_display": true,
         "Damage": 10,
@@ -36,7 +36,7 @@
           "tconstruct:ui_render_extra"
         ],
         "tic_stats": { "tconstruct:durability": 100 }
-      }
+      } }
     },
     "description": [
       {

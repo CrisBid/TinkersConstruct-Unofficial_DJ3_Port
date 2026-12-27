@@ -156,6 +156,10 @@ public abstract class FluidIngredient {
     @Override
     public FluidIngredient decode(RegistryFriendlyByteBuf buffer, TypedMap context) {
       int size = buffer.readVarInt();
+      // PORT (DJ3 1.21.1): keep the EMPTY instance, recipes such as solid melting fuels compare against it by reference
+      if (size == 0) {
+        return EMPTY;
+      }
       List<FluidIngredient> list = new ArrayList<>(size);
       for (int i = 0; i < size; i++) {
         list.add(FluidIngredient.of(FluidStack.OPTIONAL_STREAM_CODEC.decode(buffer)));

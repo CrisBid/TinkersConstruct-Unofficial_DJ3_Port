@@ -33,9 +33,9 @@
     "extraData": { "tconstruct:material_tier": { "type": "tconstruct:melee_harvest", "tag": "tconstruct:book/blazing_blood" } },
     "icon": {
       "item": {
-        "type": "forge:nbt",
-        "item": "tconstruct:large_plate",
-        "nbt": { "Material": "tconstruct:manyullyn" }
+        "type": "neoforge:components",
+        "items": "tconstruct:large_plate",
+        "components": { "tconstruct:data": { "Material": "tconstruct:manyullyn" } }
       }
     }
   },
@@ -45,9 +45,9 @@
     "extraData": { "tconstruct:material_tier": { "type": "tconstruct:ranged", "tag": "tconstruct:book/blazing_blood" } },
     "icon": {
       "item": {
-        "type": "forge:nbt",
-        "item": "tconstruct:bow_grip",
-        "nbt": { "Material": "tconstruct:hepatizon" }
+        "type": "neoforge:components",
+        "items": "tconstruct:bow_grip",
+        "components": { "tconstruct:data": { "Material": "tconstruct:hepatizon" } }
       }
     }
   },
@@ -57,9 +57,9 @@
     "extraData": { "tconstruct:material_tier": { "type": "tconstruct:armor", "tag": "tconstruct:book/blazing_blood" } },
     "icon": {
       "item": {
-        "type": "forge:nbt",
-        "item": "tconstruct:shield_core",
-        "nbt": { "Material": "tconstruct:blazewood" }
+        "type": "neoforge:components",
+        "items": "tconstruct:shield_core",
+        "components": { "tconstruct:data": { "Material": "tconstruct:blazewood" } }
       }
     }
   },
@@ -67,9 +67,9 @@
     "name": "armor",
     "icon": {
       "item": {
-        "type": "forge:nbt",
-        "item": "tconstruct:plate_chestplate",
-        "nbt": {
+        "type": "neoforge:components",
+        "items": "tconstruct:plate_chestplate",
+        "components": { "tconstruct:data": {
           "tic_broken": false,
           "tic_display": true,
           "Damage": 0,
@@ -77,11 +77,11 @@
             "tconstruct:ui_render#extra",
             "tconstruct:ui_render#head"
           ]
-        }
+        } }
       }
     },
     "condition": {
-      "type": "tconstruct:tag_not_empty",
+      "type": "mantle:tag_filled",
       "registry": "minecraft:item",
       "tag": "tconstruct:modifiable/book_armor/fantastic_foundry"
     },

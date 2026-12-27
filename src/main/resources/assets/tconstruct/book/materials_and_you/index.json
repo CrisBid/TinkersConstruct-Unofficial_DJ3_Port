@@ -12,9 +12,9 @@
     "extraData": { "tconstruct:material_tier": { "type": "tconstruct:melee_harvest", "tier": { "min": 0, "max": 1 }, "predicate": { "type": "mantle:inverted", "inverted_type": "mantle:tag", "tag": "tconstruct:book/distant" }}},
     "icon": {
       "item": {
-        "type": "forge:nbt",
-        "item": "tconstruct:tool_binding",
-        "nbt": { "Material": "tconstruct:rock#stone" }
+        "type": "neoforge:components",
+        "items": "tconstruct:tool_binding",
+        "components": { "tconstruct:data": { "Material": "tconstruct:rock#stone" } }
       }
     }
   },
@@ -24,9 +24,9 @@
     "extraData": { "tconstruct:material_tier": { "type": "tconstruct:ranged", "tier": { "min": 0, "max": 1 }, "predicate": { "type": "mantle:inverted", "inverted_type": "mantle:tag", "tag": "tconstruct:book/distant" }}},
     "icon": {
       "item": {
-        "type": "forge:nbt",
-        "item": "tconstruct:bowstring",
-        "nbt": { "Material": "tconstruct:string" }
+        "type": "neoforge:components",
+        "items": "tconstruct:bowstring",
+        "components": { "tconstruct:data": { "Material": "tconstruct:string" } }
       }
     }
   },
@@ -36,9 +36,9 @@
     "extraData": { "tconstruct:material_tier": { "type": "tconstruct:ammo", "tag": "tconstruct:book/basic_ammo" }},
     "icon": {
       "item": {
-        "type": "forge:nbt",
-        "item": "tconstruct:arrow_shaft",
-        "nbt": { "Material": "tconstruct:bamboo" }
+        "type": "neoforge:components",
+        "items": "tconstruct:arrow_shaft",
+        "components": { "tconstruct:data": { "Material": "tconstruct:bamboo" } }
       }
     }
   },
@@ -47,9 +47,9 @@
     "data": "sections/tools.json",
     "icon": {
       "item": {
-        "type": "forge:nbt",
-        "item": "tconstruct:pickaxe",
-        "nbt": {
+        "type": "neoforge:components",
+        "items": "tconstruct:pickaxe",
+        "components": { "tconstruct:data": {
           "tic_broken": false,
           "tic_display": true,
           "Damage": 0,
@@ -58,7 +58,7 @@
             "tconstruct:ui_render#handle",
             "tconstruct:ui_render#extra"
           ]
-        }
+        } }
       }
     }
   },
@@ -68,7 +68,7 @@
       "item": "minecraft:carved_pumpkin"
     },
     "condition": {
-      "type": "tconstruct:tag_not_empty",
+      "type": "mantle:tag_filled",
       "registry": "minecraft:item",
       "tag": "tconstruct:modifiable/book_armor/materials_and_you"
     },

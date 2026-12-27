@@ -29,9 +29,9 @@ public class EquipmentContext {
   @Getter
   private final LivingEntity entity;
   /** Determines if the tool in the given slot was fetched */
-  protected final boolean[] fetchedTool = new boolean[6];
+  protected final boolean[] fetchedTool = new boolean[EquipmentSlot.values().length]; // PORT (DJ3 1.21.1): 1.21 added the BODY slot (filter flag 6)
   /** Array of tools currently on the entity */
-  protected final IToolStackView[] toolsInSlots = new IToolStackView[6];
+  protected final IToolStackView[] toolsInSlots = new IToolStackView[EquipmentSlot.values().length]; // PORT (DJ3 1.21.1): 1.21 added the BODY slot (filter flag 6)
   /** Cached tinker data capability, saves capability lookup times slightly */
   private Optional<TinkerDataCapability.Holder> tinkerData = null;
 
@@ -145,7 +145,7 @@ public class EquipmentContext {
   /** Iterates all non-broken armor in a valid slot in this context. */
   public Iterable<EquipmentEntry> iterateWornArmor() {
     if (wornArmorIterable == null) {
-      wornArmorIterable = makeIterable(slot -> slot.isArmor() ? getToolInSlot(slot) : null);
+      wornArmorIterable = makeIterable(slot -> (slot.getType() == net.minecraft.world.entity.EquipmentSlot.Type.HUMANOID_ARMOR) ? getToolInSlot(slot) : null);
     }
     return wornArmorIterable;
   }

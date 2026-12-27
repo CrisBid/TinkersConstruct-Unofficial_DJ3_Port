@@ -10,6 +10,9 @@
     "RecipeHolderMixin",
     "RecipeManagerMixin"
   ],
+  "client": [
+    "client.BookTextDataRendererMixin"
+  ],
   "injectors": {
     "defaultRequire": 1
   }

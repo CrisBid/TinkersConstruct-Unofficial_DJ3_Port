@@ -7,6 +7,12 @@ import slimeknights.mantle.recipe.input.NoItemInput;
  * Inventory interface for the sake of alloying
  */
 public interface IAlloyTank extends NoItemInput {
+  /** PORT (DJ3 1.21.1): Mantle's NoItemInput reports empty, which makes RecipeManager#getRecipeFor skip fluid only inputs */
+  @Override
+  default boolean isEmpty() {
+    return false;
+  }
+
   /**
    * Gets the current temperature of this alloy tank
    * @return  Temperature

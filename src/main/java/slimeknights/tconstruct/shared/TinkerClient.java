@@ -73,6 +73,17 @@ public class TinkerClient {
    */
   public static void onConstruct() {
     TinkerBook.initBook();
+    // PORT (DJ3 1.21.1): Mantle's nbt_key model became item_key, which reads the key through a registered ItemKey
+    slimeknights.mantle.client.model.ItemKey crystalshotKey = slimeknights.mantle.client.model.ItemKey.simple(stack -> {
+      net.minecraft.nbt.CompoundTag tag = slimeknights.tconstruct.library.utils.TinkerItemData.getTag(stack);
+      return tag != null ? tag.getString(slimeknights.tconstruct.tools.item.CrystalshotItem.TAG_VARIANT) : "";
+    });
+    slimeknights.mantle.client.model.ItemKey.LOADER.register(TConstruct.getResource("crystalshot_variant"), crystalshotKey.getLoader());
+    slimeknights.mantle.client.model.ItemKey creativeSlotKey = slimeknights.mantle.client.model.ItemKey.simple(stack -> {
+      slimeknights.tconstruct.library.tools.SlotType slot = slimeknights.tconstruct.tools.item.CreativeSlotItem.getSlot(stack);
+      return slot != null ? slot.getName() : "";
+    });
+    slimeknights.mantle.client.model.ItemKey.LOADER.register(TConstruct.getResource("creative_slot"), creativeSlotKey.getLoader());
     // needs to register listeners early enough for minecraft to load
     ModifierIconManager.init();
     MaterialRenderInfoLoader.init();

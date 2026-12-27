@@ -19,6 +19,15 @@ public interface ICastingContainer extends ISingleStackContainer {
   Fluid getFluid();
 
   /**
+   * PORT (DJ3 1.21.1): RecipeManager#getRecipeFor skips inputs where {@code isEmpty()} is true, and the default only checks items.
+   * Casting without a cast (basins, bucket-less tables) has no item but still has a fluid, so it is never empty.
+   */
+  @Override
+  default boolean isEmpty() {
+    return false;
+  }
+
+  /**
    * Gets the NBT for the contained fluid
    * @return  Fluid's NBT
    */

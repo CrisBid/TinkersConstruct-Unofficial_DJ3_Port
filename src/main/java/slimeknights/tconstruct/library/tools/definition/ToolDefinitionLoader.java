@@ -91,7 +91,7 @@ public class ToolDefinitionLoader extends SimpleJsonResourceReloadListener {
       }
       try {
         // TODO: do we want to allow load conditions for tool definitions? might make merging harder should we go that route instead
-        ToolDefinitionData data = ToolDefinitionData.LOADABLE.convert(element, key.toString(), contextBuilder(key).put(ContextKey.CONDITION_CONTEXT, conditionContext).build());
+        ToolDefinitionData data = ToolDefinitionData.LOADABLE.convert(element, key.toString(), slimeknights.tconstruct.library.utils.ReloadRegistryContext.with(contextBuilder(key)).put(ContextKey.CONDITION_CONTEXT, conditionContext).build());
         builder.put(key, data);
         definition.setData(data);
       } catch (Exception e) {
