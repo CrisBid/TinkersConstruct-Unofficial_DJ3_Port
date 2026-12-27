@@ -30,7 +30,7 @@ public abstract class AbstractArmorModelProvider extends GenericDataProvider {
   @Override
   public CompletableFuture<?> run(CachedOutput output) {
     addModels();
-    return allOf(models.entrySet().stream().map(entry -> saveJson(output, entry.getKey(), ArmorModel.LOADABLE.serialize(entry.getValue()))));
+    return allOf(models.entrySet().stream().map(entry -> saveJson(output, entry.getKey(), ArmorModel.LOADABLE.serialize(entry.getValue(), slimeknights.tconstruct.library.data.DatagenContext.get()))));
   }
 
   /** Adds a model to the generator */

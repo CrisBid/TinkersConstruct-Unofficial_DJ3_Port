@@ -6,6 +6,7 @@
         {
           "effect": {
             "type": "tconstruct:drop_item",
+            "count": 1,
             "item": "minecraft:brick"
           },
           "level": 1.0
@@ -38,11 +39,12 @@
     },
     {
       "type": "tconstruct:drop_item",
+      "count": 1,
       "item": "minecraft:brick"
     }
   ],
   "fluid": {
     "amount": 250,
-    "tag": "tconstruct:molten_clay"
+    "fluid": "tconstruct:molten_clay"
   }
 }

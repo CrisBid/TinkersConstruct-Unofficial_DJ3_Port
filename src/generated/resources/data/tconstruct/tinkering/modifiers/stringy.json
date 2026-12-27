@@ -3,8 +3,10 @@
   "modules": [
     {
       "type": "tconstruct:material_repair",
-      "durability": 140,
-      "material": "tconstruct:string"
+      "durability": {
+        "durability": 140,
+        "material": "tconstruct:string"
+      }
     }
   ]
 }

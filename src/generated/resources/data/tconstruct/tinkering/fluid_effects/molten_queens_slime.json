@@ -35,6 +35,6 @@
   ],
   "fluid": {
     "amount": 20,
-    "tag": "tconstruct:molten_queens_slime"
+    "fluid": "tconstruct:molten_queens_slime"
   }
 }

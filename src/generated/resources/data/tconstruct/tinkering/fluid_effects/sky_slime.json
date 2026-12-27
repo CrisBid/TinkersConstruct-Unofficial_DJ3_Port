@@ -21,6 +21,6 @@
   ],
   "fluid": {
     "amount": 50,
-    "tag": "tconstruct:sky_slime"
+    "fluid": "tconstruct:sky_slime"
   }
 }

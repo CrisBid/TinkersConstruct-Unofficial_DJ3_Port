@@ -32,6 +32,6 @@
   ],
   "fluid": {
     "amount": 250,
-    "tag": "tconstruct:liquid_soul"
+    "fluid": "tconstruct:liquid_soul"
   }
 }

@@ -153,9 +153,9 @@ public abstract class AbstractMaterialRenderInfoProvider extends GenericDataProv
       if (parent != null) {
         json.addProperty("parent", parent.toString());
       }
-      MaterialRenderInfo.LOADABLE.serializeInto(new MaterialRenderInfo(id, texture, fallbacks, color, luminosity), json);
+      MaterialRenderInfo.LOADABLE.serializeInto(new MaterialRenderInfo(id, texture, fallbacks, color, luminosity), json, slimeknights.tconstruct.library.data.DatagenContext.get());
       if (generator != null) {
-        json.add("generator", MaterialGeneratorInfo.LOADABLE.serialize(generator));
+        json.add("generator", MaterialGeneratorInfo.LOADABLE.serialize(generator, slimeknights.tconstruct.library.data.DatagenContext.get()));
       }
       return json;
     }

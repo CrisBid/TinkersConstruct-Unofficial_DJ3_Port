@@ -26,6 +26,10 @@ public final class RegistryAccessHelper {
     if (server != null) {
       return server.registryAccess();
     }
+    // datagen runs with the client dist but without a Minecraft instance, which breaks SafeClientAccess
+    if (net.neoforged.neoforge.data.loading.DatagenModLoader.isRunningDataGen()) {
+      return slimeknights.mantle.util.RegistryHelper.BUILTIN_REGISTRY_ACCESS;
+    }
     return SafeClientAccess.getRegistryAccess();
   }
 

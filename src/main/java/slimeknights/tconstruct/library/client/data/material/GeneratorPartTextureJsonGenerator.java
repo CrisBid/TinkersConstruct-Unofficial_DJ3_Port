@@ -54,7 +54,7 @@ public class GeneratorPartTextureJsonGenerator extends GenericDataProvider {
   public CompletableFuture<?> run(CachedOutput cache) {
     JsonObject json = new JsonObject();
     json.addProperty("replace", false);
-    json.add("parts", PartSpriteInfo.LIST_LOADABLE.serialize(spriteProvider.getSprites()));
+    json.add("parts", PartSpriteInfo.LIST_LOADABLE.serialize(spriteProvider.getSprites(), slimeknights.tconstruct.library.data.DatagenContext.get()));
     if (!overrides.overrides.isEmpty()) {
       json.add("overrides", overrides.serialize());
     }

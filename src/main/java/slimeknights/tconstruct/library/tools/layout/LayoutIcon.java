@@ -1,9 +1,7 @@
 package slimeknights.tconstruct.library.tools.layout;
 
 import slimeknights.mantle.data.loadable.common.ItemStackLoadable;
-import slimeknights.mantle.util.typed.TypedMap;
 import slimeknights.tconstruct.library.utils.BufferHelper;
-import slimeknights.mantle.util.typed.TypedMap;
 import com.google.common.annotations.VisibleForTesting;
 import com.google.gson.JsonDeserializationContext;
 import com.google.gson.JsonDeserializer;
@@ -111,7 +109,7 @@ public abstract class LayoutIcon {
     @Override
     public JsonObject toJson() {
       // PORT: matches the deserializer, item plus count and components
-      return ItemStackLoadable.REQUIRED_STACK_DATA.serialize(stack).getAsJsonObject();
+      return ItemStackLoadable.REQUIRED_STACK_DATA.serialize(stack, slimeknights.tconstruct.library.utils.BuiltinRegistryContext.get()).getAsJsonObject();
     }
   }
 
@@ -161,7 +159,7 @@ public abstract class LayoutIcon {
       }
       if (object.has("item")) {
         // PORT: CraftingHelper.getItemStack is gone, the Mantle loadable reads item, count and components
-        ItemStack stack = ItemStackLoadable.REQUIRED_STACK_DATA.deserialize(object, TypedMap.EMPTY);
+        ItemStack stack = ItemStackLoadable.REQUIRED_STACK_DATA.deserialize(object, slimeknights.tconstruct.library.utils.BuiltinRegistryContext.get());
         return new ItemStackIcon(stack);
       }
       // not sure why this would be needed, but might as well

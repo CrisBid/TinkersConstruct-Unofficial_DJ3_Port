@@ -6,6 +6,7 @@
         {
           "effect": {
             "type": "tconstruct:drop_item",
+            "count": 1,
             "item": "tconstruct:scorched_brick"
           },
           "level": 1.0
@@ -38,11 +39,12 @@
     },
     {
       "type": "tconstruct:drop_item",
+      "count": 1,
       "item": "tconstruct:scorched_brick"
     }
   ],
   "fluid": {
     "amount": 250,
-    "tag": "tconstruct:scorched_stone"
+    "fluid": "tconstruct:scorched_stone"
   }
 }

@@ -667,14 +667,14 @@ public abstract class AbstractModifierModelMapProvider extends GenericDataProvid
       if (!this.constant.isEmpty()) {
         JsonObject constant = new JsonObject();
         for (Entry<String, ModifierModel> entry : this.constant.entrySet()) {
-          constant.add(entry.getKey(), ModifierModelLoadable.COMPACT.serialize(entry.getValue()));
+          constant.add(entry.getKey(), ModifierModelLoadable.COMPACT.serialize(entry.getValue(), slimeknights.tconstruct.library.data.DatagenContext.get()));
         }
         json.add("constant", constant);
       }
       if (!this.modifiers.isEmpty()) {
         JsonObject modifiers = new JsonObject();
         for (Entry<ModifierId, ModifierModel> entry : this.modifiers.entrySet()) {
-          modifiers.add(entry.getKey().toString(), ModifierModelLoadable.COMPACT.serialize(entry.getValue()));
+          modifiers.add(entry.getKey().toString(), ModifierModelLoadable.COMPACT.serialize(entry.getValue(), slimeknights.tconstruct.library.data.DatagenContext.get()));
         }
         json.add("modifiers", modifiers);
       }

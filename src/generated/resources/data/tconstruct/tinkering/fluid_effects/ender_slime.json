@@ -66,6 +66,6 @@
   ],
   "fluid": {
     "amount": 50,
-    "tag": "tconstruct:ender_slime"
+    "fluid": "tconstruct:ender_slime"
   }
 }

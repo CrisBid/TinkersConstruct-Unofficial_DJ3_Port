@@ -111,22 +111,22 @@ public class TConstruct {
     // initialize modules, done this way rather than with annotations to give us control over the order
     // PORT: MissingMappingsEvent no longer exists; the 1.20 legacy remaps are dropped as DJ3 starts on fresh 1.21 worlds
     // base
-    bus.register(new TinkerCommons());
-    bus.register(new TinkerMaterials());
-    bus.register(new TinkerEffects());
-    bus.register(new TinkerGadgets());
-    bus.register(new TinkerAttributes());
+    registerModule(bus, new TinkerCommons());
+    registerModule(bus, new TinkerMaterials());
+    registerModule(bus, new TinkerEffects());
+    registerModule(bus, new TinkerGadgets());
+    registerModule(bus, new TinkerAttributes());
     // world
-    bus.register(new TinkerWorld());
-    bus.register(new TinkerStructures());
+    registerModule(bus, new TinkerWorld());
+    registerModule(bus, new TinkerStructures());
     // tools
-    bus.register(new TinkerTables());
-    bus.register(new TinkerModifiers());
-    bus.register(new TinkerToolParts());
-    bus.register(new TinkerTools());
+    registerModule(bus, new TinkerTables());
+    registerModule(bus, new TinkerModifiers());
+    registerModule(bus, new TinkerToolParts());
+    registerModule(bus, new TinkerTools());
     // smeltery
-    bus.register(new TinkerSmeltery());
-    bus.register(new TinkerFluids());
+    registerModule(bus, new TinkerSmeltery());
+    registerModule(bus, new TinkerFluids());
     TinkerFluids.registerMantleFluids(bus); // PORT (DJ3 1.21.1): potion, powder snow, honey and stews come from Mantle
 
     // init deferred registers
@@ -139,6 +139,21 @@ public class TConstruct {
     }
 
     // PORT: compat plugins are excluded from the build until the core compiles
+  }
+
+  /**
+   * PORT (DJ3 1.21.1): o EventBus da NeoForge lanca excecao ao registrar um objeto sem metodos {@code @SubscribeEvent}
+   * (a Forge 1.20 ignorava). Alguns modulos so tem registros diferidos, entao so registramos os que tem listeners.
+   */
+  private static void registerModule(IEventBus bus, Object module) {
+    for (Class<?> clazz = module.getClass(); clazz != null && clazz != Object.class; clazz = clazz.getSuperclass()) {
+      for (java.lang.reflect.Method method : clazz.getDeclaredMethods()) {
+        if (!java.lang.reflect.Modifier.isStatic(method.getModifiers()) && method.isAnnotationPresent(SubscribeEvent.class)) {
+          bus.register(module);
+          return;
+        }
+      }
+    }
   }
 
   @SubscribeEvent
@@ -181,6 +196,7 @@ public class TConstruct {
     // other datagen
     // PORT (DJ3 1.21.1): loot and advancements reference datapack registries (enchantments), use the lookup including our entries
     CompletableFuture<Provider> datapackLookup = datapackRegistryProvider.getRegistryProvider();
+    slimeknights.tconstruct.library.data.DatagenContext.setLookup(datapackLookup);
     generator.addProvider(server, new TConstructLootTableProvider(packOutput, datapackLookup));
     generator.addProvider(server, new AdvancementsProvider(packOutput, datapackLookup));
     generator.addProvider(server, new GlobalLootModifiersProvider(packOutput, datapackLookup));

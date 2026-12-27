@@ -107,7 +107,7 @@ public abstract class AbstractModifierProvider extends GenericDataProvider {
     public JsonObject serialize() {
       JsonObject json;
       if (builder != null) {
-        json = ComposableModifier.LOADER.serialize(builder.build()).getAsJsonObject();
+        json = ComposableModifier.LOADER.serialize(builder.build(), slimeknights.tconstruct.library.data.DatagenContext.get()).getAsJsonObject();
       } else {
         json = new JsonObject();
       }

@@ -118,11 +118,11 @@ public class ConfigurationDataProvider extends GenericDataProvider {
 
   /** Adds an item predicate */
   private static void item(JsonObject json, String key, IJsonPredicate<Item> value) {
-    json.add(key, ItemPredicate.LOADER.serialize(value));
+    json.add(key, ItemPredicate.LOADER.serialize(value, slimeknights.tconstruct.library.data.DatagenContext.get()));
   }
 
   /** Adds recipe types */
   private static void recipeType(JsonObject json, RecipeType<?>... types) {
-    json.add("recipe_type", RemoveRecipesCommand.RECIPE_TYPES.serialize(List.of(types)));
+    json.add("recipe_type", RemoveRecipesCommand.RECIPE_TYPES.serialize(List.of(types), slimeknights.tconstruct.library.data.DatagenContext.get()));
   }
 }

@@ -31,6 +31,6 @@
   ],
   "fluid": {
     "amount": 20,
-    "tag": "tconstruct:molten_slimesteel"
+    "fluid": "tconstruct:molten_slimesteel"
   }
 }

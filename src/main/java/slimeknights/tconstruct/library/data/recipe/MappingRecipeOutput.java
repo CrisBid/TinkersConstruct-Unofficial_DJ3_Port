@@ -38,9 +38,9 @@ public record MappingRecipeOutput(RecipeOutput base, BiFunction<ResourceLocation
   @SuppressWarnings("unchecked")
   public static Recipe<?> convert(ResourceLocation id, Recipe<?> original, RecipeSerializer<?> target, Consumer<JsonObject> patch) {
     MapCodec<Recipe<?>> originalCodec = (MapCodec<Recipe<?>>) original.getSerializer().codec();
-    JsonObject json = JsonRecipeSerializer.encode(originalCodec, original, JsonOps.INSTANCE);
+    JsonObject json = JsonRecipeSerializer.encode(originalCodec, original, slimeknights.tconstruct.library.data.DatagenContext.ops());
     patch.accept(json);
     MapCodec<? extends Recipe<?>> targetCodec = target.codec();
-    return TinkerRecipeId.withId(id, () -> JsonRecipeSerializer.parse(targetCodec, json, JsonOps.INSTANCE));
+    return TinkerRecipeId.withId(id, () -> JsonRecipeSerializer.parse(targetCodec, json, slimeknights.tconstruct.library.data.DatagenContext.ops()));
   }
 }

@@ -17,6 +17,6 @@
   ],
   "fluid": {
     "amount": 25,
-    "tag": "tconstruct:molten_emerald"
+    "fluid": "tconstruct:molten_emerald"
   }
 }

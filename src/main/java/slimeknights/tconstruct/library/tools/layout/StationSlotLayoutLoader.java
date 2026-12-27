@@ -48,7 +48,7 @@ public class StationSlotLayoutLoader extends SimpleJsonResourceReloadListener {
   public static final Gson GSON = (new GsonBuilder())
     .registerTypeHierarchyAdapter(Ingredient.class, new IngredientSerializer())
     .registerTypeHierarchyAdapter(LayoutIcon.class, LayoutIcon.SERIALIZER)
-    .registerTypeAdapter(Pattern.class, Pattern.PARSER)
+    .registerTypeAdapter(Pattern.class, slimeknights.tconstruct.library.utils.LoadableGsonAdapter.of(Pattern.PARSER))
     .setPrettyPrinting()
     .disableHtmlEscaping()
     .create();
@@ -160,12 +160,12 @@ public class StationSlotLayoutLoader extends SimpleJsonResourceReloadListener {
     @Override
     public Ingredient deserialize(JsonElement json, Type typeOfT, JsonDeserializationContext context) throws JsonParseException {
       // PORT: Ingredient#fromJson is gone, the Mantle loadable wraps the 1.21 ingredient codec
-      return Loadables.ITEM_INGREDIENT.convert(json, "ingredient");
+      return Loadables.ITEM_INGREDIENT.convert(json, "ingredient", slimeknights.tconstruct.library.utils.BuiltinRegistryContext.get());
     }
 
     @Override
     public JsonElement serialize(Ingredient ingredient, Type typeOfSrc, JsonSerializationContext context) {
-      return Loadables.ITEM_INGREDIENT.serialize(ingredient);
+      return Loadables.ITEM_INGREDIENT.serialize(ingredient, slimeknights.tconstruct.library.utils.BuiltinRegistryContext.get());
     }
   }
 }

@@ -18,4 +18,7 @@ public class ArmorDefinitions {
   /** High modifiers armor set */
   public static final ModifiableArmorMaterial SLIMESUIT = ModifiableArmorMaterial.create(getResource("slime"), Sounds.EQUIP_SLIME.getSound());
   public static final ToolDefinition SLIME_WINGS = ToolDefinition.create(TinkerTools.slimeWings);
+
+  /** PORT (DJ3 1.21.1): forca a inicializacao da classe durante a construcao do mod */
+  public static void init() {}
 }

@@ -43,13 +43,17 @@
     },
     {
       "type": "tconstruct:material_repair",
-      "material": "tconstruct:seared_stone",
-      "stat_type": "tconstruct:head"
+      "stat_type": {
+        "material": "tconstruct:seared_stone",
+        "stat_type": "tconstruct:head"
+      }
     },
     {
       "type": "tconstruct:material_repair",
-      "material": "tconstruct:scorched_stone",
-      "stat_type": "tconstruct:head"
+      "stat_type": {
+        "material": "tconstruct:scorched_stone",
+        "stat_type": "tconstruct:head"
+      }
     }
   ]
 }

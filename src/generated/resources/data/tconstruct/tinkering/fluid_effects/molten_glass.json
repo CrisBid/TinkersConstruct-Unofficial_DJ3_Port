@@ -32,6 +32,6 @@
   ],
   "fluid": {
     "amount": 250,
-    "tag": "tconstruct:molten_glass"
+    "fluid": "tconstruct:molten_glass"
   }
 }

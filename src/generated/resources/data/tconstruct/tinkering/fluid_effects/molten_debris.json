@@ -14,6 +14,6 @@
   ],
   "fluid": {
     "amount": 10,
-    "tag": "tconstruct:molten_debris"
+    "fluid": "tconstruct:molten_debris"
   }
 }

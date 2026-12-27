@@ -30,6 +30,6 @@
   ],
   "fluid": {
     "amount": 10,
-    "tag": "tconstruct:molten_knightmetal"
+    "fluid": "tconstruct:molten_knightmetal"
   }
 }

@@ -114,7 +114,7 @@ public abstract class AbstractMobEquipmentProvider extends GenericDataProvider {
         json.add("entity", array);
       }
       // serialize equipment
-      json.add("equip", MobEquipment.LIST_LOADABLE.serialize(equipment.build()));
+      json.add("equip", MobEquipment.LIST_LOADABLE.serialize(equipment.build(), slimeknights.tconstruct.library.data.DatagenContext.get()));
       // serialize conditions
       if (conditions.length > 0) {
         json.add("conditions", ConditionHelper.serialize(conditions));

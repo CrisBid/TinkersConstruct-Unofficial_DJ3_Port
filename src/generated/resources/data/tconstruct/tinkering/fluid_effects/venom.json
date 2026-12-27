@@ -34,6 +34,6 @@
   ],
   "fluid": {
     "amount": 50,
-    "tag": "tconstruct:venom"
+    "fluid": "tconstruct:venom"
   }
 }

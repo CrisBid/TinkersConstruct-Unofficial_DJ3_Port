@@ -25,6 +25,6 @@
   ],
   "fluid": {
     "amount": 10,
-    "tag": "tconstruct:molten_pig_iron"
+    "fluid": "tconstruct:molten_pig_iron"
   }
 }

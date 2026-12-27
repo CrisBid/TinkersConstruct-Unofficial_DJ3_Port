@@ -44,8 +44,10 @@
     },
     {
       "type": "tconstruct:material_repair",
-      "material": "tconstruct:slimewood",
-      "stat_type": "tconstruct:limb"
+      "stat_type": {
+        "material": "tconstruct:slimewood",
+        "stat_type": "tconstruct:limb"
+      }
     },
     {
       "type": "tconstruct:vein_aoe",

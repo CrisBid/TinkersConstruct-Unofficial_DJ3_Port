@@ -26,7 +26,7 @@ import slimeknights.mantle.loot.modifier.ReplaceItemLootModifier;
 import slimeknights.mantle.loot.condition.BlockTagLootCondition;
 import slimeknights.mantle.loot.modifier.condition.ContainsItemLootModifierCondition;
 import slimeknights.mantle.loot.entry.TagPreferenceLootEntry;
-import slimeknights.mantle.recipe.condition.TagFilledCondition;
+import slimeknights.mantle.recipe.condition.TagEmptyCondition;
 import slimeknights.mantle.recipe.helper.ItemOutput;
 import slimeknights.tconstruct.TConstruct;
 import slimeknights.tconstruct.common.TinkerTags;
@@ -106,7 +106,8 @@ public class GlobalLootModifiersProvider extends GlobalLootModifierProvider {
     builder.addCondition(new BlockTagLootCondition(TagKey.create(Registries.BLOCK, ores)))
            .addCondition(new ContainsItemLootModifierCondition(Ingredient.of(TagKey.create(Registries.ITEM, ores))).inverted());
     if (optional) {
-      builder.addCondition(new TagFilledCondition<>(nuggets));
+      // PORT (DJ3 1.21.1): Mantle 1.21 registers the tag_filled loot condition type with the tag_empty codec, use an inverted tag_empty instead
+      builder.addCondition(net.minecraft.world.level.storage.loot.predicates.InvertedLootItemCondition.invert(() -> new TagEmptyCondition<>(nuggets)).build());
     }
     add("lustrous/" + name, builder.addCondition(new HasModifierLootCondition(ModifierIds.lustrous))
       .addFunction(SetItemCountFunction.setCount(UniformGenerator.between(2, 4)).build())

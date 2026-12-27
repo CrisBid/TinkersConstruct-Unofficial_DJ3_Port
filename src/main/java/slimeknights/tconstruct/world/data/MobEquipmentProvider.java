@@ -58,7 +58,7 @@ public class MobEquipmentProvider extends AbstractMobEquipmentProvider {
     String tf = "twilightforest";
     equip(FakeRegistryEntry.entity(ResourceLocation.fromNamespaceAndPath(tf, "minotaur")), new ModLoadedCondition(tf))
       .slot(EquipmentSlot.MAINHAND)
-      .tool(TinkerTools.minotaurAxe)
+      .tool(slimeknights.mantle.recipe.helper.ItemOutput.fromItem(slimeknights.tconstruct.common.data.FakeRegistryEntry.item(TinkerTools.minotaurAxe.getId()))) // PORT (DJ3 1.21.1): so registrado com Twilight Forest
       .material(random, random, random);
   }
 

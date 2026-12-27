@@ -172,6 +172,8 @@ import static slimeknights.tconstruct.TConstruct.getResource;
 public final class TinkerTools extends TinkerModule {
   public TinkerTools() {
     SlotType.init();
+    // PORT (DJ3 1.21.1): ArmorDefinitions registra materiais de armadura num DeferredRegister; precisa carregar antes do RegisterEvent
+    ArmorDefinitions.init();
     BlockSideHitListener.init();
     ModifierLootingHandler.init();
     RandomMaterial.init();
