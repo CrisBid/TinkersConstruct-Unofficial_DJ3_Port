@@ -7,7 +7,7 @@ license="MIT"
 [[mods]]
     modId="tconstruct"
     version="${version}"
-    displayName="Tinkers' Construct (DJ3 unofficial port)"
+    displayName="Tinkers' Construct - ${minecraft_version} [Unofficial - DJ3 Port]"
     authors="Slime Knights"
     description='''
 A little of this, a little of that, a lot of tinkering, and a lot of tools

@@ -157,6 +157,7 @@ test {
 var generateModMetadata = tasks.register("generateModMetadata", ProcessResources) {
     var replaceProperties = [
         'version':         artifact_version,
+        'minecraft_version': minecraft_version,
         'minecraft_range': minecraft_range,
         'loader_range':    loader_range,
         'neo_range':       neo_range,
@@ -172,6 +173,8 @@ sourceSets.main.resources.srcDir generateModMetadata
 neoForge.ideSyncTask generateModMetadata
 
 tasks.named('jar', Jar).configure {
+    // DJ3: fixed file name, the version stays inside the jar metadata
+    archiveFileName = "TinkersConstruct - ${minecraft_version} [Unofficial - DJ3 Port].jar"
     manifest {
         attributes([
                 "Specification-Title"     : "Tinkers Construct",
