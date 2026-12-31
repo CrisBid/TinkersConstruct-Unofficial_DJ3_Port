@@ -9,7 +9,8 @@
     "PatchedDataComponentMapMixin",
     "RecipeHolderMixin",
     "RecipeManagerMixin",
-    "KubeRecipeMixin"
+    "KubeRecipeMixin",
+    "TagPreferenceMixin"
   ],
   "client": [
     "client.BookTextDataRendererMixin"
