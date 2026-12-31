@@ -8,7 +8,8 @@
     "ServerPlayerGameModeMixin",
     "PatchedDataComponentMapMixin",
     "RecipeHolderMixin",
-    "RecipeManagerMixin"
+    "RecipeManagerMixin",
+    "KubeRecipeMixin"
   ],
   "client": [
     "client.BookTextDataRendererMixin"
